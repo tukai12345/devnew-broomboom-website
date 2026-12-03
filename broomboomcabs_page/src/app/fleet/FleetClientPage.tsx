@@ -609,21 +609,34 @@ const FleetPageContent: React.FC = () => {
   const [isCalculatingPrices, setIsCalculatingPrices] = useState(false);
   const [airportRules, setAirportRules] = useState<AirportRuleItem[]>([]);
   const [stateRules, setStateRules] = useState<any[]>([]);
+  const [rentalRulesMap, setRentalRulesMap] = useState<Record<string, number>>({});
 
-  // Load live admin airport & outstation state rules on mount and listen for real-time changes
+  // Load live admin airport, outstation state rules, and rental advance amounts on mount
   useEffect(() => {
     let mounted = true;
     const loadRules = async () => {
       try {
-        const [aRules, sRules] = await Promise.all([
+        const [aRules, sRules, rentalPkgs] = await Promise.all([
           api.getAirportRules(),
           api.getStateRules(),
+          api.getRentalPackages(),
         ]);
         if (mounted && Array.isArray(aRules) && aRules.length > 0) {
           setAirportRules(aRules);
         }
         if (mounted && Array.isArray(sRules) && sRules.length > 0) {
           setStateRules(sRules);
+        }
+        if (mounted && Array.isArray(rentalPkgs) && rentalPkgs.length > 0) {
+          // Build a map: "Category|hours" -> advanceValue (now a fixed ₹ amount)
+          const map: Record<string, number> = {};
+          for (const pkg of rentalPkgs) {
+            const cat = pkg.carCategory || "";
+            const hrs = Number(pkg.packageHours || 8);
+            const advance = Number(pkg.advanceValue ?? 500);
+            if (cat && hrs) map[`${cat}|${hrs}`] = advance;
+          }
+          setRentalRulesMap(map);
         }
       } catch (e) {
         console.warn("Unable to load rules:", e);
@@ -635,7 +648,8 @@ const FleetPageContent: React.FC = () => {
       if (
         e.key === "broomboom_airport_pricing_updated" ||
         e.key === "broomboom_airport_fares" ||
-        e.key === "broomboom_outstation_fares"
+        e.key === "broomboom_outstation_fares" ||
+        e.key === "broomboom_rental_fares"
       ) {
         loadRules();
       }
@@ -968,12 +982,27 @@ const FleetPageContent: React.FC = () => {
 
       if (isRental) {
         const matrixFare = RENTAL_MATRIX[categoryName]?.[currentPkgHours] || 4551;
+        // Use admin-configured fixed advance amount; fall back to per-category default
+        const RENTAL_ADVANCE_DEFAULTS: Record<string, number> = {
+          Sedan: 500,
+          SUV: 500,
+          "SUV+": 500,
+          "13 Seater Traveller": 1000,
+          "17 Seater Traveller": 1000,
+          "25 Seater Traveller": 1500,
+          "24 Seater Traveller": 1500,
+        };
+        const adminAdvance =
+          rentalRulesMap[`${categoryName}|${currentPkgHours}`] ??
+          rentalRulesMap[`${categoryName}|8`] ??
+          RENTAL_ADVANCE_DEFAULTS[categoryName] ??
+          500;
         return {
           discountedPrice: matrixFare,
           originalPrice: Math.round((matrixFare * 1.15) / 10) * 10,
           discountPercent: defaultDiscount,
-          advance: Math.round(matrixFare * 0.2),
-          dueFare: Math.round(matrixFare * 0.8),
+          advance: adminAdvance,
+          dueFare: Math.max(0, matrixFare - adminAdvance),
           extraKmRate: categoryName.includes("Traveller") ? 40 : 20,
           extraHourRate: categoryName.includes("Traveller") ? 400 : 200,
           waitingFreeMins: 60,
@@ -1201,6 +1230,7 @@ const FleetPageContent: React.FC = () => {
     backendPrices,
     stateRules,
     airportRules,
+    rentalRulesMap,
     tripType,
     hourlyPackage,
     sourceState,

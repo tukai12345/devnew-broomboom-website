@@ -1265,7 +1265,7 @@ export const api = {
    */
   async getAddons(): Promise<AddonPricingMap> {
     const fallback: AddonPricingMap = {
-      petAllowance: 0,
+      petAllowance: 1001,
       roofCarrier: 157,
       language: 209,
       newVehicle: 262,
@@ -1296,8 +1296,8 @@ export const api = {
         };
 
         if (k.includes('pet')) {
-          map.petAllowance = p;
-          map.details!.petAllowance = detail;
+          map.petAllowance = p > 0 ? p : 1001;
+          map.details!.petAllowance = { ...detail, price: map.petAllowance };
         } else if (k.includes('roof') || k.includes('carrier') || k.includes('luggage')) {
           map.roofCarrier = p;
           map.details!.roofCarrier = detail;

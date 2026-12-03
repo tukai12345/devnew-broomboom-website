@@ -626,7 +626,7 @@ export const ReviewClientPage: React.FC = () => {
 
   // Dynamic Addon Pricing loaded from live backend / admin settings
   const [addonPricing, setAddonPricing] = useState({
-    petAllowance: 0,
+    petAllowance: 1001,
     roofCarrier: 157,
     language: 209,
     newVehicle: 262,
@@ -736,9 +736,41 @@ export const ReviewClientPage: React.FC = () => {
     let finalId = `BB-${Math.floor(100000 + Math.random() * 900000)}`;
 
     try {
-      const sourceState = CITIES.find((c) => c.name.toLowerCase() === fromCity.trim().toLowerCase())?.state || "West Bengal";
+      const inferStateFromText = (txt: string): string | undefined => {
+        const lower = (txt || "").toLowerCase();
+        if (!lower) return undefined;
+        const exact = CITIES.find((c) => c.name.toLowerCase() === lower.trim());
+        if (exact?.state) return exact.state;
+        const partial = CITIES.find((c) => lower.includes(c.name.toLowerCase()));
+        if (partial?.state) return partial.state;
+        if (/west bengal|kolkata|singur|howrah|hooghly|siliguri|durgapur|asansol|digha|mandarmani/i.test(lower)) return "West Bengal";
+        if (/maharashtra|mumbai|pune|thane|navi mumbai|nagpur|nashik/i.test(lower)) return "Maharashtra";
+        if (/delhi|new delhi/i.test(lower)) return "Delhi";
+        if (/haryana|gurugram|gurgaon|faridabad/i.test(lower)) return "Haryana";
+        if (/uttar pradesh|noida|lucknow|kanpur|varanasi|agra|prayagraj/i.test(lower)) return "Uttar Pradesh";
+        if (/rajasthan|jaipur|udaipur|jodhpur|ajmer/i.test(lower)) return "Rajasthan";
+        if (/bihar|patna|gaya|muzaffarpur/i.test(lower)) return "Bihar";
+        if (/karnataka|bangalore|bengaluru|mysore|mysuru|mangalore/i.test(lower)) return "Karnataka";
+        if (/telangana|hyderabad/i.test(lower)) return "Telangana";
+        if (/tamil nadu|chennai|coimbatore|madurai/i.test(lower)) return "Tamil Nadu";
+        if (/gujarat|ahmedabad|surat|vadodara|rajkot/i.test(lower)) return "Gujarat";
+        if (/kerala|kochi|trivandrum|thiruvananthapuram|kozhikode/i.test(lower)) return "Kerala";
+        if (/odisha|bhubaneswar|puri|cuttack/i.test(lower)) return "Odisha";
+        if (/jharkhand|ranchi|jamshedpur|dhanbad/i.test(lower)) return "Jharkhand";
+        if (/assam|guwahati/i.test(lower)) return "Assam";
+        if (/punjab|chandigarh|ludhiana|amritsar/i.test(lower)) return "Punjab";
+        if (/madhya pradesh|bhopal|indore/i.test(lower)) return "Madhya Pradesh";
+        if (/goa|panaji/i.test(lower)) return "Goa";
+        return undefined;
+      };
+
+      const sourceState =
+        searchParams.get("state") ||
+        inferStateFromText(fromCity) ||
+        inferStateFromText(pickupAddress) ||
+        "West Bengal";
       const pinMatch = pickupAddress.match(/\b[1-9][0-9]{5}\b/);
-      const finalPin = pickupPincode.trim() || (pinMatch ? pinMatch[0] : "");
+      const finalPin = pickupPincode.trim() || searchParams.get("pincode") || (pinMatch ? pinMatch[0] : "");
 
       // Connect to BroomBoom User Backend with '91' prefixed to mobile number
       const backendBooking = await api.createBooking({
