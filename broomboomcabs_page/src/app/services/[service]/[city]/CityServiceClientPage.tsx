@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
 import { HeroSearch, SearchParams } from "@/components/HeroSearch";
 import { ServiceContentSection } from "@/components/ServiceContentSection";
-import { WhyChooseUs } from "@/components/WhyChooseUs";
+import { WhyChooseUs, WhyChooseUsPillar } from "@/components/WhyChooseUs";
+import { Clock, Plane, Receipt, UserCheck, PhoneCall, Moon, CalendarCheck } from "lucide-react";
 import { FaqSection } from "@/components/FaqSection";
 import { LoginModal } from "@/components/LoginModal";
 import { Footer } from "@/components/Footer";
@@ -156,20 +157,119 @@ export const CityServiceClientPage: React.FC<CityServiceClientPageProps> = ({
     },
   ];
 
+  const topAirportDrop =
+    cityData.cityId.toLowerCase() === "kolkata"
+      ? "Howrah"
+      : cityData.airportTerminalDrops?.[0] || "City Center";
+
+  const airportCityFaqs = [
+    {
+      question: `How can I book a taxi from ${cityData.cityName} Airport?`,
+      answer: `You can book a ${cityData.cityName} Airport taxi online in under a minute. Select Airport Transfers, choose your pickup or drop terminal (${cityData.airportName}), enter your travel date and flight time, and pick your preferred AC cab for instant confirmation.`,
+    },
+    {
+      question: `What is the cost of a ${cityData.cityName} airport taxi?`,
+      answer: `${cityData.cityName} Airport cab fares start from ₹${cityData.airportStartingPrice || 499} depending on your drop distance and vehicle category (Hatchback, Sedan, SUV, or Innova Crysta), with transparent upfront pricing and zero surge surprises.`,
+    },
+    {
+      question: `Are airport taxis available 24 hours in ${cityData.cityName}?`,
+      answer: `Yes! BroomBoom ${cityData.cityName} Airport cab service operates 24x7, including late-night and early-morning flight arrivals and departures, backed by 24x7 customer support at +91 8240765499.`,
+    },
+    {
+      question: `Can I book an airport cab in advance?`,
+      answer: `Yes, you can pre-schedule your ${cityData.cityName} Airport pickup or drop days or weeks in advance. Advance booking guarantees confirmed cab allocation and driver details shared before your flight.`,
+    },
+    {
+      question: `Is there free waiting time for airport pickup?`,
+      answer: `Yes, we provide complimentary waiting time at ${cityData.cityName} Airport along with live flight tracking so your driver adjusts automatically if your flight is delayed.`,
+    },
+    {
+      question: `Can I book an SUV or Innova from ${cityData.cityName} Airport?`,
+      answer: `Yes, you can choose from AC Hatchbacks, Sedans (Dzire/Etios), 6-seater SUVs (Ertiga), and executive 7-seater Innova Crysta cabs with ample luggage space for family and corporate airport transfers.`,
+    },
+    {
+      question: `Do you provide airport pickup from Terminal 2?`,
+      answer: `Yes, we provide doorstep pickups and drops across all active arrival and departure gates and terminals at ${cityData.airportName}, including Terminal 2.`,
+    },
+    {
+      question: `Can I book a taxi from ${cityData.cityName} Airport to ${topAirportDrop}?`,
+      answer: `Yes! Direct 24x7 airport cabs are available from ${cityData.cityName} Airport to ${topAirportDrop} and all major localities, railway stations, and outstation destinations.`,
+    },
+  ];
+
+  const airportWhyChooseItems: WhyChooseUsPillar[] = [
+    {
+      icon: CalendarCheck,
+      title: "Advance Airport Cab Booking",
+      description: `Pre-schedule your ${cityData.cityName} Airport pickup or drop days in advance with assured cab allocation and driver details.`,
+      badge: "Assured Ride",
+      color: "text-amber-600 bg-amber-100/80 border-amber-300",
+      bgGradient: "from-white via-[#fffdf7] to-amber-50/90 border-amber-200/90",
+    },
+    {
+      icon: Plane,
+      title: "Live Flight Tracking for Airport Pickups",
+      description: `We monitor your flight arrival at ${cityData.airportName} in real time so your chauffeur adjusts automatically for any delays.`,
+      badge: "Flight Sync",
+      color: "text-blue-700 bg-blue-100/80 border-blue-300",
+      bgGradient: "from-white via-[#fafcff] to-sky-50/90 border-sky-200/90",
+    },
+    {
+      icon: Clock,
+      title: "45 Minutes Complimentary Waiting",
+      description: "Enjoy 45 minutes of free waiting time after flight landing for smooth baggage claim and immigration clearance.",
+      badge: "Zero Rush",
+      color: "text-emerald-700 bg-emerald-100/80 border-emerald-300",
+      bgGradient: "from-white via-[#fafefb] to-emerald-50/90 border-emerald-200/90",
+    },
+    {
+      icon: Receipt,
+      title: "Transparent Airport Taxi Pricing",
+      description: "Upfront fixed fares with no hidden charges or peak-hour surge pricing on your airport transfers.",
+      badge: "100% Transparent",
+      color: "text-amber-800 bg-amber-100/80 border-amber-300",
+      bgGradient: "from-white via-[#fffefa] to-yellow-50/90 border-yellow-200/90",
+    },
+    {
+      icon: UserCheck,
+      title: "Professional and Verified Chauffeurs",
+      description: "Every driver is background-verified, licensed, and trained for punctual, courteous airport pickups and drops.",
+      badge: "Verified Drivers",
+      color: "text-indigo-700 bg-indigo-100/80 border-indigo-300",
+      bgGradient: "from-white via-[#fafaff] to-indigo-50/90 border-indigo-200/90",
+    },
+    {
+      icon: PhoneCall,
+      title: "24/7 Customer Support",
+      description: "Round-the-clock control room assistance for flight changes, pickup coordination, and live trip support.",
+      badge: "Always Online",
+      color: "text-purple-700 bg-purple-100/80 border-purple-300",
+      bgGradient: "from-white via-[#fbfaff] to-purple-50/90 border-purple-200/90",
+    },
+    {
+      icon: Moon,
+      title: "No Additional Night Surcharge",
+      description: "Book early-morning or midnight airport cabs at the same transparent rates with zero extra night surcharge.",
+      badge: "24x7 Same Fare",
+      color: "text-rose-700 bg-rose-100/80 border-rose-300",
+      bgGradient: "from-white via-[#fffbfc] to-rose-50/90 border-rose-200/90",
+    },
+  ];
+
   // Dynamic heading above the search form
   const pageHeadingTitle =
     serviceMeta.id === "outstation"
       ? `Outstation Cabs in ${cityData.cityName} – Book One Way & Round Trip Taxis`
       : serviceMeta.id === "rental"
       ? `Hourly Car Rentals in ${cityData.cityName}`
-      : `Airport Cabs in ${cityData.cityName}`;
+      : `${cityData.cityName} Airport Taxi Service – Reliable Airport Pickup & Drop`;
 
   const pageHeadingSubtitle =
     serviceMeta.id === "outstation"
       ? `Book outstation cabs in ${cityData.cityName} with BroomBoom. Compare sedan, SUV and Innova options for one-way and round-trip travel. Get your cab fare and book online`
       : serviceMeta.id === "rental"
       ? `Flexible 2 to 12-hour chauffeur-driven car rental packages in ${cityData.cityName} with unlimited stops.`
-      : `On-time airport transfer pickups and drops for ${cityData.airportName} (${cityData.airportCode}) with live flight tracking.`;
+      : `Book a reliable ${cityData.cityName} airport taxi with BroomBoom Cabs for convenient pickup and drop at ${cityData.airportName} (${cityData.airportCode})`;
 
   const pageHeadingBadge = `${cityData.cityName}, ${cityData.state} • ${serviceMeta.name}`;
 
@@ -215,8 +315,11 @@ export const CityServiceClientPage: React.FC<CityServiceClientPageProps> = ({
         title={
           serviceMeta.id === "outstation"
             ? `Why Choose BroomBoom for Outstation Taxi Booking in ${cityData.cityName}?`
+            : serviceMeta.id === "airport"
+            ? `Why Choose BroomBoom for ${cityData.cityName} Airport Transfers?`
             : undefined
         }
+        items={serviceMeta.id === "airport" ? airportWhyChooseItems : undefined}
       />
 
       {/* 5. FREQUENTLY ASKED QUESTIONS */}
@@ -224,11 +327,15 @@ export const CityServiceClientPage: React.FC<CityServiceClientPageProps> = ({
         items={
           serviceMeta.id === "outstation"
             ? outstationCityFaqs
+            : serviceMeta.id === "airport"
+            ? airportCityFaqs
             : [...cityData.cityFaqs, ...FAQS.slice(0, 4)]
         }
         title={
           serviceMeta.id === "outstation"
             ? `Frequently Asked Questions About Outstation Cabs in ${cityData.cityName}`
+            : serviceMeta.id === "airport"
+            ? `Frequently Asked Questions About ${cityData.cityName} Airport Taxi Booking`
             : `Frequently Asked Questions — ${cityData.cityName} Cab Services`
         }
         subtitle={`Everything you need to know about BroomBoom outstation, airport, and rental cabs in ${cityData.cityName}.`}

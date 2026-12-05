@@ -520,6 +520,104 @@ export const OutstationCityClientSections: React.FC<
                   </div>
                 ))}
               </div>
+            ) : cityData.cityId.toLowerCase() === "delhi" ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {[
+                  {
+                    title: "Delhi to Agra Cab",
+                    tag: "Yamuna Expressway • Taj Mahal",
+                    desc: "Book a comfortable one-way or round-trip outstation cab from Delhi to Agra with verified highway chauffeurs and zero return fare.",
+                    href: "/taxi-service/delhi-to-agra-cab-fare",
+                  },
+                  {
+                    title: "Delhi to Dhanaulti Cab",
+                    tag: "Uttarakhand • Hill Station",
+                    desc: "Direct AC Sedans and SUVs from Delhi to Dhanaulti with experienced hill drivers and transparent fixed fares.",
+                    href: "/taxi-service/delhi-to-dhanaulti-cab",
+                  },
+                  {
+                    title: "Delhi to Modinagar Cab",
+                    tag: "NCR • Express Highway",
+                    desc: "Reliable 24x7 outstation cabs from Delhi to Modinagar with doorstep pickup and zero hidden charges.",
+                    href: "/taxi-service/delhi-to-modinagar-cab",
+                  },
+                  {
+                    title: "Delhi to Garur Taxi",
+                    tag: "Bageshwar • Uttarakhand",
+                    desc: "Comfortable outstation cabs from Delhi to Garur (Kumaon Hills) with experienced mountain chauffeurs and transparent fares.",
+                    href: "/taxi-service/delhi-to-garur-taxi",
+                  },
+                ].map((place, idx) => (
+                  <div
+                    key={idx}
+                    className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-amber-300 transition-all flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <h3 className="font-bold text-slate-900 text-base">{place.title}</h3>
+                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0">
+                          {place.tag}
+                        </span>
+                      </div>
+                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        {place.desc}
+                      </p>
+                    </div>
+                    <div className="pt-4 mt-2">
+                      <Link
+                        href={place.href}
+                        className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 hover:text-amber-700"
+                      >
+                        <span>Explore Route</span>
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : cityData.cityId.toLowerCase() === "pune" ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {[
+                  {
+                    title: "Pune to Mahabaleshwar Taxi",
+                    tag: "Hill Station • Sahyadri",
+                    desc: "Book a comfortable one-way or round-trip outstation cab from Pune to Mahabaleshwar with verified highway chauffeurs and zero return fare.",
+                    href: "/taxi-service/pune-to-mahabaleshwar-taxi",
+                  },
+                  {
+                    title: "Pune Airport to Shirdi Taxi",
+                    tag: "Sai Baba • Pilgrimage",
+                    desc: "Direct AC Sedans, SUVs, and Innova Crysta from Pune Airport & city to Shirdi Sai Baba Temple with transparent fixed fares.",
+                    href: "/taxi-service/pune-airport-to-shirdi-taxi-service",
+                  },
+                ].map((place, idx) => (
+                  <div
+                    key={idx}
+                    className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-amber-300 transition-all flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <h3 className="font-bold text-slate-900 text-base">{place.title}</h3>
+                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0">
+                          {place.tag}
+                        </span>
+                      </div>
+                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        {place.desc}
+                      </p>
+                    </div>
+                    <div className="pt-4 mt-2">
+                      <Link
+                        href={place.href}
+                        className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 hover:text-amber-700"
+                      >
+                        <span>Explore Route</span>
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
+                  </div>
+                ))}
+              </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {cityData.outstationRoutes.map((route, idx) => {
@@ -589,6 +687,101 @@ export const OutstationCityClientSections: React.FC<
                 throughout your road trip in {cityName} with BroomBoom Cabs.
               </p>
             </div>
+          </div>
+        </section>
+
+        {/* HOW TO BOOK OUTSTATION CAB SECTION (ABOVE FAQ) */}
+        <section className="relative overflow-hidden bg-gradient-to-br from-white via-amber-50/40 to-slate-50 rounded-3xl border border-amber-200/80 shadow-md p-6 sm:p-10 lg:p-12">
+          {/* Decorative Ambient Glow */}
+          <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-rose-300/15 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-emerald-300/15 blur-3xl" />
+
+          {/* Centered Heading & Intro in Middle of Card */}
+          <div className="relative z-10 max-w-3xl mx-auto text-center mb-10 sm:mb-12">
+            <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-800 bg-gradient-to-r from-rose-50 via-amber-100 to-emerald-50 px-4 py-1.5 rounded-full border border-amber-300/80 shadow-sm mb-4">
+              <Sparkles className="w-4 h-4 text-rose-500" />
+              <span>Easy 3-Step Procedure</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+              How to Book an Outstation Cab in {cityName} with BroomBoom Cabs?
+            </h2>
+            <p className="mt-4 text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl mx-auto">
+              Booking with BroomBoom Cabs is an easy 3-Steps procedure. You can book
+              directly from the best outstation cab booking app in {cityName}, BroomBoom
+              Cabs, or via the online cab booking website.
+            </p>
+          </div>
+
+          {/* 3-Step Cards Grid */}
+          <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+            {/* Desktop Connecting Line */}
+            <div
+              aria-hidden="true"
+              className="hidden md:block absolute top-[4.75rem] left-[16%] right-[16%] h-0.5 bg-gradient-to-r from-rose-300 via-amber-400 to-emerald-300 z-0"
+            />
+
+            {/* Step 1 */}
+            <div className="relative z-10 group bg-white/95 backdrop-blur-sm rounded-2xl border border-rose-100 p-6 sm:p-7 shadow-sm hover:shadow-xl hover:border-rose-400 hover:-translate-y-1 transition-all duration-300 flex flex-col items-center text-center">
+              <span className="inline-block bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full mb-4 shadow-sm">
+                Step 01
+              </span>
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center shadow-lg shadow-rose-500/30 mb-5 group-hover:scale-110 transition-transform duration-300">
+                <MapPin className="w-7 h-7 stroke-[2.2]" />
+              </div>
+              <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 mb-2.5 group-hover:text-rose-600 transition-colors">
+                Enter Your Pickup and Destination
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Select your doorstep pickup location in {cityName}, enter your destination
+                city, and choose your preferred travel date and pickup time.
+              </p>
+            </div>
+
+            {/* Step 2 */}
+            <div className="relative z-10 group bg-white/95 backdrop-blur-sm rounded-2xl border border-amber-100 p-6 sm:p-7 shadow-sm hover:shadow-xl hover:border-amber-400 hover:-translate-y-1 transition-all duration-300 flex flex-col items-center text-center">
+              <span className="inline-block bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full mb-4 shadow-sm">
+                Step 02
+              </span>
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-amber-600 text-white flex items-center justify-center shadow-lg shadow-amber-500/30 mb-5 group-hover:scale-110 transition-transform duration-300">
+                <Car className="w-7 h-7 stroke-[2.2]" />
+              </div>
+              <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 mb-2.5 group-hover:text-amber-600 transition-colors">
+                Select Your Vehicle and Trip Type
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Choose between one-way, round-trip, or multi-city travel and pick the ideal
+                AC cab—Hatchback, Sedan, SUV, Innova Crysta, or Tempo Traveller.
+              </p>
+            </div>
+
+            {/* Step 3 */}
+            <div className="relative z-10 group bg-white/95 backdrop-blur-sm rounded-2xl border border-emerald-100 p-6 sm:p-7 shadow-sm hover:shadow-xl hover:border-emerald-400 hover:-translate-y-1 transition-all duration-300 flex flex-col items-center text-center">
+              <span className="inline-block bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full mb-4 shadow-sm">
+                Step 03
+              </span>
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-lg shadow-emerald-500/30 mb-5 group-hover:scale-110 transition-transform duration-300">
+                <CheckCircle2 className="w-7 h-7 stroke-[2.2]" />
+              </div>
+              <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 mb-2.5 group-hover:text-emerald-600 transition-colors">
+                Check Your Fare and Confirm Booking
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Review the transparent per-km fare breakdown with zero hidden charges and
+                confirm your outstation cab in {cityName} for instant confirmation.
+              </p>
+            </div>
+          </div>
+
+          {/* Centered CTA Button */}
+          <div className="relative z-10 mt-10 text-center">
+            <button
+              type="button"
+              onClick={scrollToHeroSearch}
+              className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 px-7 py-3.5 text-sm font-extrabold text-amber-400 hover:from-amber-400 hover:to-orange-500 hover:text-slate-950 shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer"
+            >
+              <span>Book Your {cityName} Outstation Cab Now</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
           </div>
         </section>
       </div>

@@ -12,14 +12,25 @@ import {
   CheckCircle2
 } from "lucide-react";
 
+export interface WhyChooseUsPillar {
+  icon: React.ComponentType<{ className?: string }>;
+  title: string;
+  description: string;
+  badge: string;
+  color: string;
+  bgGradient: string;
+}
+
 interface WhyChooseUsProps {
   title?: string;
+  items?: WhyChooseUsPillar[];
 }
 
 export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
   title = "Why Millions Trust BroomBoom for Outstation & Airport Cabs",
+  items,
 }) => {
-  const pillars = [
+  const defaultPillars: WhyChooseUsPillar[] = [
     {
       icon: Receipt,
       title: "Transparent Fare Information",
@@ -69,6 +80,8 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
       bgGradient: "from-white via-[#fbfaff] to-purple-50/90 border-purple-200/90",
     },
   ];
+
+  const pillars = items && items.length > 0 ? items : defaultPillars;
 
   return (
     <section className="py-10 sm:py-14 bg-gradient-to-b from-[#f8fafc] via-[#fffbf0] to-[#fef8e7] border-t border-amber-200/60">

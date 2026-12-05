@@ -30,6 +30,7 @@ export const AirportCityClientSections: React.FC<
 > = ({ cityData }) => {
   const cityName = cityData.cityName;
   const airportCode = cityData.airportCode || "CCU";
+  const airportName = cityData.airportName || `${cityName} Airport`;
 
   const scrollToHeroSearch = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -273,15 +274,6 @@ export const AirportCityClientSections: React.FC<
     },
   ];
 
-  const airportTravelModes = [
-    { title: `Half Day Cab in ${cityName}`, desc: `4-5 hours local disposal from ${airportCode} airport for meetings, temple visits & shopping.` },
-    { title: `Full Day Cab in ${cityName}`, desc: `8-12 hours flexible package with unlimited stops across ${cityName} city & business parks.` },
-    { title: `One Way Cab from ${cityName}`, desc: `Direct point-to-point airport drops to neighboring districts and cities with zero return fare.` },
-    { title: `One Way Cab to ${cityName}`, desc: `Doorstep pickup from home, office or hotel directly to ${airportCode} departure terminals.` },
-    { title: `Round Trip from ${cityName}`, desc: `Dedicated verified chauffeur stays with you for comfortable intercity round-trip travel.` },
-    { title: `Round Trip to ${cityName}`, desc: `Round-trip airport transfers with live flight tracking and zero flight delay penalties.` },
-  ];
-
   return (
     <div id="airport-cabs-custom-sections" className="w-full bg-slate-50/60 py-8 space-y-16">
       <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
@@ -313,17 +305,17 @@ export const AirportCityClientSections: React.FC<
                   <span>On-Time Flight Guarantee • Zero Surge</span>
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                  Airport Cabs in {cityName}
+                  Airport Taxi Service at {airportName}
                 </h2>
                 <div className="space-y-3 text-slate-600 text-sm sm:text-base leading-relaxed">
                   <p>
-                    Never miss a flight with BroomBoom Cabs services. You can book the best airport cabs in {cityName} from BroomBoom Cabs in advance at no extra charge. Be it to or fro from Netaji Subhas Chandra Bose International airport ({cityName} Airport, CCU), we provide the best airport cabs in {cityName} for your city sightseeing or intercity rides at the best-discounted rate.
+                    Travelling to or from {airportName} in {cityName}? BroomBoom Cabs offers a convenient and reliable {cityName} airport taxi service for passengers looking for comfortable airport transportation. Whether you are arriving in the city, heading to the airport for a flight, or arranging a pickup for family members, our airport cab service makes your journey easier.
                   </p>
                   <p>
-                    Catch the flights on time by having a swift comfortable airport transfer ride in Prime Sedan like Swift Dzire, Tata Indigo, or Prime SUV like Ertiga, Innova Crysta or Innova Cars. Our expert {cityName} cab drivers will take you to the airport taxi on time. Airport Transfer service in {cityName} International Airport Terminal or {cityName} Domestic Airport Terminal is for all commuters who are reaching the airport and planning to visit other locales of the place with heavy luggage bags in the car&apos;s deck.
+                    With convenient online booking options, multiple vehicle categories and flexible pickup and drop services, BroomBoom Cabs helps you arrange an airport taxi according to your travel requirements. From individual travellers and families to corporate passengers and larger groups, you can choose a suitable vehicle for your journey.
                   </p>
                   <p>
-                    Schedule your booking at any hour of the day or night in advance for airport taxi services in {cityName} to remain tension free for your ride. Your ride is our responsibility and we love to provide you an excellent airport transfer services in {cityName} airport through the ride rental package selected by you. Netaji Subhash Chandra Bose International Airport (CCU) Terminal Airport Transfer cab packages includes a hygienic car with a professional verified chauffeur. These pilots undergo documents verification time to time to ensure your complete safety throughout the airport cab rides.
+                    Our {cityName} airport cab service covers airport pickups and drops across different parts of the city, including South {cityName}. Book your airport taxi online and plan your journey with greater convenience.
                   </p>
                 </div>
                 <div className="pt-2 flex flex-wrap gap-2 text-xs font-semibold text-slate-700">
@@ -344,17 +336,17 @@ export const AirportCityClientSections: React.FC<
                   <span>Station to Airport & Flight Tracking</span>
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                  {cityName} Airport taxi
+                  Book {cityName} Airport Cabs for Every Travel Requirement
                 </h2>
                 <div className="space-y-3 text-slate-600 text-sm sm:text-base leading-relaxed">
                   <p>
-                    We all look for different {cityName} airport taxi service options for our trip depending on the itinerary, where at BroomBoom Cabs you can book all types of airport cabs like Sedan, SUV, Tempo traveller, Winger AC Top model to take you quickly to the airport terminal.
+                    Every airport journey has different transportation requirements with punctual airport cab service in {cityName}. A solo passenger travelling with limited luggage may prefer a compact car, whereas a family or group may require a larger vehicle with additional seating and luggage space.
                   </p>
                   <p>
-                    For commuters, BroomBoom Cabs brings pre schedule ride facility where you can book Airport to station transfer cabs in advance. Even, you can also modify your pickup time with us at no extra charges. Our {cityName} airport taxi are far affordable than other cab services as other cab services or taxi services also have high waiting charges whereas we try to provide you all the benefits and facilities at the cheapest rates as your ride is our responsibility to provide you the most reliable and quickest airport to station transfer cabs.
+                    BroomBoom Cabs offers multiple vehicle categories for {cityName} airport cab booking, helping passengers select a suitable taxi according to their budget, group size and travel requirements. Whether you need an economical hatchback, a comfortable sedan, a spacious SUV or a Tempo Traveller for group transportation, you can explore the available options through our platform.
                   </p>
                   <p>
-                    We all search for station to airport transfer cabs that can wait for us even at an odd hours. If you are travelling in train and don&apos;t know at what time you will be able to reach at the station due to delay in train running status, you have the option to schedule station to airport transfer where our BroomBoom Cabs wait for you at the station pickup parking gate. We even track the train or flight running status to provide you timely station to airport transfer. Our pilots are experienced and help you to catch your flight by picking you from the station on time even if your train got late. If you are a late goer, you can always rely on airport to station transfer taxi of BroomBoom Cabs, where we value the importance of your time and will reach you to the airport or to the station quickly.
+                    Our airport cab service in {cityName} is designed to accommodate different types of passengers, including individuals, families, corporate travellers, tourists and larger travel groups.
                   </p>
                 </div>
                 <div className="pt-2 flex flex-wrap gap-2 text-xs font-semibold text-slate-700">
@@ -403,23 +395,30 @@ export const AirportCityClientSections: React.FC<
                   <span>Guaranteed Lowest Fixed Rates</span>
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                  Airport Transfer services in {cityName}
+                  {cityName} Airport Taxi Fare and Booking Options
                 </h2>
                 <div className="space-y-3 text-slate-600 text-sm sm:text-base leading-relaxed">
                   <p>
-                    {cityName} airport is the fifth busiest airport in India. Many passengers travel from the domestic terminal or international terminal daily and look for the best airport transfer service in {cityName}. The biggest problem they face is getting a cheaper airport cab as the {cityName} airport taxi charges varies based on availability.
+                    Finding the right airport taxi booking options in {cityName} at a suitable price is an important part of planning your journey. BroomBoom Cabs makes {cityName} airport cab booking convenient by allowing passengers to explore vehicle categories and available booking options before confirming their travel arrangements.
                   </p>
                   <p>
-                    BroomBoom Cabs provides the most affordable airport cabs from {cityName} Airport. You can now book in advance airport cabs from BroomBoom Cabs at the pickup time you want. Even though it takes a lot of time to immigrate at the international terminal of {cityName} Airport, BroomBoom Cabs always waits for you there.
+                    The {cityName} airport taxi fare may vary depending on the selected car category, pickup and drop location, travel distance, trip type and other applicable charges. Passengers can choose between one-way airport transfers and round-trip transportation according to their requirements.
                   </p>
                   <p>
-                    It&apos;s easy to schedule airport transfer services by booking a cab from {cityName} Airport from the best online cab booking app, BroomBoom Cabs, simply by selecting the pickup date and time of your journey and pre-scheduling it. We always provide best-in-class service to our commuters and top-maintained cars for your ride. You can easily relax and enjoy your ride in the airport cab and will love to book BroomBoom Cabs in advance from {cityName} Airport.
+                    Whether you need an airport taxi for a short city transfer or a spacious vehicle for family transportation, explore the available options and select a cab that suits your travel budget.
                   </p>
                 </div>
                 <div className="pt-2 flex flex-wrap gap-2 text-xs font-semibold text-slate-700">
                   <span className="bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200/70">✓ 100% Chilled AC Cabs</span>
                   <span className="bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200/70">✓ No Cancellation Surcharge</span>
-                  <span className="bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200/70">✓ 24x7 Customer Helpline</span>
+                  {React.createElement(
+                    "span",
+                    {
+                      className:
+                        "bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200/70",
+                    },
+                    "✓ 24x7 Customer Helpline",
+                  )}
                 </div>
               </div>
             </div>
@@ -486,23 +485,176 @@ export const AirportCityClientSections: React.FC<
           </div>
         </section>
 
-        {/* DETAILED EDITORIAL SECTION: ABOUT, PLACES TO VISIT & ROAD TRIP */}
+        {/* DETAILED EDITORIAL SECTION: SERVICES, FLEET & PLACES TO VISIT */}
         <section className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 lg:p-10 space-y-10">
           
-          {/* Sub-block 1: All About Kolkata International Airport Taxi Service */}
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
-              All About {cityName} International Airport Taxi Service :
-            </h2>
-            <div className="space-y-4 text-slate-600 text-sm sm:text-base leading-relaxed">
-              <p>
-                BroomBoom Cabs offers car rental services in {cityName} at a reasonable fare with transparent billing and no extra charges. You can now pre schedule car rental near you in advance from the website or app simply by selecting the rental package of your choice. Doorstep pickup and drop facility is provided to commuters who book rental car in advance. Cover all the places of {cityName} with us in 5 -6 hours rental package.
+          {/* Sub-block 1: Airport Pickup, Drop, Fleet & Booking Guide (H3 Sections) */}
+          <div className="space-y-8">
+            {/* Pickup, Drop, Domestic/International & 24/7 Services */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="p-5 sm:p-6 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-2.5">
+                <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+                  {cityName} Airport Pickup Service
+                </h3>
+                <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+                  Arriving at {airportName}? Book a {cityName} airport pickup service with BroomBoom Cabs and arrange a comfortable ride to your home, hotel, office or any other destination in the city. Whether you are travelling from another Indian city or arriving on an international flight, our airport pickup facility helps you plan your onward journey conveniently. Choose from different vehicle options depending on your luggage, passenger count and travel preferences. With advance {cityName} airport cab booking, you can organise your transportation before arriving in the city and avoid the inconvenience of searching for a suitable taxi after landing.
+                </p>
+              </div>
+
+              <div className="p-5 sm:p-6 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-2.5">
+                <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+                  {cityName} Airport Drop Service
+                </h3>
+                <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+                  Looking for a dependable confirmed option to book online taxi in {airportName}? BroomBoom Cabs provides {cityName} airport drop services from residential areas, hotels, offices and other locations across the city. Whether you have a domestic flight or an international departure, book an airport taxi in {cityName} according to your preferred pickup time and destination. Our online airport cab booking facility makes it easier to plan your journey from locations within the city, {cityName}. Book your airport drop cab online and travel towards the airport with convenience and peace of mind.
+                </p>
+              </div>
+
+              <div className="p-5 sm:p-6 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-2.5">
+                <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+                  Domestic and International Airport Transfers at {airportName}
+                </h3>
+                <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+                  BroomBoom Cabs offers airport transportation for passengers travelling through both domestic and international terminals at {airportName}. Whether you are arriving from another Indian city, travelling abroad or receiving guests from an international destination, you can arrange a suitable airport cab for your journey. Our {airportName} taxi service is suitable for solo travellers, families, business professionals and groups. Select an airport cab from the BroomBoom Cabs application based on your passenger requirements and luggage capacity to make your airport transfer more comfortable. We also provide pet friendly airport taxis in {cityName} so you can take your furry family member with you anywhere. With convenient online airport taxi booking options, passengers can plan pickups and drops connected to domestic and international air travel.
+                </p>
+              </div>
+
+              <div className="p-5 sm:p-6 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-2.5">
+                <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+                  24/7 Airport Taxi Service in {cityName}
+                </h3>
+                <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+                  Flight schedules can vary, and airport journeys are not always limited to regular business hours. BroomBoom Cabs provides online airport cab booking in {cityName} facilities for passengers who need an airport taxi in {cityName} at different times of the day or night. Whether you have an early-morning departure, a late-night arrival or an overnight airport transfer, you can submit your cab booking request through our online platform. Our 24 hours airport taxi {cityName} booking facility helps passengers arrange transportation according to their travel schedules, subject to vehicle availability and booking confirmation. Plan your airport journey in advance and book a suitable cab without depending entirely on last-minute transportation arrangements.
+                </p>
+              </div>
+            </div>
+
+            {/* Vehicle Categories H3 Sections */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-2.5">
+                <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+                  Hatchback Airport Taxi in {cityName}
+                </h3>
+                <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+                  Looking for an affordable Hatchback airport taxi in {cityName} for a short journey? Hatchback cars are a convenient option for solo travellers, couples and passengers travelling with limited luggage. BroomBoom Cabs offers hatchback airport taxi booking options for passengers who prefer a compact and economical vehicle for airport pickup and drop services. These cars are suitable for everyday city transfers and individual airport transportation requirements. If you are travelling from {airportName} to a nearby residential area, hotel or office, choose a hatchback depending on passenger capacity and minimum luggage baggages.
+                </p>
+              </div>
+
+              <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-2.5">
+                <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+                  Sedan Airport Cab in {cityName}
+                </h3>
+                <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+                  For passengers who prefer additional cabin comfort and space, a sedan airport cab in {cityName} is a suitable choice. Sedans are commonly preferred by business professionals, couples, small families and travellers looking for comfortable airport transportation. With BroomBoom Cabs, you can book a sedan for airport pickup or drop from {airportName} to different destinations across {cityName}. Whether you are travelling inside {cityName} or outside {cityName}, select a budget friendly airport sedan cab in {cityName} according to your travel needs and available booking options.
+                </p>
+              </div>
+
+              <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-2.5">
+                <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+                  SUV &amp; Innova Airport Taxi in {cityName}
+                </h3>
+                <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+                  Travelling with family, friends or additional luggage? Book an SUV or Innova airport taxi in {cityName} for a more spacious airport transfer experience. SUVs and Innova vehicles are suitable for families, small groups, corporate travellers and passengers who require additional seating and luggage space. These vehicle categories are particularly useful when multiple passengers are travelling together from the airport to the same destination. BroomBoom Cabs makes it convenient to explore SUV and Innova booking options for airport pickup and drop services. Choose the vehicle that best matches your passenger count and luggage requirements.
+                </p>
+              </div>
+
+              <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-2.5">
+                <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+                  Tempo Traveller Airport Transfer in {cityName}
+                </h3>
+                <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+                  Arranging airport transportation for a large family, tourist group, corporate team or group of visitors? A Tempo Traveller is a practical option for group airport transfers in {cityName}. BroomBoom Cabs provides booking options for Tempo Traveller airport transfers, subject to vehicle availability and route requirements. Instead of arranging multiple smaller taxis, groups can explore a larger vehicle for travelling together from {airportName} to hotels, offices, residential areas and other destinations. Whether you are organising a group arrival, corporate airport transfer or tourist pickup, choose a suitable Tempo Traveller according to your group size and luggage requirements.
+                </p>
+              </div>
+            </div>
+
+            {/* Fare by Car, One-Way & Round-Trip H3 Sections */}
+            <div className="space-y-6">
+              <div className="p-5 sm:p-6 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-2.5">
+                <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+                  {cityName} Airport Taxi Fare by Car
+                </h3>
+                <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+                  The airport taxi fare in {cityName} depends on several factors, including vehicle category, travel distance, passenger requirements and booking conditions. BroomBoom Cabs offers different vehicle categories, allowing passengers to explore hatchback, sedan, SUV, Innova and Tempo Traveller options for their airport transportation needs. A hatchback may be suitable for passengers looking for an economical city transfer, while sedans provide an alternative for travellers seeking additional comfort. SUVs, Innovas and Tempo Travellers are useful for families and larger groups requiring more seating capacity. Before confirming your {cityName} airport cab booking, check the displayed fare and applicable inclusions or additional charges. This helps you select a suitable vehicle while planning your airport transportation expenses.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="p-5 sm:p-6 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-2.5">
+                  <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+                    One-Way Airport Pickup &amp; Drop in {cityName}
+                  </h3>
+                  <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+                    Need a taxi for only one side of your airport journey? BroomBoom Cabs offers one-way airport pickup and drop booking options for passengers travelling between {airportName} and different city locations. You can book a one-way airport pickup from {airportCode} to your home, hotel or office, or arrange a drop from your location to the airport. This option is convenient for passengers who do not require a return journey with the same cab. With online airport cab booking in {cityName}, you can select your pickup location, destination and preferred vehicle category to explore suitable one-way transportation options.
+                  </p>
+                </div>
+
+                <div className="p-5 sm:p-6 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-2.5">
+                  <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+                    Round-Trip Airport Transfers in {cityName}
+                  </h3>
+                  <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+                    For passengers who need transportation for both arrival and departure, round-trip airport transfers can be a convenient booking option. BroomBoom Cabs helps passengers arrange airport transportation according to their travel schedule and return journey requirements. Whether you are visiting {cityName} for a business meeting, family function, holiday or personal work, you can explore round-trip cab booking options. Plan your airport pickup and return drop in advance to organise your transportation more efficiently. Select the appropriate vehicle category based on the number of passengers, luggage and journey requirements.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* How to Book & Airport Taxi Fare H3 Section */}
+            <div className="p-6 sm:p-8 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-4">
+              <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                How to Book {cityName} Airport Taxi Online
+              </h3>
+              <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+                Booking an airport taxi with BroomBoom Cabs is designed to be simple and convenient. Passengers can explore available vehicle categories and submit their booking requirements through the online platform.
               </p>
-              <p>
-                People coming to {cityName} look to visit the nearby sightseeing areas. Book rental car in advance for checking out all these {cityName} sightseeing and enjoy the local cuisine of the city. Our pilots are knowledgeable and will guide you in your language about all the {cityName} beautiful places to discover, eat and shop.
+              <p className="text-slate-800 font-semibold text-sm sm:text-base">
+                Follow these simple steps to book your {cityName} airport taxi:
               </p>
-              <p>
-                You can select rental car of your choice and go with any rental package that suits you starting from an hour and upto 48-72 hours. These rental package includes all Central taxes and state taxes and provides you the best deal to grab on to explore the beauty and peace of the City of Joy, {cityName} with BroomBoom Cabs.
+              <ol className="space-y-3 text-slate-700 text-sm sm:text-base">
+                <li className="flex items-start gap-3">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 text-xs font-black text-slate-950 mt-0.5">
+                    1
+                  </span>
+                  <span>
+                    <strong className="text-slate-900">Enter Pickup and Drop Locations:</strong> Select {airportName} as your pickup or drop location in the website or BroomBoom Cabs application and enter your destination.
+                  </span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 text-xs font-black text-slate-950 mt-0.5">
+                    2
+                  </span>
+                  <span>
+                    <strong className="text-slate-900">Choose Your Travel Details:</strong> Provide your preferred pickup date, time and other required journey details.
+                  </span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 text-xs font-black text-slate-950 mt-0.5">
+                    3
+                  </span>
+                  <span>
+                    <strong className="text-slate-900">Select Your Airport Car Category:</strong> Explore available hatchback, sedan, SUV, Innova or Tempo Traveller options according to your requirements.
+                  </span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 text-xs font-black text-slate-950 mt-0.5">
+                    4
+                  </span>
+                  <span>
+                    <strong className="text-slate-900">Check the Fare and Booking Details:</strong> Review the displayed fare, applicable charges and journey information before proceeding.
+                  </span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 text-xs font-black text-slate-950 mt-0.5">
+                    5
+                  </span>
+                  <span>
+                    <strong className="text-slate-900">Confirm Your Booking:</strong> Submit your details and complete the applicable booking or payment process to confirm your airport taxi.
+                  </span>
+                </li>
+              </ol>
+              <p className="text-slate-600 text-sm sm:text-base leading-relaxed pt-1">
+                With BroomBoom Cabs, passengers can book airport taxis online without having to visit a physical taxi counter or travel agency.
               </p>
             </div>
           </div>
@@ -510,234 +662,354 @@ export const AirportCityClientSections: React.FC<
           {/* Sub-block 2: Place to visit To or From Kolkata Airport (ccu) */}
           <div className="border-t border-slate-100 pt-8">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-3">
-              Place to visit To or From {cityName} Airport ({airportCode.toLowerCase()}) :
+              Airport Taxi Service from {cityName} Airport to Major Locations :
             </h2>
             <p className="text-sm sm:text-base text-slate-600 mb-6">
               Pre schedule your airport transfer with BroomBoom Cabs in advance to get timely airport transfer services.
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              
-              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-amber-300 transition-all flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <h3 className="font-bold text-slate-900 text-base">1. Durgapur Airport</h3>
-                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                      Airport-to-Airport
-                    </span>
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                    Book a cab in advance or Airport cabs on time with BroomBoom Cabs to go to Durgapur airport from {cityName} airport. Kazi Nazrul Islam Airport transfer is at the best deals here.
-                  </p>
-                </div>
-                <div className="pt-4 mt-2">
-                  <button
-                    type="button"
-                    onClick={scrollToHeroSearch}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 hover:text-amber-700"
-                  >
-                    <span>Book Airport Cab</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-amber-300 transition-all flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <h3 className="font-bold text-slate-900 text-base">2. Murshidabad</h3>
-                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                      Hazarduari Palace
-                    </span>
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                    Book Airport Cabs or book in advance Airport Taxi from {cityName} Airport to the old famous Bara Kothi, Hazarduari Palace with BroomBoom Cabs.
-                  </p>
-                </div>
-                <div className="pt-4 mt-2">
-                  <button
-                    type="button"
-                    onClick={scrollToHeroSearch}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 hover:text-amber-700"
-                  >
-                    <span>Book Airport Cab</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-amber-300 transition-all flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <h3 className="font-bold text-slate-900 text-base">3. Malda</h3>
-                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">
-                      Cotton & Silk Hub
-                    </span>
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                    Book Airport Cabs in {cityName} to go to Malda Town to discover the one and only seat of prosperous cotton and silk industries.
-                  </p>
-                </div>
-                <div className="pt-4 mt-2">
-                  <button
-                    type="button"
-                    onClick={scrollToHeroSearch}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 hover:text-amber-700"
-                  >
-                    <span>Book Airport Cab</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-amber-300 transition-all flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <h3 className="font-bold text-slate-900 text-base">4. Siliguri</h3>
-                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-800">
-                      Bagdogra & NJP
-                    </span>
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                    Book Airport Taxi for few days to go to Bagdogra Airport or NJP Railway Junction with BroomBoom Cabs for the days and time of your choice and preferences.
-                  </p>
-                </div>
-                <div className="pt-4 mt-2">
-                  <button
-                    type="button"
-                    onClick={scrollToHeroSearch}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 hover:text-amber-700"
-                  >
-                    <span>Book Airport Cab</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-amber-300 transition-all flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <h3 className="font-bold text-slate-900 text-base">5. Bhubaneswar</h3>
-                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                      Puri &amp; Jagannath
-                    </span>
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                    Book Airport Cabs for 10-13 hours Airport Taxi package from BroomBoom Cabs at no extra surcharge at any hour if day or night. Visit in the Bhubaneswar airport taxi from bhubaneswar to puri sea beach or Jagannath Temple taxi services in Puri.
-                  </p>
-                </div>
-                <div className="pt-4 mt-2">
-                  <button
-                    type="button"
-                    onClick={scrollToHeroSearch}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 hover:text-amber-700"
-                  >
-                    <span>Book Airport Cab</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-
-            </div>
-          </div>
-
-          {/* Sub-block 3: Road Trip from Kolkata Airport */}
-          <div className="border-t border-slate-100 pt-8">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
-              Road Trip from {cityName} Airport :
-            </h2>
-            <div className="space-y-4 text-slate-600 text-sm sm:text-base leading-relaxed">
-              <p>
-                Many flights are available from Netaji Subhash Chandra Bose International Airport, also known as {cityName} International Airport ({airportCode}). For the best deals on airport cab fare, you can book in advance {cityName} airport taxi to have a hassle-free road trip.
-              </p>
-              <p>
-                {cityName} Junction railway Station is also known as KOAA. One can book station cab for easy pick and drop service from {cityName} to enjoy the road trip with BroomBoom Cabs at the lowest fare and no surcharges. For the updated {cityName} train timings, check with IRCTC for their latest timetables and schedule a cab based on that.
-              </p>
-              <p>
-                We even track your flight timings and train running status to provide you the best road trip experience from {cityName} Airport or {cityName} Station. Road trip from {cityName} Airport is available 24/7. {cityName} Airport is 17 km away from the centre of {cityName} and you can explore all the nearby road views from the {cityName} Airport with BroomBoom Cabs and have a smooth seamless commute throughout the city from {cityName} Airport.
-              </p>
-            </div>
-          </div>
-
-          {/* Sub-block 4: Airport Travel Modes (Half Day, Full Day, One Way, Round Trip) */}
-          <div className="border-t border-slate-100 pt-8">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
-              Airport Cab Service Modes in {cityName}
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {airportTravelModes.map((mode, i) => (
+              {(cityData.cityId.toLowerCase() === "delhi"
+                ? [
+                    {
+                      title: "Delhi Airport to Nainital Taxi",
+                      tag: "Hill Station • Uttarakhand",
+                      desc: "Book a comfortable AC cab from Delhi IGI Airport to Nainital with experienced mountain drivers and transparent fixed fares.",
+                      href: "/taxi-service/delhi-airport-to-nainital-taxi-price",
+                    },
+                    {
+                      title: "Delhi Airport to Kasol Taxi",
+                      tag: "Parvati Valley • Himachal",
+                      desc: "Direct airport pickup from Delhi Airport to Kasol in sanitized Sedans, SUVs, and Innova Crysta for a scenic Himalayan trip.",
+                      href: "/taxi-service/delhi-airport-to-kasol-taxi-fare",
+                    },
+                    {
+                      title: "Delhi Airport to Noida Taxi",
+                      tag: "NCR • Express Transfer",
+                      desc: "24x7 airport transfers from Delhi IGI Airport to Noida sectors with live flight tracking and 45 mins free waiting.",
+                      href: "/taxi-service/delhi-airport-to-noida-taxi-fare",
+                    },
+                    {
+                      title: "Delhi Airport to Red Fort Taxi",
+                      tag: "Old Delhi • Heritage",
+                      desc: "Hassle-free airport cab from Delhi Airport to Red Fort and Old Delhi landmarks with verified local chauffeurs.",
+                      href: "/taxi-service/delhi-airport-to-red-fort-taxi-fare",
+                    },
+                    {
+                      title: "Delhi Airport to Pragati Maidan Cab",
+                      tag: "Bharat Mandapam • Expo",
+                      desc: "On-time corporate and exhibition transfers from Delhi Airport to Pragati Maidan (Bharat Mandapam).",
+                      href: "/taxi-service/delhi-airport-to-pragati-maidan-cab-fare",
+                    },
+                    {
+                      title: "Delhi Airport to Sonipat Taxi",
+                      tag: "Haryana • NH-44",
+                      desc: "Reliable one-way and round-trip airport cabs from Delhi IGI Airport to Sonipat with zero surge pricing.",
+                      href: "/taxi-service/delhi-airport-to-sonipat-taxi-fare",
+                    },
+                    {
+                      title: "Delhi Airport to Punjab Taxi",
+                      tag: "Intercity • Outstation",
+                      desc: "Book direct outstation airport cabs from Delhi Airport to Chandigarh, Ludhiana, Amritsar, Jalandhar, and across Punjab.",
+                      href: "/taxi-service/delhi-airport-to-punjab-taxi-service",
+                    },
+                    {
+                      title: "Delhi Airport to Jama Masjid Taxi",
+                      tag: "Old Delhi • Central",
+                      desc: "Clean AC cabs from Delhi Airport to Jama Masjid with doorstep drop and 24x7 customer support.",
+                      href: "/taxi-service/delhi-airport-to-jama-masjid-taxi-fare",
+                    },
+                    {
+                      title: "Delhi Airport to Paharganj Taxi",
+                      tag: "New Delhi Station • Hotels",
+                      desc: "Quick airport pickup from Delhi IGI Airport to Paharganj hotels and New Delhi Railway Station at lowest fares.",
+                      href: "/taxi-service/delhi-airport-to-paharganj-taxi-fare",
+                    },
+                  ]
+                : cityData.cityId.toLowerCase() === "mumbai"
+                ? [
+                    {
+                      title: "Mumbai to Vadodara Taxi",
+                      tag: "NH-48 • Gujarat",
+                      desc: "Book comfortable one-way and round-trip outstation cabs from Mumbai Airport & city to Vadodara with zero return fare.",
+                      href: "/taxi-service/mumbai-to-vadodara-taxi-fare",
+                    },
+                    {
+                      title: "Mumbai to Ahmedabad Taxi",
+                      tag: "Expressway • Intercity",
+                      desc: "Direct AC Sedans and SUVs from Mumbai Airport & Mumbai city to Ahmedabad with verified highway chauffeurs.",
+                      href: "/taxi-service/mumbai-to-ahmedabad-taxi-fare",
+                    },
+                    {
+                      title: "Mumbai to Nashik Taxi",
+                      tag: "Vineyard • Pilgrimage",
+                      desc: "Reliable 24x7 cabs from Mumbai Airport & city to Nashik via Samruddhi / NH-160 with transparent fixed fares.",
+                      href: "/taxi-service/mumbai-to-nashik-taxi-fare",
+                    },
+                    {
+                      title: "Andheri East to Bandra Taxi",
+                      tag: "BKC • Western Suburbs",
+                      desc: "Quick airport-adjacent transfers from Andheri East to Bandra and BKC business district with zero surge pricing.",
+                      href: "/taxi-service/andheri-east-to-bandra-taxi-fare",
+                    },
+                    {
+                      title: "Andheri East to Powai Taxi",
+                      tag: "Hiranandani • IT Hub",
+                      desc: "Seamless local and airport cabs from Andheri East to Powai, Hiranandani Gardens, and IIT Bombay.",
+                      href: "/taxi-service/andheri-east-to-powai-taxi-fare",
+                    },
+                    {
+                      title: "Andheri East to Dadar Taxi",
+                      tag: "Central Mumbai • Rail",
+                      desc: "On-time cab transfers from Andheri East to Dadar Railway Station and Central Mumbai localities.",
+                      href: "/taxi-service/andheri-east-to-dadar-taxi-fare",
+                    },
+                    {
+                      title: "Andheri East to Mumbai Central Taxi",
+                      tag: "South Mumbai • Station",
+                      desc: "Clean AC cabs from Andheri East to Mumbai Central Railway Station with 24x7 customer support.",
+                      href: "/taxi-service/andheri-east-to-mumbai-central-taxi-fare",
+                    },
+                    {
+                      title: "Andheri East to Borivali Taxi",
+                      tag: "Western Express • North",
+                      desc: "Affordable AC Sedans and SUVs from Andheri East to Borivali with doorstep pickup and drop.",
+                      href: "/taxi-service/andheri-east-to-borivali-taxi-fare",
+                    },
+                    {
+                      title: "Andheri East to Goregaon Taxi",
+                      tag: "Film City • NESCO",
+                      desc: "Fast cab service from Andheri East to Goregaon, NESCO Exhibition Centre, and Film City.",
+                      href: "/taxi-service/andheri-east-to-goregaon-taxi-fare",
+                    },
+                  ]
+                : cityData.cityId.toLowerCase() === "bangalore" ||
+                  cityData.cityId.toLowerCase() === "bengaluru"
+                ? [
+                    {
+                      title: "Bangalore Airport to Madikeri Cab",
+                      tag: "Coorg • Hill Station",
+                      desc: "Book a direct AC cab from Kempegowda International Airport (BLR) to Madikeri (Coorg) with verified highway drivers.",
+                      href: "/taxi-service/bangalore-airport-to-madikeri-cab-booking",
+                    },
+                    {
+                      title: "Bangalore Airport to Marathahalli Taxi",
+                      tag: "IT Corridor • ORR",
+                      desc: "24x7 airport transfers from Bangalore Airport to Marathahalli, Outer Ring Road, and IT parks with zero surge pricing.",
+                      href: "/taxi-service/bangalore-airport-to-marathahalli-taxi-fare",
+                    },
+                    {
+                      title: "Bangalore Airport to IISc Taxi",
+                      tag: "Malleswaram • Campus",
+                      desc: "Reliable, on-time airport pickup and drop between Bangalore Airport and IISc campus in clean AC Sedans.",
+                      href: "/taxi-service/bangalore-airport-to-iisc-taxi-fare",
+                    },
+                    {
+                      title: "Bangalore Airport to Krishnarajapuram Taxi",
+                      tag: "KR Puram • East BLR",
+                      desc: "Fast airport cabs from BLR Airport to Krishnarajapuram (KR Puram) Railway Station and surrounding areas.",
+                      href: "/taxi-service/bangalore-airport-to-krishnarajapuram-taxi-fare",
+                    },
+                    {
+                      title: "Bangalore to Mysore Taxi",
+                      tag: "Expressway • Heritage",
+                      desc: "Comfortable one-way and round-trip cabs from Bangalore Airport & city to Mysore via the Bangalore-Mysore Expressway.",
+                      href: "/taxi-service/bangalore-to-mysore-taxi-fare",
+                    },
+                    {
+                      title: "Bangalore to Ooty Taxi",
+                      tag: "Nilgiris • Hill Getaway",
+                      desc: "Book sanitized SUVs and Innova Crysta from Bangalore Airport & city to Ooty with experienced hill drivers.",
+                      href: "/taxi-service/bangalore-to-ooty-taxi-fare",
+                    },
+                    {
+                      title: "Bangalore to Munnar Cab",
+                      tag: "Tea Gardens • Kerala",
+                      desc: "Direct outstation cab booking from Bangalore to Munnar with transparent fixed fares and 24x7 support.",
+                      href: "/taxi-service/bangalore-to-munnar-cab-booking",
+                    },
+                    {
+                      title: "Bangalore Airport to Basavanagudi Taxi",
+                      tag: "South Bangalore",
+                      desc: "Doorstep airport pickup and drop from BLR Airport to Basavanagudi, Jayanagar, and South Bangalore.",
+                      href: "/taxi-service/bangalore-airport-to-basavanagudi-taxi-fare",
+                    },
+                    {
+                      title: "Bangalore to Virajpet Taxi",
+                      tag: "Coorg • Scenic Drive",
+                      desc: "Book comfortable one-way and round-trip cabs from Bangalore Airport & city to Virajpet with verified highway drivers.",
+                      href: "/taxi-service/bangalore-to-virajpet-taxi",
+                    },
+                  ]
+                : cityData.cityId.toLowerCase() === "pune"
+                ? [
+                    {
+                      title: "Pune to Mahabaleshwar Taxi",
+                      tag: "Hill Station • Sahyadri",
+                      desc: "Book comfortable one-way and round-trip cabs from Pune Airport & city to Mahabaleshwar with verified highway drivers.",
+                      href: "/taxi-service/pune-to-mahabaleshwar-taxi",
+                    },
+                    {
+                      title: "Pune Airport to Shirdi Taxi",
+                      tag: "Sai Baba • Pilgrimage",
+                      desc: "Direct airport pickup from Pune Airport (PNQ) to Shirdi Sai Baba Temple in clean AC Sedans, SUVs, and Innova Crysta.",
+                      href: "/taxi-service/pune-airport-to-shirdi-taxi-service",
+                    },
+                  ]
+                : cityData.cityId.toLowerCase() === "jaipur"
+                ? [
+                    {
+                      title: "Jaipur to Jodhpur Taxi",
+                      tag: "Blue City • Marwar",
+                      desc: "Book comfortable one-way and round-trip cabs from Jaipur Airport & city to Jodhpur with verified highway chauffeurs.",
+                      href: "/taxi-service/jaipur-to-jodhpur-taxi-fare",
+                    },
+                    {
+                      title: "Jaipur to Udaipur Taxi",
+                      tag: "City of Lakes • Mewar",
+                      desc: "Direct AC Sedans and SUVs from Jaipur Airport & city to Udaipur with transparent fixed fares and zero return fare.",
+                      href: "/taxi-service/jaipur-to-udaipur-taxi-fare",
+                    },
+                    {
+                      title: "Jaipur to Delhi Taxi",
+                      tag: "NH-48 • NCR Express",
+                      desc: "24x7 outstation & airport cabs from Jaipur to Delhi NCR and IGI Airport with guaranteed on-time pickup.",
+                      href: "/taxi-service/jaipur-to-delhi-taxi-fare",
+                    },
+                    {
+                      title: "Jaipur to Ajmer Taxi",
+                      tag: "Dargah Sharif • Pushkar",
+                      desc: "Reliable cabs from Jaipur Airport & city to Ajmer Sharif and Pushkar with experienced local drivers.",
+                      href: "/taxi-service/jaipur-to-ajmer-taxi-fare",
+                    },
+                  ]
+                : cityData.cityId.toLowerCase() === "hyderabad"
+                ? [
+                    {
+                      title: "Hyderabad Airport to Secunderabad Taxi",
+                      tag: "Railway Junction",
+                      desc: "On-time airport cabs from RGIA Shamshabad to Secunderabad Railway Station with live flight tracking.",
+                      href: "/taxi-service/hyderabad-airport-to-secunderabad-taxi-fare",
+                    },
+                    {
+                      title: "Hyderabad Airport to Kondapur Taxi",
+                      tag: "IT Corridor • West",
+                      desc: "24x7 airport transfers from Hyderabad Airport to Kondapur, Gachibowli, and nearby tech parks.",
+                      href: "/taxi-service/hyderabad-airport-to-kondapur-taxi-fare",
+                    },
+                    {
+                      title: "Hyderabad Airport to Kacheguda Station Taxi",
+                      tag: "Rail Transfer",
+                      desc: "Fast and affordable airport cabs from Shamshabad Airport to Kacheguda Railway Station.",
+                      href: "/taxi-service/hyderabad-airport-to-kacheguda-railway-station-taxi-fare",
+                    },
+                    {
+                      title: "Hyderabad Airport to Hitech City Taxi",
+                      tag: "HITEC • Cyberabad",
+                      desc: "Seamless airport pickups and drops between RGIA Hyderabad Airport and HITEC City in clean AC cabs.",
+                      href: "/taxi-service/hyderabad-airport-to-hitech-city-taxi-fare",
+                    },
+                    {
+                      title: "Hyderabad Airport to Banjara Hills Taxi",
+                      tag: "Central • Hotels",
+                      desc: "Comfortable AC Sedans and SUVs from Hyderabad Airport to Banjara Hills and Jubilee Hills.",
+                      href: "/taxi-service/hyderabad-airport-to-banjara-hills-taxi-fare",
+                    },
+                    {
+                      title: "Hyderabad Airport to BITS Hyderabad Taxi",
+                      tag: "Shamirpet • Campus",
+                      desc: "Direct airport cab transfers from RGIA Hyderabad Airport to BITS Pilani Hyderabad Campus.",
+                      href: "/taxi-service/hyderabad-airport-to-bits-hyderabad-taxi-fare",
+                    },
+                  ]
+                : cityData.cityId.toLowerCase() === "mysore" ||
+                  cityData.cityId.toLowerCase() === "mysuru" ||
+                  cityData.cityId.toLowerCase() === "agra"
+                ? []
+                : [
+                    {
+                      title: `${cityName} Airport to Salt Lake Taxi`,
+                      tag: "IT Hub • Sector V",
+                      desc: `Book a quick, reliable airport cab from ${cityName} Airport (${airportCode}) to Salt Lake Sector I–V with 24x7 doorstep pickup and zero surge pricing.`,
+                      href: `/taxi-service/${cityData.cityId.toLowerCase()}-airport-to-salt-lake-taxi`,
+                    },
+                    {
+                      title: `${cityName} Airport to New Town Taxi`,
+                      tag: "Eco Park • IT Zone",
+                      desc: `Seamless airport transfers from ${cityName} Airport to New Town Action Areas I, II & III, Eco Park, and business parks in clean AC cabs.`,
+                      href: `/taxi-service/${cityData.cityId.toLowerCase()}-airport-to-new-town-taxi`,
+                    },
+                    {
+                      title: `${cityName} Airport to Park Street Taxi`,
+                      tag: "Central Business",
+                      desc: `Travel comfortably from ${cityName} Airport to Park Street, Esplanade, and central hotels with verified chauffeurs and luggage assistance.`,
+                      href: `/taxi-service/${cityData.cityId.toLowerCase()}-airport-to-park-street-taxi`,
+                    },
+                    {
+                      title: `${cityName} Airport to Howrah Station Taxi`,
+                      tag: "Railway Junction",
+                      desc: `On-time ${cityName} Airport to Howrah Railway Station taxi transfers with live flight tracking and 45 mins complimentary waiting time.`,
+                      href: `/taxi-service/${cityData.cityId.toLowerCase()}-airport-to-howrah-station-taxi`,
+                    },
+                    {
+                      title: `${cityName} Airport to Sealdah Station Taxi`,
+                      tag: "Train Transfer",
+                      desc: `Fast and affordable ${cityName} Airport to Sealdah Station cabs available day and night for hassle-free rail connections.`,
+                      href: `/taxi-service/${cityData.cityId.toLowerCase()}-airport-to-sealdah-station-taxi`,
+                    },
+                    {
+                      title: `${cityName} Airport to Durgapur Expressway Areas`,
+                      tag: "NH-19 Corridor",
+                      desc: `Direct airport pickup and drop to Dankuni, Singur, and Durgapur Expressway areas with transparent fixed-fare billing.`,
+                      href: `/taxi-service/${cityData.cityId.toLowerCase()}-airport-to-durgapur-expressway-areas`,
+                    },
+                    {
+                      title: `${cityName} Airport to South Kolkata Taxi`,
+                      tag: "Ballygunge • Gariahat",
+                      desc: `Book verified AC Sedans and SUVs from ${cityName} Airport to Ballygunge, Gariahat, Jadavpur, Tollygunge, and South Kolkata localities.`,
+                      href: `/taxi-service/${cityData.cityId.toLowerCase()}-airport-to-south-kolkata-taxi`,
+                    },
+                    {
+                      title: `${cityName} Airport to Gangasagar Cabs`,
+                      tag: "Pilgrimage • Sagardwip",
+                      desc: `Direct airport pickup from ${cityName} Airport to Gangasagar (Kakdwip / Namkhana ferry point) in comfortable AC Sedans and SUVs.`,
+                      href: `/taxi-service/${cityData.cityId.toLowerCase()}-airport-to-gangasagar-cabs`,
+                    },
+                    {
+                      title: `${cityName} Airport to Kalyani Cabs`,
+                      tag: "Nadia • Express Transfer",
+                      desc: `Book reliable 24x7 airport cabs from ${cityName} Airport to Kalyani via Belghoria Expressway with fixed transparent fares.`,
+                      href: `/taxi-service/${cityData.cityId.toLowerCase()}-airport-to-kalyani-cabs`,
+                    },
+                  ]
+              ).map((item, idx) => (
                 <div
-                  key={i}
-                  className="p-4 rounded-2xl bg-amber-50/50 border border-amber-200/70 hover:border-amber-400 transition-all flex flex-col justify-between"
+                  key={idx}
+                  className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-amber-300 transition-all flex flex-col justify-between"
                 >
                   <div>
-                    <h3 className="font-extrabold text-slate-900 text-sm sm:text-base mb-1">
-                      {mode.title}
-                    </h3>
-                    <p className="text-xs text-slate-600 leading-relaxed">
-                      {mode.desc}
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <h3 className="font-bold text-slate-900 text-base">
+                        <Link
+                          href={item.href}
+                          className="hover:text-amber-600 transition-colors"
+                        >
+                          {item.title}
+                        </Link>
+                      </h3>
+                      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0">
+                        {item.tag}
+                      </span>
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                      {item.desc}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={scrollToHeroSearch}
-                    className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-amber-700 hover:text-amber-800"
-                  >
-                    <span>Check Fares</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
                 </div>
               ))}
             </div>
           </div>
 
-        </section>
-
-        {/* COMPREHENSIVE CATEGORIZED DIRECTORY LINKS */}
-        <section className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 lg:p-10 space-y-8">
-          <div>
-            <div className="inline-flex items-center gap-2 text-xs font-bold text-amber-600 bg-amber-50 px-3 py-1 rounded-full border border-amber-200/60 mb-2">
-              <MapPin className="w-3.5 h-3.5" />
-              <span>Explore Verified Airport & City Routes</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-              Popular Airport Taxi & Transfer Services
-            </h2>
-            <p className="mt-2 text-sm text-slate-600">
-              Browse top verified airport cab routes, station transfers, temple tours, and outstation taxi packages across Kolkata, Bagdogra, Mumbai, Delhi, and India.
-            </p>
-          </div>
-
-          <div className="space-y-8 divide-y divide-slate-100">
-            {linksCategories.map((group, idx) => (
-              <div key={idx} className={idx > 0 ? "pt-8" : ""}>
-                <div className="flex items-center gap-2.5 mb-4">
-                  <div className="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center">
-                    {group.icon}
-                  </div>
-                  <h3 className="text-base sm:text-lg font-bold text-slate-900">
-                    {group.category}
-                  </h3>
-                  <span className="text-xs text-slate-400 font-semibold ml-auto">
-                    {group.links.length} routes
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5">
-                  {group.links.map((linkItem, lIdx) => (
-                    <Link
-                      key={lIdx}
-                      href={linkItem.href}
-                      className="text-xs text-slate-600 hover:text-amber-600 hover:bg-amber-50/60 p-2.5 rounded-xl border border-slate-100 hover:border-amber-200 transition-all flex items-center justify-between group"
-                    >
-                      <span className="truncate mr-1">{linkItem.label}</span>
-                      <ChevronRight className="w-3 h-3 text-slate-400 group-hover:text-amber-600 shrink-0 transition-transform group-hover:translate-x-0.5" />
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
         </section>
 
       </div>

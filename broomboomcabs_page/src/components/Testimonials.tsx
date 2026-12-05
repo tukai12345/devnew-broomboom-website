@@ -29,7 +29,7 @@ export const Testimonials: React.FC = () => {
       id: "rev-1",
       name: "Yogesh Vats",
       avatar:
-        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80",
+        "https://images.unsplash.com/photo-1595152772835-219674b2a8a6?auto=format&fit=crop&w=150&q=80",
       rating: 5,
       comment:
         "I have used BroomBoom Cabs many times for personal and business trips. Cars are always clean, drivers are professional, and the service is consistently dependable and safe.",
@@ -39,7 +39,7 @@ export const Testimonials: React.FC = () => {
       id: "rev-2",
       name: "Neelakantan Kushal",
       avatar:
-        "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80",
+        "https://images.unsplash.com/photo-1607990281513-2c110a25bd8c?auto=format&fit=crop&w=150&q=80",
       rating: 5,
       comment:
         "BroomBoom Cabs is simple, quick, and reliable. The app has a clean design, matches drivers accurately, and ensures safe, hygienic rides. Perfect choice for daily travelers.",
@@ -49,7 +49,7 @@ export const Testimonials: React.FC = () => {
       id: "rev-3",
       name: "Aftab",
       avatar:
-        "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80",
+        "https://images.unsplash.com/photo-1618077360395-f3068be8e001?auto=format&fit=crop&w=150&q=80",
       rating: 5,
       comment:
         "The service was excellent—driver arrived on time, the cab was clean, and the entire trip was very smooth. I highly recommend BroomBoom Cabs for anyone looking for reliability.",
@@ -59,7 +59,7 @@ export const Testimonials: React.FC = () => {
       id: "rev-4",
       name: "Priyanka Sen",
       avatar:
-        "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80",
+        "https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?auto=format&fit=crop&w=150&q=80",
       rating: 5,
       comment:
         "Booked an airport cab in Kolkata at 4 AM. Chauffeur arrived 10 mins early, helped with our heavy luggage, and the vehicle was spotless. Completely stress-free journey!",
@@ -69,7 +69,7 @@ export const Testimonials: React.FC = () => {
       id: "rev-5",
       name: "Rohit Deshmukh",
       avatar:
-        "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=150&q=80",
+        "https://images.unsplash.com/photo-1615109398623-88346a601842?auto=format&fit=crop&w=150&q=80",
       rating: 5,
       comment:
         "Took an outstation round-trip from Mumbai to Pune. Zero surge pricing, very courteous chauffeur, and smooth highway ride. BroomBoom is now my go-to cab service!",
@@ -89,7 +89,7 @@ export const Testimonials: React.FC = () => {
       id: "rev-7",
       name: "Shanker V R",
       avatar:
-        "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=150&q=80",
+        "https://images.unsplash.com/photo-1566492031773-4f4e44671857?auto=format&fit=crop&w=150&q=80",
       rating: 5,
       comment:
         "Excellent service, clean vehicle & a very well behaved Driver. Will surely recommend to our friends & relatives.",
@@ -99,7 +99,7 @@ export const Testimonials: React.FC = () => {
       id: "rev-8",
       name: "Saurav Chakraborty",
       avatar:
-        "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=150&q=80",
+        "https://images.unsplash.com/photo-1583195764036-6dc248ac07d9?auto=format&fit=crop&w=150&q=80",
       rating: 5,
       comment:
         "The service provided was truly excellent, and the driver assigned to us, Mr. Sabir Molla, was not only a highly skilled chauffeur but also remarkably knowledgeable about all the local routes and extremely polite throughout the journey. Furthermore, the vehicle was maintained in a spotless and clean condition. For the purpose of Durga Puja pandal hopping, I believe that Broomboom cabs is undoubtedly the premier choice available within the city.",
@@ -109,7 +109,7 @@ export const Testimonials: React.FC = () => {
       id: "rev-9",
       name: "Uttam Barman",
       avatar:
-        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80",
+        "https://images.unsplash.com/photo-1622037022824-0c71d511ef3c?auto=format&fit=crop&w=150&q=80",
       rating: 5,
       comment:
         "We had booked an Innova to go to Mysore with our pets, so was looking for best pet friendly cabs and came across BroomBoom Cabs. Easy to book via WhatsApp, paid Pet Charges as I had 2 dogs and 1 Cat with me. Pricing was good and most importantly driver was very helpful in helping the pets come out of the car. Very good fellows. Good service at best budget friendly rates.",
@@ -119,7 +119,7 @@ export const Testimonials: React.FC = () => {
       id: "rev-10",
       name: "Surya Roy",
       avatar:
-        "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80",
+        "https://images.unsplash.com/photo-1614289371518-722f2615943d?auto=format&fit=crop&w=150&q=80",
       rating: 5,
       comment:
         "I booked a Tempo Traveller for a group journey from Bangalore to Coorg. The vehicle was clean, spacious, and ideal for our group. The driver was punctual and well-mannered. BroomBoom Cabs handled everything professionally and the fare remained exactly as quoted.",
@@ -129,7 +129,7 @@ export const Testimonials: React.FC = () => {
       id: "rev-11",
       name: "Bhaskar",
       avatar:
-        "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80",
+        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80",
       rating: 5,
       comment:
         "I had a very positive experience with BroomBoom Cabs for Hyderabad to Srisailam for 2 days, driver was supportive making my journey comfortable. Everything went smoothly, with fares as Quoted, price kms starts from my location. I was very pleased with their service, the support team was also approachable and connect frequently.",
@@ -139,7 +139,7 @@ export const Testimonials: React.FC = () => {
       id: "rev-12",
       name: "Subham Mohanty",
       avatar:
-        "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80",
+        "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=150&q=80",
       rating: 5,
       comment:
         "Right from trips booking on-line, upto both car trips to & fro Jairambati, we had a friendly & useful experience. My experience with broomboom was great. The driver arrived on time, was well aware of the route and very polite. He drove very well without causing any inconvenience. This makes us biased to look for BROOMBOOM CABS for our future requirements also. Excellent service. Thank you, BROOMBOOM CABS.",
@@ -149,7 +149,7 @@ export const Testimonials: React.FC = () => {
       id: "rev-13",
       name: "Akil Ahmed",
       avatar:
-        "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=150&q=80",
+        "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=150&q=80",
       rating: 5,
       comment:
         "My elderly parents traveled from Bagdogra Airport to Gangtok. BroomBoom ensured a petrol-included package with no surprise costs. The support team kept me updated, and the driver even assisted with luggage. Very safe for senior citizens. After this trip, I can confidently say this is a genuine company, based on the current trip experiences.",
@@ -159,7 +159,7 @@ export const Testimonials: React.FC = () => {
       id: "rev-14",
       name: "Ishika",
       avatar:
-        "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&q=80",
+        "https://images.unsplash.com/photo-1607746882042-944635dfe10e?auto=format&fit=crop&w=150&q=80",
       rating: 5,
       comment:
         "I Booked Mumbai to Shirdi roundtrip for my parents and senior family members. Usually after advance payment cab companies stop caring, but BroomBoom support kept responding properly even during temple waiting hours. The driver, Mr Patil, was patient and respectful throughout the journey, waited for us to complete the Darshan too. I had a great experience with BroomBoom Cabs and use it for my future trips rather than other app.",
@@ -169,7 +169,7 @@ export const Testimonials: React.FC = () => {
       id: "rev-15",
       name: "Nivedita",
       avatar:
-        "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=150&q=80",
+        "https://images.unsplash.com/photo-1619895862022-09114b41f16f?auto=format&fit=crop&w=150&q=80",
       rating: 5,
       comment:
         "Broomboom cabs provided good service to me, I was travelling with my pet dog to BLR airport and out station, the drivers were punctual, well behaved professional, the cabs were clean and I had a good experience and i highly recommend them to people travelling with pets.",
@@ -179,7 +179,7 @@ export const Testimonials: React.FC = () => {
       id: "rev-16",
       name: "श्रीकांत पांडे",
       avatar:
-        "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=150&q=80",
+        "https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&w=150&q=80",
       rating: 5,
       comment:
         "Excellent services provided, a very pleasant experience with a user friendly booking app. Reserving a vehicle was very easy. I got a car in good condition specially petrol variant as I wanted for my luggage, driver Hanumath BroomBoom pilot is very supportive and took care of halts too for our lunch during the trip, good driving skills and good attitude. Will love to use for my parents always. Overall excellent services.",
@@ -189,7 +189,7 @@ export const Testimonials: React.FC = () => {
       id: "rev-17",
       name: "Kirthana",
       avatar:
-        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80",
+        "https://images.unsplash.com/photo-1614283233556-f35b0c801ef1?auto=format&fit=crop&w=150&q=80",
       rating: 5,
       comment:
         "The driver was extremely sweet. The ride from Bangalore to Chennai was smooth and there was no hassle. Travelling with my pet has never been easier!",
@@ -199,7 +199,7 @@ export const Testimonials: React.FC = () => {
       id: "rev-18",
       name: "Manav",
       avatar:
-        "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80",
+        "https://images.unsplash.com/photo-1633332755192-727a05c4013d?auto=format&fit=crop&w=150&q=80",
       rating: 5,
       comment:
         "I booked BroomBoom Cabs for a Bangalore to Coorg weekend trip. The process was transparent and I didn’t face any fraud issues. The cab was spacious, had charging points, and driver knew Kannada & English which helped a lot. A genuine service I can trust again.",
@@ -356,11 +356,13 @@ export const Testimonials: React.FC = () => {
                         <img
                           src={item.avatar}
                           alt={item.name}
+                          loading="lazy"
                           className="w-12 h-12 rounded-full object-cover shrink-0 border border-slate-100 shadow-xs"
                           onError={(e) => {
                             e.currentTarget.onerror = null;
-                            e.currentTarget.src =
-                              "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80";
+                            e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(
+                              item.name
+                            )}&background=1f305e&color=fff&bold=true`;
                           }}
                         />
                         <div>

@@ -57,15 +57,15 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   }
 
   return {
-    title: `Airport Cabs in ${cityData.cityName} (${cityData.airportCode}) | On-Time Guarantee — BroomBoom Cabs`,
-    description: `Book dependable airport taxi to and from ${cityData.airportName} (${cityData.airportCode}) in ${cityData.cityName}. Live flight tracking, 45 mins free wait time, and zero surge.`,
-    keywords: `airport cabs in ${cityData.cityName}, ${cityData.cityName} airport taxi, ${cityData.airportCode} airport cab booking, ${cityData.cityName} airport transfer, prepaid airport taxi ${cityData.cityName}, airport drop taxi ${cityData.cityName}, ${cityData.airportName} cab`,
+    title: `${cityData.cityName} Airport Taxi | Airport Cab Booking – BroomBoom Primary keyword near the beginning. Brand at the end.`,
+    description: `Book a ${cityData.cityName} airport taxi with BroomBoom Cabs. Get reliable airport pickup and drop at ${cityData.airportCode}, flight tracking, 45-minute free waiting and transparent fares. Book online 24/7.`,
+    keywords: ` ${cityData.cityName.toLowerCase()} airport taxi, Airport taxi service in ${cityData.cityName.toLowerCase()}, ${cityData.cityName.toLowerCase()} airport cab booking, ${cityData.cityName.toLowerCase()} airport pickup and drop, ${cityData.airportCode.toLowerCase()} airport cab service, ${cityData.airportName.toLowerCase()} airport taxi, Book airport taxi ${cityData.cityName.toLowerCase()}, Online airport cab booking ${cityData.cityName.toLowerCase()}, Airport cab fare ${cityData.cityName.toLowerCase()},24 hours airport taxi ${cityData.cityName.toLowerCase()},  airport taxi ${cityData.cityName.toLowerCase()}, ${cityData.cityName.toLowerCase()} airport to hotel taxi`,
     alternates: {
       canonical: `https://www.broomboomcabs.com/airport-cabs/${cityData.cityId}`,
     },
     openGraph: {
-      title: `Airport Cabs in ${cityData.cityName} (${cityData.airportCode}) | BroomBoom Cabs`,
-      description: `Book dependable airport taxi to and from ${cityData.airportName} in ${cityData.cityName}. Live flight tracking & zero surge.`,
+      title: `${cityData.cityName} Airport Taxi | BroomBoom Cabs`,
+      description: `Book a ${cityData.cityName} airport taxi with BroomBoom Cabs. Get reliable airport pickup and drop at ${cityData.airportCode}, flight tracking, 45-minute free waiting and transparent fares. Book online 24/7.`,
       url: `https://www.broomboomcabs.com/airport-cabs/${cityData.cityId}`,
       siteName: "BroomBoom Cabs",
       locale: "en_IN",
@@ -73,7 +73,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: `Airport Cabs in ${cityData.cityName} (${cityData.airportCode}) | BroomBoom Cabs`,
+      title: `${cityData.cityName} Airport Taxi | BroomBoom Cabs`,
       description: `Book dependable airport taxi in ${cityData.cityName} with live flight tracking.`,
     },
     robots: {
