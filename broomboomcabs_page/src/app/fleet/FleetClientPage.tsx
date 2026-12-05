@@ -434,7 +434,7 @@ const FleetPageContent: React.FC = () => {
             setDropCoords(saved.dropCoords);
           }
         }
-        if (!urlPackage && saved.hourlyPackage && HOURLY_PACKAGES.includes(saved.hourlyPackage)) {
+        if (!urlPackage && saved.hourlyPackage) {
           setHourlyPackage(saved.hourlyPackage);
         }
 
@@ -610,16 +610,19 @@ const FleetPageContent: React.FC = () => {
   const [airportRules, setAirportRules] = useState<AirportRuleItem[]>([]);
   const [stateRules, setStateRules] = useState<any[]>([]);
   const [rentalRulesMap, setRentalRulesMap] = useState<Record<string, number>>({});
+  const [rentalFareMap, setRentalFareMap] = useState<Record<string, number>>({});
+  const [hourlyPackagesList, setHourlyPackagesList] = useState<string[]>(HOURLY_PACKAGES);
 
-  // Load live admin airport, outstation state rules, and rental advance amounts on mount
+  // Load live admin airport, outstation state rules, and city-specific rental advance amounts & packages
   useEffect(() => {
     let mounted = true;
     const loadRules = async () => {
       try {
-        const [aRules, sRules, rentalPkgs] = await Promise.all([
+        const [aRules, sRules, rentalPkgs, dynamicPkgs] = await Promise.all([
           api.getAirportRules(),
           api.getStateRules(),
           api.getRentalPackages(),
+          api.getDynamicRentalPackages(fromCity, sourceState),
         ]);
         if (mounted && Array.isArray(aRules) && aRules.length > 0) {
           setAirportRules(aRules);
@@ -628,15 +631,35 @@ const FleetPageContent: React.FC = () => {
           setStateRules(sRules);
         }
         if (mounted && Array.isArray(rentalPkgs) && rentalPkgs.length > 0) {
-          // Build a map: "Category|hours" -> advanceValue (now a fixed ₹ amount)
-          const map: Record<string, number> = {};
-          for (const pkg of rentalPkgs) {
+          const locationRules = api.filterRentalRulesByLocation(rentalPkgs, fromCity, sourceState);
+          // Build a map: "Category|hours" -> advanceValue and baseFare for the selected city/state
+          const advMap: Record<string, number> = {};
+          const fareMap: Record<string, number> = {};
+          for (const pkg of locationRules) {
             const cat = pkg.carCategory || "";
             const hrs = Number(pkg.packageHours || 8);
             const advance = Number(pkg.advanceValue ?? 500);
-            if (cat && hrs) map[`${cat}|${hrs}`] = advance;
+            const fare = Number(pkg.baseFare || 0);
+            if (cat && hrs) {
+              advMap[`${cat}|${hrs}`] = advance;
+              if (fare > 0) fareMap[`${cat}|${hrs}`] = fare;
+            }
           }
-          setRentalRulesMap(map);
+          setRentalRulesMap(advMap);
+          setRentalFareMap(fareMap);
+        }
+        if (mounted && Array.isArray(dynamicPkgs) && dynamicPkgs.length > 0) {
+          const labels = dynamicPkgs.map((p) => {
+            const h = p.packageHours || parseInt(p.duration, 10);
+            const km = p.includedKms || parseInt(p.km, 10);
+            return `${h} hr${h > 1 ? "s" : ""} ${km} kms`;
+          });
+          setHourlyPackagesList(labels);
+          setHourlyPackage((prev) => {
+            if (labels.includes(prev)) return prev;
+            const preferred = labels.find((l) => l.startsWith("8 hr")) || labels[0];
+            return preferred;
+          });
         }
       } catch (e) {
         console.warn("Unable to load rules:", e);
@@ -649,17 +672,22 @@ const FleetPageContent: React.FC = () => {
         e.key === "broomboom_airport_pricing_updated" ||
         e.key === "broomboom_airport_fares" ||
         e.key === "broomboom_outstation_fares" ||
-        e.key === "broomboom_rental_fares"
+        e.key === "broomboom_rental_fares" ||
+        e.key === "broomboom_cached_rental_packages" ||
+        e.key === "broomboom_rental_packages_updated"
       ) {
         loadRules();
       }
     };
+    const handleCustomRentalUpdate = () => loadRules();
     window.addEventListener("storage", handleStorageChange);
+    window.addEventListener("broomboom_rental_fares_updated", handleCustomRentalUpdate);
     return () => {
       mounted = false;
       window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("broomboom_rental_fares_updated", handleCustomRentalUpdate);
     };
-  }, []);
+  }, [fromCity, sourceState]);
 
   useEffect(() => {
     let cancelled = false;
@@ -981,7 +1009,10 @@ const FleetPageContent: React.FC = () => {
       }
 
       if (isRental) {
-        const matrixFare = RENTAL_MATRIX[categoryName]?.[currentPkgHours] || 4551;
+        const matrixFare =
+          rentalFareMap[`${categoryName}|${currentPkgHours}`] ??
+          RENTAL_MATRIX[categoryName]?.[currentPkgHours] ??
+          4551;
         // Use admin-configured fixed advance amount; fall back to per-category default
         const RENTAL_ADVANCE_DEFAULTS: Record<string, number> = {
           Sedan: 500,
@@ -1231,6 +1262,7 @@ const FleetPageContent: React.FC = () => {
     stateRules,
     airportRules,
     rentalRulesMap,
+    rentalFareMap,
     tripType,
     hourlyPackage,
     sourceState,
@@ -1687,7 +1719,10 @@ const FleetPageContent: React.FC = () => {
                     className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
                     aria-label="Hourly package"
                   >
-                    {HOURLY_PACKAGES.map((p) => (
+                    {(hourlyPackagesList.includes(hourlyPackage)
+                      ? hourlyPackagesList
+                      : [hourlyPackage, ...hourlyPackagesList]
+                    ).map((p) => (
                       <option key={p} value={p}>
                         {p}
                       </option>

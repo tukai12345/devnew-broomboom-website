@@ -95,6 +95,65 @@ const MAX_STOPS = 3;
 
 /* ------------------------------- helpers ------------------------------- */
 
+const cleanAdministrativeLabel = (value: string): string =>
+  value
+    .replace(/\s*\((?:m|m\.?\s*corp|mc|np|ct|og|cb|its|nac)\)\s*/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const tokenizeLocationText = (text: string): string[] =>
+  text
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+
+const matchesQueryWordPrefix = (text: string, queryWords: string[]): boolean => {
+  if (queryWords.length === 0) return true;
+  const tokens = tokenizeLocationText(text);
+  return queryWords.every((qw) => tokens.some((token) => token.startsWith(qw)));
+};
+
+const getLocationDedupeKey = (fullAddr: string, fallbackState?: string): string => {
+  const rawParts = fullAddr
+    .split(",")
+    .map((p) => cleanAdministrativeLabel(p).toLowerCase())
+    .filter(Boolean);
+
+  if (rawParts.length === 0) return "";
+
+  const primary = rawParts[0];
+  const cleanedParts: string[] = [primary];
+
+  for (let i = 1; i < rawParts.length; i++) {
+    const part = rawParts[i];
+    if (
+      part === "india" ||
+      /^\d{6}$/.test(part) ||
+      part === primary ||
+      part === `${primary} district` ||
+      part === `${primary} metropolitan area` ||
+      part === `${primary} subdistrict` ||
+      part === `${primary} tahsil` ||
+      part === `${primary} tehsil` ||
+      part === "district"
+    ) {
+      continue;
+    }
+    if (!cleanedParts.includes(part)) {
+      cleanedParts.push(part);
+    }
+  }
+
+  if (cleanedParts.length === 1 && fallbackState) {
+    const st = cleanAdministrativeLabel(fallbackState).toLowerCase();
+    if (st && st !== "india" && st !== primary) {
+      cleanedParts.push(st);
+    }
+  }
+
+  return cleanedParts.join("|");
+};
+
 const parseDateParts = (dateStr: string) => {
   try {
     const [year, month, day] = dateStr.split("-").map(Number);
@@ -657,49 +716,101 @@ const CityPopover: React.FC<{
   const displayItems = useMemo(() => {
     const q = query.trim();
 
-    // 1. When opened with empty query, show ONLY preset CITIES
+    // 1. When opened with empty query, show ONLY preset CITIES (deduplicated)
     if (!q) {
-      return presetCities.map((c) => ({
-        id: c.id,
-        primaryTitle: c.name,
-        name: `${c.name}, ${c.state}`,
-        fullAddress: `${c.name}, ${c.state}`,
-        displayName: `${c.name}, ${c.state}`,
-        state: c.state,
-        lat: undefined,
-        lng: undefined,
-        source: "Popular",
-      }));
+      const seenPreset = new Set<string>();
+      return presetCities
+        .filter((c) => {
+          const key = getLocationDedupeKey(`${c.name}, ${c.state}`, c.state);
+          if (!key || seenPreset.has(key)) return false;
+          seenPreset.add(key);
+          return true;
+        })
+        .map((c) => ({
+          id: c.id,
+          primaryTitle: c.name,
+          name: `${c.name}, ${c.state}`,
+          fullAddress: `${c.name}, ${c.state}`,
+          displayName: `${c.name}, ${c.state}`,
+          state: c.state,
+          lat: undefined as number | undefined,
+          lng: undefined as number | undefined,
+          source: "Popular",
+        }));
     }
 
-    // 2. Word-by-word matching against backend cities + preset cities
-    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-    const localMatches = searchableCitiesList
-      .filter((c) => {
-        const haystack = `${c.name} ${c.state}`.toLowerCase();
-        return words.every((w) => haystack.includes(w));
-      })
-      .map((c) => ({
+    // 2. Word-boundary matching against backend cities + preset cities (blocks mid-word noise like Shivpuri/Janakpuri for "puri")
+    const words = tokenizeLocationText(q);
+    if (words.length === 0) return [];
+
+    const seenKeys = new Set<string>();
+    const seenPrimaryWithState = new Set<string>();
+    const localMatches: {
+      id: string;
+      primaryTitle: string;
+      name: string;
+      fullAddress: string;
+      displayName: string;
+      state: string;
+      lat: number | undefined;
+      lng: number | undefined;
+      source: string;
+      _dedupeKey: string;
+    }[] = [];
+
+    for (const c of searchableCitiesList) {
+      const haystack = `${c.name} ${c.state}`;
+      if (!matchesQueryWordPrefix(haystack, words)) continue;
+
+      const rawFirst = c.name.split(",")[0]?.trim() || c.name.trim();
+      const cleanCity = cleanAdministrativeLabel(rawFirst) || rawFirst;
+      const fullAddr =
+        c.state &&
+        c.state.toLowerCase() !== "india" &&
+        !c.name.toLowerCase().includes(c.state.toLowerCase())
+          ? `${cleanCity}, ${c.state}`
+          : c.name.trim();
+
+      const key = getLocationDedupeKey(fullAddr, c.state);
+      if (!key || seenKeys.has(key)) continue;
+
+      seenKeys.add(key);
+      if (key.includes("|")) {
+        seenPrimaryWithState.add(key.split("|")[0]);
+      }
+
+      localMatches.push({
         id: c.id,
-        primaryTitle: c.name,
-        name: `${c.name}, ${c.state}`,
-        fullAddress: `${c.name}, ${c.state}`,
-        displayName: `${c.name}, ${c.state}`,
+        primaryTitle: cleanCity,
+        name: fullAddr,
+        fullAddress: fullAddr,
+        displayName: fullAddr,
         state: c.state,
         lat: undefined,
         lng: undefined,
         source: "City",
-      }));
+        _dedupeKey: key,
+      });
+    }
 
-    // 3. Merge live map search results when >= 2 chars typed
+    // 3. Merge live map search results when >= 2 chars typed (with word-boundary + duplicate filtration)
+    let merged = [...localMatches];
     if (q.length >= 2 && mapResults.length > 0) {
-      const seen = new Set(localMatches.map((item) => item.fullAddress.toLowerCase()));
       const mappedLive = mapResults
+        .filter((m) => {
+          const fullAddr = (m.displayName || m.name || "").trim();
+          const searchable = `${m.name || ""} ${fullAddr} ${m.state || ""}`;
+          return matchesQueryWordPrefix(searchable, words);
+        })
         .map((m) => {
           const fullAddr = (m.displayName || m.name || "").trim();
           const parts = fullAddr.split(",");
-          const primary = parts[0]?.trim() || fullAddr;
+          const rawPrimary = parts[0]?.trim() || fullAddr;
+          const primary = cleanAdministrativeLabel(rawPrimary) || rawPrimary;
           const secondary = parts.slice(1).join(", ").trim();
+          const parsedLat = m.lat ? parseFloat(String(m.lat)) : undefined;
+          const parsedLng = m.lon ? parseFloat(String(m.lon)) : undefined;
+          const key = getLocationDedupeKey(fullAddr, m.state);
           return {
             id: m.placeId || m.id || `${m.lat}_${m.lon}_${primary}`,
             primaryTitle: primary,
@@ -707,22 +818,95 @@ const CityPopover: React.FC<{
             fullAddress: fullAddr,
             displayName: fullAddr,
             state: secondary || m.state || "India",
-            lat: m.lat ? parseFloat(String(m.lat)) : undefined,
-            lng: m.lon ? parseFloat(String(m.lon)) : undefined,
+            rawState: (m.state || "").trim().toLowerCase(),
+            lat: parsedLat,
+            lng: parsedLng,
             source: m.source || "Map",
+            _dedupeKey: key,
           };
         })
         .filter((item) => {
-          const key = item.fullAddress.toLowerCase();
-          if (seen.has(key)) return false;
-          seen.add(key);
+          const key = item._dedupeKey;
+          if (!key) return false;
+
+          if (seenKeys.has(key)) {
+            if (item.lat && item.lng) {
+              const existing = localMatches.find((lm) => lm._dedupeKey === key);
+              if (existing && (!existing.lat || !existing.lng)) {
+                existing.lat = item.lat;
+                existing.lng = item.lng;
+              }
+            }
+            return false;
+          }
+
+          if (!key.includes("|") && seenPrimaryWithState.has(key)) {
+            return false;
+          }
+
+          seenKeys.add(key);
+          if (key.includes("|")) {
+            seenPrimaryWithState.add(key.split("|")[0]);
+          }
           return true;
         });
 
-      return [...localMatches, ...mappedLive];
+      merged = [...localMatches, ...mappedLive];
     }
 
-    return localMatches;
+    // 4. Prioritize exact search matches at the top & filter out unrelated states when an exact city match exists
+    const qLower = cleanAdministrativeLabel(q).toLowerCase();
+    const exactPrimaryItems = merged.filter((item) => {
+      const primary = cleanAdministrativeLabel(item.primaryTitle).toLowerCase();
+      const full = cleanAdministrativeLabel(item.fullAddress).toLowerCase();
+      return primary === qLower || full === qLower;
+    });
+
+    if (exactPrimaryItems.length > 0) {
+      const exactStates = new Set(
+        exactPrimaryItems
+          .map((item) => {
+            const parts = item._dedupeKey.split("|");
+            return parts[parts.length - 1] || item.state.toLowerCase();
+          })
+          .filter((st) => st && st !== "india" && st !== qLower)
+      );
+
+      if (exactStates.size > 0) {
+        merged = merged.filter((item) => {
+          const primary = cleanAdministrativeLabel(item.primaryTitle).toLowerCase();
+          if (primary === qLower) return true;
+          const addrLower = item.fullAddress.toLowerCase();
+          const stateLower = item.state.toLowerCase();
+          for (const st of exactStates) {
+            if (stateLower.includes(st) || addrLower.includes(st)) return true;
+          }
+          return false;
+        });
+      }
+    }
+
+    const getMatchRank = (item: (typeof merged)[number]): number => {
+      const primary = cleanAdministrativeLabel(item.primaryTitle).toLowerCase();
+      const full = cleanAdministrativeLabel(item.fullAddress).toLowerCase();
+      const name = cleanAdministrativeLabel(item.name).toLowerCase();
+
+      if (primary === qLower || full === qLower || name === qLower) return 0;
+      if (primary.startsWith(qLower) || full.startsWith(qLower) || name.startsWith(qLower)) return 1;
+      if (tokenizeLocationText(primary).some((word) => word.startsWith(qLower))) return 2;
+      return 3;
+    };
+
+    return merged
+      .map((item, idx) => ({ item, idx, rank: getMatchRank(item) }))
+      .sort((a, b) => {
+        if (a.rank !== b.rank) return a.rank - b.rank;
+        if (a.rank === 0 && a.item.fullAddress.length !== b.item.fullAddress.length) {
+          return a.item.fullAddress.length - b.item.fullAddress.length;
+        }
+        return a.idx - b.idx;
+      })
+      .map(({ item }) => item);
   }, [query, mapResults, presetCities, searchableCitiesList]);
 
   useEffect(() => {
@@ -1159,9 +1343,9 @@ export const HeroSearch: React.FC<HeroSearchProps> = ({
   const [pickupDate, setPickupDate] = useState(() => getMinimumPickupDateStr(initialType));
   const [pickupTime, setPickupTime] = useState(() => getCurrentTimeStr(initialType));
   const [returnDate, setReturnDate] = useState(getTodayStr());
-const [dropTime, setDropTime] = useState(() =>
-  calculateDropTime(getCurrentTimeStr(initialType))
-);
+  const [dropTime, setDropTime] = useState(() =>
+    calculateDropTime(getCurrentTimeStr(initialType))
+  );
   const [hourlyPackage, setHourlyPackage] = useState("8 hrs 80 kms");
   const [hourlyPackagesList, setHourlyPackagesList] = useState(HOURLY_PACKAGES);
 
@@ -1169,7 +1353,7 @@ const [dropTime, setDropTime] = useState(() =>
     let mounted = true;
     const fetchLiveRentalPackages = async () => {
       try {
-        const pkgs = await api.getDynamicRentalPackages();
+        const pkgs = await api.getDynamicRentalPackages(fromCity, fromState);
         if (mounted && Array.isArray(pkgs) && pkgs.length > 0) {
           const mapped = pkgs.map((p) => {
             const h = p.packageHours || parseInt(p.duration, 10);
@@ -1183,6 +1367,11 @@ const [dropTime, setDropTime] = useState(() =>
             };
           });
           setHourlyPackagesList(mapped);
+          setHourlyPackage((prev) => {
+            if (mapped.some((m) => m.label === prev)) return prev;
+            const preferred = mapped.find((m) => m.label.startsWith("8 hr")) || mapped[0];
+            return preferred.label;
+          });
         }
       } catch (err) {
         console.warn("Could not load dynamic hourly packages:", err);
@@ -1209,7 +1398,7 @@ const [dropTime, setDropTime] = useState(() =>
       window.removeEventListener("storage", handleStorage);
       window.removeEventListener("broomboom_rental_fares_updated", handleCustom);
     };
-  }, []);
+  }, [fromCity, fromState]);
 
   const [airportMode, setAirportMode] = useState<"to-airport" | "from-airport">("to-airport");
 
@@ -1320,21 +1509,30 @@ const [dropTime, setDropTime] = useState(() =>
     const seen = new Set<string>();
     const list: { id: string; name: string; state: string }[] = [];
 
+    const addUniqueCity = (id: string, rawName: string, rawState: string) => {
+      const rawFirst = rawName.split(",")[0]?.trim() || rawName.trim();
+      const cleanName = cleanAdministrativeLabel(rawFirst) || rawFirst;
+      const cleanState = cleanAdministrativeLabel(rawState || rawName.split(",")[1] || "India") || "India";
+      if (!cleanName) return;
+      const key = `${cleanName.toLowerCase()}|${cleanState.toLowerCase()}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      list.push({
+        id: id || `${cleanName}_${cleanState}`,
+        name: cleanName,
+        state: cleanState,
+      });
+    };
+
     for (const bc of backendCities) {
-      if (bc.name && !seen.has(bc.name.toLowerCase())) {
-        seen.add(bc.name.toLowerCase());
-        list.push({
-          id: bc.id || bc.name,
-          name: bc.name,
-          state: bc.state || "India",
-        });
+      if (bc.name) {
+        addUniqueCity(bc.id || bc.name, bc.name, bc.state || "India");
       }
     }
 
     for (const c of CITIES) {
-      if (c.name && !seen.has(c.name.toLowerCase())) {
-        seen.add(c.name.toLowerCase());
-        list.push(c);
+      if (c.name) {
+        addUniqueCity(c.id, c.name, c.state);
       }
     }
 

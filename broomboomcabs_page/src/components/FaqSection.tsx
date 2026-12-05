@@ -63,10 +63,10 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
                   onClick={() => toggleFaq(idx)}
                   className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 font-black text-slate-900 text-sm sm:text-base hover:text-amber-600 transition cursor-pointer"
                 >
-                  <span className="flex items-center gap-2.5">
+                  <h3 className="flex items-center gap-2.5 text-sm sm:text-base font-black m-0">
                     <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
-                    {faq.question}
-                  </span>
+                    <span>{faq.question}</span>
+                  </h3>
                   <span className={`p-1.5 rounded-full transition-colors shrink-0 ${isOpen ? "bg-amber-100 text-amber-900" : "bg-slate-100 text-slate-500"}`}>
                     {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                   </span>

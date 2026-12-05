@@ -1,5 +1,5 @@
 
-import { RentalPackage, RENTAL_PACKAGES } from "@/data/cabsData";
+import { CITIES, RentalPackage, RENTAL_PACKAGES } from "@/data/cabsData";
 
 export interface BackendUserLead {
   id?: string;
@@ -192,6 +192,7 @@ export interface AirportItem {
 export interface RentalPackageItem {
   id: string;
   state: string;
+  city?: string;
   carCategory: string;
   packageHours: number;
   includedKms: number;
@@ -200,6 +201,7 @@ export interface RentalPackageItem {
   extraHourRate: number;
   advanceType: string;
   advanceValue: number;
+  status?: string;
 }
 
 export interface CashfreeOrderResponse {
@@ -1093,7 +1095,7 @@ export const api = {
 
     try {
       const baseUrl = getApiBaseUrl();
-      const res = await fetchWithTimeout(`${baseUrl}/pricing-rules/rental`, {}, 5000);
+      const res = await fetchWithTimeout(`${baseUrl}/pricing-rules/rental`, { cache: "no-store" }, 5000);
       if (res.ok) {
         const data = await res.json();
         const list = Array.isArray(data) ? data : (data.data || []);
@@ -1113,42 +1115,175 @@ export const api = {
   },
 
   /**
+   * Filter rental package rules by city or state (city match -> state match -> Default/All India)
+   */
+  filterRentalRulesByLocation(
+    rawRules: RentalPackageItem[],
+    city?: string,
+    state?: string
+  ): RentalPackageItem[] {
+    if (!Array.isArray(rawRules) || rawRules.length === 0) return [];
+    const activeRules = rawRules.filter(
+      (r) => !r.status || r.status.toLowerCase() === "active"
+    );
+    if (activeRules.length === 0) return [];
+
+    const defaultRules = activeRules.filter((r) => {
+      const s = (r.state || "").trim().toLowerCase();
+      return !s || s === "default" || s === "all india";
+    });
+
+    if (!city && !state) {
+      return defaultRules.length > 0 ? defaultRules : activeRules;
+    }
+
+    const CITY_TO_STATE: Record<string, string> = {
+      kolkata: "West Bengal",
+      howrah: "West Bengal",
+      siliguri: "West Bengal",
+      digha: "West Bengal",
+      mandarmani: "West Bengal",
+      darjeeling: "West Bengal",
+      asansol: "West Bengal",
+      durgapur: "West Bengal",
+      mumbai: "Maharashtra",
+      pune: "Maharashtra",
+      nagpur: "Maharashtra",
+      nashik: "Maharashtra",
+      thane: "Maharashtra",
+      "navi mumbai": "Maharashtra",
+      delhi: "Delhi",
+      "new delhi": "Delhi",
+      "delhi ncr": "Delhi",
+      gurugram: "Haryana",
+      gurgaon: "Haryana",
+      noida: "Uttar Pradesh",
+      agra: "Uttar Pradesh",
+      lucknow: "Uttar Pradesh",
+      bangalore: "Karnataka",
+      bengaluru: "Karnataka",
+      mysore: "Karnataka",
+      mysuru: "Karnataka",
+      hyderabad: "Telangana",
+      chennai: "Tamil Nadu",
+      ahmedabad: "Gujarat",
+      surat: "Gujarat",
+      jaipur: "Rajasthan",
+      kochi: "Kerala",
+      ernakulam: "Kerala",
+      chandigarh: "Chandigarh",
+      puri: "Odisha",
+      bhubaneswar: "Odisha",
+    };
+
+    const rawCity = (city || "").trim();
+    const firstPart = rawCity.split(",")[0].trim().toLowerCase();
+    const fullLower = rawCity.toLowerCase();
+
+    // Determine city aliases (e.g. bangalore <-> bengaluru, delhi ncr <-> delhi)
+    const cityAliases = new Set<string>();
+    if (firstPart) cityAliases.add(firstPart);
+    if (firstPart === "bengaluru") cityAliases.add("bangalore");
+    if (firstPart === "bangalore") cityAliases.add("bengaluru");
+    if (firstPart === "delhi ncr" || firstPart === "new delhi") cityAliases.add("delhi");
+    if (firstPart === "delhi") cityAliases.add("delhi ncr");
+    if (firstPart === "mysuru") cityAliases.add("mysore");
+    if (firstPart === "mysore") cityAliases.add("mysuru");
+
+    // Resolve state from explicit parameter, CITIES list, CITY_TO_STATE, or comma-separated address
+    let resolvedState = (state || "").trim();
+    if (!resolvedState || resolvedState.toLowerCase() === "india") {
+      const matchedCity = CITIES.find(
+        (c) =>
+          c.name.toLowerCase() === firstPart ||
+          c.id.toLowerCase() === firstPart ||
+          fullLower.includes(c.name.toLowerCase())
+      );
+      if (matchedCity) {
+        resolvedState = matchedCity.state;
+      } else if (CITY_TO_STATE[firstPart]) {
+        resolvedState = CITY_TO_STATE[firstPart];
+      } else {
+        for (const [k, st] of Object.entries(CITY_TO_STATE)) {
+          if (fullLower.includes(k)) {
+            resolvedState = st;
+            cityAliases.add(k);
+            break;
+          }
+        }
+      }
+    }
+    const stateLower = resolvedState.toLowerCase();
+
+    // 1. Direct city match (either rule.city or rule.state holds the city name)
+    const cityMatches = activeRules.filter((r) => {
+      const rCity = (r.city || "").trim().toLowerCase();
+      const rState = (r.state || "").trim().toLowerCase();
+      return (
+        (rCity && (cityAliases.has(rCity) || fullLower.includes(rCity))) ||
+        (rState && rState !== "default" && rState !== "all india" && cityAliases.has(rState))
+      );
+    });
+    if (cityMatches.length > 0) return cityMatches;
+
+    // 2. State match
+    if (stateLower && stateLower !== "india") {
+      const stateMatches = activeRules.filter(
+        (r) => (r.state || "").trim().toLowerCase() === stateLower
+      );
+      if (stateMatches.length > 0) return stateMatches;
+    }
+
+    // 3. Default / All India fallback
+    return defaultRules.length > 0 ? defaultRules : activeRules;
+  },
+
+  /**
    * Fetch live dynamic rental packages grouped by duration & kms with selective car category pricing
    * (Sedan, SUV, SUV+, 13 Seater Traveller, 17 Seater Traveller, 25 Seater Traveller)
-   * Guaranteed: NO hardcoded data; reflects admin updates, creations, and deletions in real-time.
+   * Filters by city/state when provided so city-specific packages reflect immediately.
    */
-  async getDynamicRentalPackages(): Promise<RentalPackage[]> {
+  async getDynamicRentalPackages(city?: string, state?: string): Promise<RentalPackage[]> {
     try {
       const rawRules = await this.getRentalPackages();
       if (!Array.isArray(rawRules) || rawRules.length === 0) {
         return RENTAL_PACKAGES;
       }
 
-      // Group raw rules by packageHours (e.g. 1, 5, 8, 10, 12, or custom hours)
-      const groups = new Map<number, {
+      const filteredRules = this.filterRentalRulesByLocation(rawRules, city, state);
+      if (filteredRules.length === 0) {
+        return RENTAL_PACKAGES;
+      }
+
+      // Group filtered rules by packageHours + includedKms
+      const groups = new Map<string, {
         hours: number;
         kms: number;
         rules: RentalPackageItem[];
       }>();
 
-      for (const rule of rawRules) {
+      for (const rule of filteredRules) {
         const h = Number(rule.packageHours);
         if (!h || isNaN(h)) continue;
-        if (!groups.has(h)) {
-          groups.set(h, {
+        const kms = Number(rule.includedKms) || (h === 1 ? 15 : h * 10);
+        const key = `${h}|${kms}`;
+        if (!groups.has(key)) {
+          groups.set(key, {
             hours: h,
-            kms: Number(rule.includedKms) || (h === 1 ? 15 : h * 10),
+            kms,
             rules: [],
           });
         }
-        groups.get(h)!.rules.push(rule);
+        groups.get(key)!.rules.push(rule);
       }
 
-      const sortedHours = Array.from(groups.keys()).sort((a, b) => a - b);
+      const sortedGroups = Array.from(groups.values()).sort((a, b) =>
+        a.hours !== b.hours ? a.hours - b.hours : a.kms - b.kms
+      );
       const result: RentalPackage[] = [];
 
-      for (const h of sortedHours) {
-        const group = groups.get(h)!;
+      for (const group of sortedGroups) {
+        const h = group.hours;
         const kms = group.kms;
         const durationStr = `${h} ${h === 1 ? "Hour" : "Hours"}`;
         const kmStr = `${kms} Kms`;

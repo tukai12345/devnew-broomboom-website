@@ -2,6 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   Car,
   ShieldCheck,
@@ -65,33 +66,91 @@ export const OutstationCityClientSections: React.FC<
   const isKolkataRegion =
     cityData.cityId.toLowerCase() === "kolkata" ||
     cityData.cityId.toLowerCase() === "kolkata1" ||
-    cityData.state.toLowerCase() === "west bengal";
-
+    stateName.toLowerCase() === "west bengal";
   const kolkataPlaces = [
     {
-      title: `${cityName} to Gangasagar Cabs`,
+      title: `${cityName} to Gangasagar Cab`,
+      href: "/outstation/kolkata-to-gangasagar",
       desc: "Also called Sagardwip or Sagar Island, Gangasagar is one of the largest deltas of the Ganges in India. Book an outstation cab from Kolkata to Gangasagar with BroomBoom Cabs and experience the intrigue of this famous island where people visit to attain spirituality.",
       tag: "Pilgrimage Island",
+      location: "South 24 Parganas, West Bengal",
     },
     {
-      title: `${cityName} to Mayapur Cabs`,
+      title: `${cityName} to Mayapur Cab`,
+      href: "/outstation/kolkata-to-mayapur",
       desc: "Mayapur ISKCON is the birthplace of Chaitanya Mahaprabhu, an important sightseeing place for the practitioners of Gaudiya Vaishnavism. Hire a taxi from Kolkata to Mayapur or book in advance an outstation cab from Kolkata to Mayapur and get transported to the tranquility of this austere town of love god Radha Krishna.",
       tag: "Spiritual Hub",
+      location: "Nadia, West Bengal",
     },
     {
-      title: `${cityName} to Siliguri Outstation Cabs`,
-      desc: "Siliguri is a perfect holiday destination for adventure enthusiasts, river rafting, trekking, and paragliding as these are among the significant activities. Further, there are wildlife sanctuaries, national parks, rivers, grasslands and much more. Rent a car with us and discover the magic of the Dooars. Book an Outstation Cab from Kolkata to Siliguri with BroomBoom Cabs to explore more.",
-      tag: "North Bengal Gateway",
-    },
-    {
-      title: `${cityName} to Digha Cabs`,
+      title: `${cityName} to Digha Cab`,
+      href: "/outstation/kolkata-to-digha",
       desc: "The peaceful and serene Digha beaches are filled with beauty. Book an Outstation cab from Kolkata to Digha to have a relaxing weekend with zero return fare.",
       tag: "Weekend Beach",
+      location: "Purba Medinipur, West Bengal",
     },
     {
-      title: `${cityName} to Mandarmani Cabs`,
+      title: `${cityName} to Mandarmani Cab`,
+      href: "/outstation/kolkata-to-mandarmani",
       desc: "The peaceful and serene Mandarmani beaches are filled with beauty and luxury beachside resorts. Book an Outstation cab from Kolkata to Mandarmani to have a relaxing weekend getaway.",
       tag: "Seaside Resorts",
+      location: "Purba Medinipur, West Bengal",
+    },
+    {
+      title: `${cityName} to Puri Cab`,
+      href: "/outstation/kolkata-to-puri",
+      desc: "Puri is home to the famous Jagannath Temple and the golden beaches of the Bay of Bengal. Book an outstation cab from Kolkata to Puri with BroomBoom Cabs for a comfortable pilgrimage-cum-beach holiday.",
+      tag: "Jagannath Dham",
+      location: "Puri, Odisha",
+    },
+    {
+      title: `${cityName} to Darjeeling Cab`,
+      href: "/outstation/kolkata-to-darjeeling",
+      desc: "Darjeeling, the Queen of the Hills, is famous for its tea gardens, the toy train and Kanchenjunga views. Hire an outstation cab from Kolkata to Darjeeling with BroomBoom Cabs for a scenic Himalayan getaway.",
+      tag: "Queen of Hills",
+      location: "Darjeeling, West Bengal",
+    },
+    {
+      title: `${cityName} to Siliguri Cab`,
+      href: "/outstation/kolkata-to-siliguri",
+      desc: "Siliguri is a perfect holiday destination for adventure enthusiasts — river rafting, trekking and paragliding are among the significant activities. Further, there are wildlife sanctuaries, national parks, rivers and grasslands. Rent a car with us and discover the magic of the Dooars. Book an Outstation Cab from Kolkata to Siliguri with BroomBoom Cabs to explore more.",
+      tag: "North Bengal Gateway",
+      location: "Darjeeling district, West Bengal",
+    },
+    {
+      title: `${cityName} to Shantiniketan Cab`,
+      href: "/outstation/kolkata-to-shantiniketan",
+      desc: "Shantiniketan, the abode of Rabindranath Tagore's Visva-Bharati University, is a cultural and artistic haven in Birbhum. Book a Kolkata to Shantiniketan cab with BroomBoom Cabs for a soulful day trip.",
+      tag: "Cultural Town",
+      location: "Birbhum, West Bengal",
+    },
+    {
+      title: `${cityName} to Gangtok Cab`,
+      href: "/outstation/kolkata-to-gangtok",
+      desc: "Gangtok, the capital of Sikkim, offers monasteries, MG Marg and stunning Himalayan views. Book an outstation cab from Kolkata to Gangtok with BroomBoom Cabs for a memorable mountain holiday.",
+      tag: "Himalayan Capital",
+      location: "East Sikkim, Sikkim",
+    },
+    {
+      title: `${cityName} to Bodh Gaya Cab`,
+      href: "/outstation/kolkata-to-bodh-gaya",
+      desc: "Bodh Gaya in Bihar is the sacred site where Buddha attained enlightenment under the Bodhi Tree. Book a Kolkata to Bodh Gaya outstation cab with BroomBoom Cabs for a peaceful pilgrimage.",
+      tag: "Buddhist Pilgrimage",
+      location: "Gaya, Bihar",
+    },
+    {
+      title: `${cityName} to Sundarbans Cab`,
+      href: "/outstation/kolkata-to-sundarbans",
+      desc: "The Sundarbans, the world's largest mangrove delta and Royal Bengal Tiger habitat, is a must-visit. Book a Kolkata to Sundarbans cab with BroomBoom Cabs for an unforgettable wildlife adventure.",
+      tag: "Wildlife Delta",
+      location: "South 24 Parganas, West Bengal",
+    },
+    {
+      title: `${cityName} to Asansol Cab`,
+      href: "/outstation/kolkata-to-asansol",
+      desc: "Asansol, the second-largest city in West Bengal, is a gateway to the industrial and cultural heartland of the state. Book a Kolkata to Asansol outstation cab with BroomBoom Cabs for a comfortable intercity ride.",
+      tag: "Intercity",
+      location: "Paschim Bardhaman, West Bengal",
     },
   ];
 
@@ -100,7 +159,6 @@ export const OutstationCityClientSections: React.FC<
       <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         {/* 3 IMAGE FEATURE CARDS */}
         <div className="space-y-12">
-          
           {/* Block 1: Image Left, Content Right */}
           <section className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 lg:p-10 transition-all hover:shadow-md">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -125,19 +183,30 @@ export const OutstationCityClientSections: React.FC<
                   <span>Doorstep Pickup Anywhere in {cityName}</span>
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                  Outstation Cab Booking App in {cityName}
+                  Book Outstation Cabs in {cityName} Online
                 </h2>
-                <div className="space-y-3 text-slate-600 text-sm sm:text-base leading-relaxed">
+                <div className="text-slate-600 text-sm sm:text-base leading-relaxed">
                   <p>
-                    BroomBoom Cabs services are leading outstation cab booking app in{" "}
-                    <strong>{cityName}</strong> that provides a hassle-free, convenient way to book
-                    outstation cab services for outstation rides to or from {cityName}.
+                    Planning to book outstation cabs in {cityName} online? BroomBoom Cabs makes
+                    travelling beyond the city convenient, comfortable and hassle-free with
+                    reliable outstation cab service in {cityName}. Whether you are planning a
+                    family vacation, a weekend getaway, a business trip or a visit to another
+                    city, you can find a suitable cab for your travel requirements.
                   </p>
                   <p>
-                    When you pre-schedule ride in outstation cab booking options while planning your outstation rides to and from {cityName}, you can pre-schedule ride in the most affordable, safest BroomBoom Outstation Cabs services.
+                    While exploring to book taxi for outstation in {cityName}, you come across
+                    many convenient options for different destinations across West Bengal and
+                    other parts of India. Choose from a range of outstation taxi in {cityName} to
+                    select your preferred travel schedule and book your ride online without the
+                    inconvenience of searching for outstation taxi service {cityName} operators
+                    on streets.
                   </p>
                   <p>
-                    Avail huge discounts on pre-schedule outstation cab booking app from BroomBoom cabs services that not only helps you to save money but also ensures you 100% guaranteed safe and secure outstation cab service in {cityName}. You also have the option to pay only for one way outstation.
+                    Our focus is to make every journey comfortable with doorstep pickup and
+                    convenient cab booking through well-maintained, air-conditioned vehicles,
+                    experienced drivers and transparent fare information. From short-distance
+                    intercity journeys to long-distance road trips, BroomBoom Cabs helps you plan
+                    your outstation cabs {cityName} travel with greater convenience.
                   </p>
                 </div>
                 <div className="pt-2 flex flex-wrap gap-2 text-xs font-semibold text-slate-700">
@@ -158,21 +227,11 @@ export const OutstationCityClientSections: React.FC<
                   <span>Highway Travel Made Effortless</span>
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                  Outstation Cab Booking Near {cityName}
+                  {cityName} Outstation Taxi Service for Every Journey
                 </h2>
-                <div className="space-y-3 text-slate-600 text-sm sm:text-base leading-relaxed">
+                <div className="text-slate-600 text-sm sm:text-base leading-relaxed">
                   <p>
-                    BroomBoom Cabs provide various types of fleets for outstation cab
-                    service near <strong>{cityName}</strong>. Whenever we plan any outstation trip, we
-                    always look for cost effective cab services options.
-                  </p>
-                  <p>
-                    In {cityName} or any city of {stateName}, if you are looking for an affordable
-                    best outstation cab service near {cityName}, then definitely
-                    pre-schedule ride in BroomBoom Cabs.
-                  </p>
-                  <p>
-                    This outstation cab booking app in {cityName} offer many types of outstation cab services in SUVs, Prime SUVs, Sedans, Hatchbacks and even Mini Cars for the passengers. We generally plan our outstation ride with our friends or families, based on the number of guests.
+                    Every traveller has different requirements, and every journey deserves to choose the right outstation cab for your trip. BroomBoom Cabs provides flexible {cityName} outstation taxi service for every journey to meet up the different travel purposes, distances and group sizes. Whether you are planning a quick weekend trip, a long-distance vacation, a business visit or a multi-city road journey, our online outstation cab booking {cityName} platform helps you explore suitable travel options with option to choose car category like Sedan, SUV, Traveller which you can compare and then book a outstation cab in {cityName}. From one-way outstation cab booking from {cityName} to round-trip outstation taxi service, the journeys of multiple-destination travel, choose a road trip filled with joy and cars that gives comfort like home to match your itinerary. Our objective is to make outstation travel from {cityName} more accessible, convenient and comfortable.
                   </p>
                 </div>
                 <div className="pt-2 flex flex-wrap gap-2 text-xs font-semibold text-slate-700">
@@ -221,26 +280,11 @@ export const OutstationCityClientSections: React.FC<
                   <span>24x7 Airport Intercity Pickup & Drop</span>
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                  Intercity Cab from {cityName} Airport {airportCode ? `(${airportCode})` : ""}
+                  Choose the Right Outstation Cab for Your Trip
                 </h2>
-                <div className="space-y-3 text-slate-600 text-sm sm:text-base leading-relaxed">
+                <div className="text-slate-600 text-sm sm:text-base leading-relaxed">
                   <p>
-                    Intercity cabs cover city to city rides. Intercity cabs are
-                    available from all locations of <strong>{cityName}</strong>. If you are landing to{" "}
-                    {cityName} airport during the night hours or early morning hours,
-                    and need to go to other city, pre-schedule ride is the way where you
-                    can pre-schedule intercity cabs from BroomBoom Cabs services in
-                    advance.
-                  </p>
-                  <p>
-                    Intercity cabs provide city to city ride service. Intercity
-                    cabs provide point to point pickup and drop facility. Now,
-                    pre-schedule intercity cabs for doorstep pickup and drop service.
-                  </p>
-                  <p>
-                    {cityName} airport is one of the busiest airports having both
-                    domestic and international terminal. The intercity cab from{" "}
-                    {cityName} Airport fare is generally high due to high demand, but with BroomBoom Cabs you get guaranteed lowest fixed fares with zero dynamic surge.
+                    Choosing the right outstation cab for your trip in {cityName} is an important part of planning a comfortable intercity trip in {cityName}. The ideal cabs like Sedan cabs for outstation travel, SUV, Innova Crysta, and Tempo traveller for group outstation trips depends totally on the number of passengers, journey days, luggage requirements, travel distance and personal preferences. Some even prefer to travel with there furry friend in our pet friendly outstation cabs from {cityName}. BroomBoom Cabs offers different vehicle categories to help travellers find suitable outstation cabs {cityName} for their journeys. Whether you prefer an economical sedan, a spacious SUV, a premium Innova Crysta or a Tempo Traveller for group travel, explore available options via our BroomBoom Cabs application or our website to select a budget friendly Cabs online in {cityName} that matches your requirements.
                   </p>
                 </div>
                 <div className="pt-2 flex flex-wrap gap-2 text-xs font-semibold text-slate-700">
@@ -251,7 +295,6 @@ export const OutstationCityClientSections: React.FC<
               </div>
             </div>
           </section>
-
         </div>
 
         {/* OUTSTATION FARE TABLE SECTION */}
@@ -319,39 +362,130 @@ export const OutstationCityClientSections: React.FC<
 
         {/* ABOUT OUTSTATION & PLACES TO VISIT SECTION */}
         <section className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 lg:p-10 space-y-10">
-          
           <div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
-              All about Outstation Cabs Service in {cityName}
+              Sedan Cabs for Outstation Travel
             </h2>
             <div className="space-y-4 text-slate-600 text-sm sm:text-base leading-relaxed">
               <p>
-                {cityName} taxi service is the oldest mode of road transport.{" "}
-                {cityName} taxi covers the entire parts of {cityName}. The fare of taxi
-                service is being charged based on the distance covered, that is
-                kilometre charges are being taken, also known as metre charge. These
-                charges increase the taxi service fare rapidly while traveling.
+                Sedan cabs for outstation travel are a practical choice for couples, small families of 4 members and business travellers looking for comfortable online outstation cab booking {cityName}. If you are planning a journey from {cityName} to nearby destinations or travelling between cities with a small group of family members or small friends circle, a sedan cabs like Swift Dzire , Nissan Sunny, Aura or equivalent Top new AC models offers a suitable combination of comfort, convenience and affordability. Sedan vehicles generally accommodate up to four passengers, depending on the vehicle models (BroomBoom helps you to book Confirmed Car New Models in ADD ONS Benefits) and seating configuration, along with limited luggage spaces. BroomBoom Cabs helps you explore sedan options for one-way and round-trip outstation journeys. Choose a sedan for your next road trip when you want a comfortable private taxi without opting for a larger vehicle.
               </p>
+            </div>
+          </div>
+
+          <div className="border-t border-slate-100 pt-8">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
+              SUV and Ertiga Outstation Cabs
+            </h2>
+            <div className="space-y-4 text-slate-600 text-sm sm:text-base leading-relaxed">
               <p>
-                You can now book in advance taxi service from BroomBoom Cabs at a suitable taxi
-                fare shown before starting the trip. These taxi fares do not inflate
-                rapidly during the ride, hence you can pre-schedule taxi service from
-                BroomBoom Cabs at no extra charges and no dynamic fares and can enjoy
-                the ride at the same fare shown earlier.
+                Travelling with joint families or big friend circles? SUV and Ertiga outstation cabs offer additional seating space for 6 members and a practical travel option for group journeys. These vehicles are suitable for travellers who need more passenger capacity, additional luggage spaces and comfortable seating for longer road trips. Whether you are planning a family holiday to nearest intercity, a weekend getaway or a longer journey, you can explore SUV and Ertiga outstation cab options through BroomBoom Cabs application and website at best deals for premium comfortable spacious SUV and Ertiga cars, which are particularly useful for families and small groups who prefer travelling together in one vehicle instead of arranging multiple cars.
               </p>
+            </div>
+          </div>
+
+          <div className="border-t border-slate-100 pt-8">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
+              Innova and Innova Crysta for Long-Distance Travel
+            </h2>
+            <div className="space-y-4 text-slate-600 text-sm sm:text-base leading-relaxed">
               <p>
-                Taxi service in {cityName} is the commonly used vehicle. {cityName} AC Taxi Service is available in
-                BroomBoom Cabs only for the commuters who love the old culture and
-                tradition of the city. So, book in advance your {cityName} taxi service
-                with BroomBoom Cabs at the best deal and roam around the locales of the
-                city with your friends or families.
+                For travellers who prioritise additional space and comfort during long-distance journeys, Toyota Innova and Innova Crysta for long-distance travel are popular choices providing extra legroom in the fully sanitized AC Cabs. The BroomBoom Innova Crysta cabs have spacious interiors, comfortable seating arrangements for seven members and luggage capacity make them suitable for family vacations, corporate travel, group outings and extended road trips. If you are planning a long journey from {cityName} to intercity cabs routes an Innova or Innova Crysta can be a suitable option, subject to availability. BroomBoom Cabs helps you explore these premium outstation taxi booking options in {cityName} according to your travel requirements. Choose an Innova or Innova Crysta for a more spacious road travel experience with your family, friends or business associates.
+              </p>
+            </div>
+          </div>
+
+          <div className="border-t border-slate-100 pt-8">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
+              Tempo Traveller for Group Outstation Trips
+            </h2>
+            <div className="space-y-4 text-slate-600 text-sm sm:text-base leading-relaxed">
+              <p>
+                Organising a group trip from {cityName}? A Tempo Traveller for group outstation trips is an excellent transportation option when multiple people want to travel together in one vehicle. Whether you are planning a family reunion, corporate outing, wedding transportation, pilgrimage, educational tour or group vacation, Tempo Travellers offer higher passenger capacity than standard cars. Instead of coordinating multiple vehicles, your group can travel together and enjoy a more organised road journey. BroomBoom Cabs helps you explore Tempo Traveller options for group outstation travel from {cityName}, depending on vehicle availability, seating capacity and destination requirements. Choose a suitable Traveller category based on your group size and luggage needs to make your next group journey more convenient.
+              </p>
+            </div>
+          </div>
+
+          <div className="border-t border-slate-100 pt-8">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
+              Online Outstation Cab Booking in {cityName}
+            </h2>
+            <div className="space-y-4 text-slate-600 text-sm sm:text-base leading-relaxed">
+              <p>
+                Planning a weekend getaway or business trip beyond the city limits becomes effortless with online outstation cab booking in {cityName}. Travelers can choose between flexible one-way outstation cabs for direct drops and customizable round-trip taxi packages for multi-day excursions. A wide fleet of sanitized, air-conditioned hatchbacks, comfortable sedans, and spacious SUVs ensures the right vehicle for solo travelers, families, and corporate groups. Every outstation ride is operated by verified, courteous, and highway-experienced chauffeurs who know major routes and scenic detours inside out. Passengers arriving by flight or train can also book seamless {cityName} Airport to outstation cab transfers without waiting in long taxi queues. Unlike rigid bus or train schedules, a private outstation car rental lets you depart at your preferred hour and take refreshment breaks whenever you wish. Well-maintained vehicles undergo routine safety inspections to guarantee smooth suspension, reliable air conditioning, and ample luggage space on long drives. Booking a cab online takes less than two minutes through our user-friendly mobile apps (BroomBoom Cabs) and responsive web portals with instant booking confirmation. Book your online outstation cab in {cityName} today and enjoy a safe, comfortable, and punctual road trip to your next destination.
+              </p>
+            </div>
+          </div>
+
+          <div className="border-t border-slate-100 pt-8">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
+              Book a Taxi for Outstation Travel from {cityName}
+            </h2>
+            <div className="space-y-4 text-slate-600 text-sm sm:text-base leading-relaxed">
+              <p>
+                Booking an outstation taxi should be simple and convenient. BroomBoom Cabs offers an easy online outstation cab booking experience in {cityName}, allowing travellers to plan their journeys according to their destination, pickup location, travel date and vehicle requirements. Whether you need a sedan for a couple, an SUV for your family or a larger vehicle for group travel, you can explore suitable cab options through our online booking platform. Our booking process is designed to save time and make arranging your next outstation journey easier. With BroomBoom Cabs, you can book your outstation taxi in {cityName} for one-way travel, round trips and multiple-destination journeys. Get your travel plans organised from the comfort of your home and enjoy a convenient booking experience.
+              </p>
+            </div>
+          </div>
+
+          <div className="border-t border-slate-100 pt-8">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
+              Doorstep Pickup and Convenient Cab Booking
+            </h2>
+            <div className="space-y-4 text-slate-600 text-sm sm:text-base leading-relaxed">
+              <p>
+                Your journey should begin with convenience. BroomBoom Cabs makes outstation travel easier by offering convenient pickup arrangements from your preferred location in {cityName}, subject to booking confirmation and service availability. Whether you need pickup from your home, office, hotel, airport or railway station, you can provide your preferred pickup details while booking your cab. Our outstation cab service in {cityName} is designed to make travel planning easier for families, professionals, tourists and individual travellers. Spend less time arranging transportation and more time enjoying your journey.
+              </p>
+            </div>
+          </div>
+
+          <div className="border-t border-slate-100 pt-8">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
+              One-Way Outstation Cab Booking from {cityName}
+            </h2>
+            <div className="space-y-4 text-slate-600 text-sm sm:text-base leading-relaxed">
+              <p>
+                Not every journey requires a return trip. If you are travelling from {cityName} to another city and do not need the same cab for your return journey, a one-way outstation cab is a convenient option. BroomBoom Cabs provides one-way outstation cab booking options from {cityName} for travellers who want to reach their destination without booking a complete round trip. Whether you are relocating, travelling for work, visiting family or planning a holiday, you can explore one-way taxi options according to your destination and travel schedule. Book your outstation cab from {cityName} for destinations across West Bengal and other serviceable locations. Enjoy the flexibility of planning your journey according to your actual travel requirements.
+              </p>
+            </div>
+          </div>
+
+          <div className="border-t border-slate-100 pt-8">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
+              Round-Trip Outstation Taxi Service
+            </h2>
+            <div className="space-y-4 text-slate-600 text-sm sm:text-base leading-relaxed">
+              <p>
+                Planning a holiday or visiting another city for a few days? A round-trip outstation taxi allows you to plan both your onward and return journeys with greater convenience. With BroomBoom Cabs, you can arrange round-trip outstation travel from {cityName} for family vacations, weekend trips, sightseeing tours, business visits and personal travel. Whether your intercity destination from {cityName} or another popular tourist location, you can select your preferred travel dates and explore suitable cab options. Round-trip bookings are particularly useful when you want transportation arrangements for the entire journey without having to search for another vehicle at your destination.
+              </p>
+            </div>
+          </div>
+
+          <div className="border-t border-slate-100 pt-8">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
+              Multi-City and Multiple Destination Travel
+            </h2>
+            <div className="space-y-4 text-slate-600 text-sm sm:text-base leading-relaxed">
+              <p>
+                Some journeys involve more than one destination. You may want to visit multiple tourist attractions, attend events in different cities or travel across several locations during a single trip. BroomBoom Cabs helps travellers plan multi-city and multiple-destination road journeys from {cityName} according to their itinerary. Whether you are planning a sightseeing trip across West Bengal, visiting different business locations or organising a family holiday across multiple cities, you can explore cab options that support your travel requirements. Plan your pickup location, destinations, travel dates and preferred vehicle to organise a more convenient road journey. With flexible travel planning, BroomBoom Cabs makes exploring multiple destinations by road easier.
+              </p>
+            </div>
+          </div>
+
+          <div className="border-t border-slate-100 pt-8">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
+              Outstation Cabs for Family and Business Travel
+            </h2>
+            <div className="space-y-4 text-slate-600 text-sm sm:text-base leading-relaxed">
+              <p>
+                Outstation travel is not limited to holidays. People frequently travel from {cityName} for business meetings, corporate visits, family occasions, weddings, educational purposes and personal commitments. BroomBoom Cabs offers outstation cab options suitable for both family and business travel. For family journeys, you can choose spacious vehicles that provide comfortable seating and sufficient luggage space. For business travel, select a suitable vehicle for convenient intercity transportation and professional travel requirements. Whether you are travelling alone, with colleagues or with your entire family, our outstation cab service in {cityName} helps you explore vehicle options based on your passenger count and journey requirements.
               </p>
             </div>
           </div>
 
           <div className="border-t border-slate-100 pt-8">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-3">
-              Places to visit nearby {cityName} to Outstation Cabs
+              Popular Outstation Cab Routes from {cityName}
             </h2>
             <p className="text-sm sm:text-base text-slate-600 mb-6">
               Book in advance an outstation cab in {cityName} and travel your heart
@@ -367,7 +501,14 @@ export const OutstationCityClientSections: React.FC<
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-2">
-                        <h3 className="font-bold text-slate-900 text-base">{place.title}</h3>
+                        <h3 className="font-bold text-slate-900 text-base">
+                          <Link
+                            href={place.href}
+                            className="hover:text-amber-600 hover:underline transition-colors"
+                          >
+                            {place.title}
+                          </Link>
+                        </h3>
                         <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0">
                           {place.tag}
                         </span>
@@ -376,59 +517,47 @@ export const OutstationCityClientSections: React.FC<
                         {place.desc}
                       </p>
                     </div>
-                    <div className="pt-4 mt-2">
-                      <button
-                        type="button"
-                        onClick={scrollToHeroSearch}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 hover:text-amber-700"
-                      >
-                        <span>Book outstation cab to destination</span>
-                        <ChevronRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {cityData.outstationRoutes.map((route, idx) => (
-                  <div
-                    key={idx}
-                    className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-amber-300 transition-all flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <h3 className="font-bold text-slate-900 text-base">
-                          {cityName} to {route.destination}
-                        </h3>
-                        {route.tag && (
-                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0">
-                            {route.tag}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-xs text-slate-500 mb-2">
-                        Distance: {route.distance} • Duration: {route.duration}
-                      </p>
-                      <p className="text-xs text-slate-600">
-                        Reliable one-way and round-trip highway cab from {cityName} to {route.destination} with zero return fare.
-                      </p>
-                    </div>
-                    <div className="pt-4 mt-3 flex items-center justify-between border-t border-slate-200/60">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {cityData.outstationRoutes.map((route, idx) => {
+                  const destSlug = route.destination
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, "-")
+                    .replace(/^-|-$/g, "");
+                  const routeHref = `/outstation/${cityData.cityId.toLowerCase()}-to-${destSlug}`;
+                  return (
+                    <div
+                      key={idx}
+                      className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-amber-300 transition-all flex flex-col justify-between"
+                    >
                       <div>
-                        <span className="text-[11px] text-slate-500">Starting from</span>
-                        <p className="text-sm font-extrabold text-slate-900">₹{route.hatchPrice.toLocaleString()}</p>
+                        <div className="flex items-center justify-between gap-2 mb-2">
+                          <h3 className="font-bold text-slate-900 text-base">
+                            {cityName} to {route.destination} Cab
+                          </h3>
+                          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0">
+                            {route.tag || `${route.distance} • ${route.duration}`}
+                          </span>
+                        </div>
+                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                          Book an outstation cab from {cityName} to {route.destination} with BroomBoom Cabs for a comfortable one-way or round-trip highway journey ({route.distance}, {route.duration}) with zero return fare.
+                        </p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={scrollToHeroSearch}
-                        className="rounded-xl bg-amber-400 px-3 py-1.5 text-xs font-black text-slate-950 hover:bg-amber-500 transition-all"
-                      >
-                        Book Now
-                      </button>
+                      <div className="pt-4 mt-2">
+                        <Link
+                          href={routeHref}
+                          className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 hover:text-amber-700"
+                        >
+                          <span>Explore Route</span>
+                          <ChevronRight className="w-3.5 h-3.5" />
+                        </Link>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
@@ -461,9 +590,7 @@ export const OutstationCityClientSections: React.FC<
               </p>
             </div>
           </div>
-
         </section>
-
       </div>
     </div>
   );

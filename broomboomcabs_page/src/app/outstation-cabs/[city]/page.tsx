@@ -60,15 +60,15 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const cleanCity = resolved.city.toLowerCase();
 
   return {
-    title: `Outstation Cabs in ${cityData.cityName} | Lowest Fares & Zero Return Fare — BroomBoom Cabs`,
-    description: `Book verified one-way & round-trip outstation cabs in ${cityData.cityName}, ${cityData.state}. Zero return fare, 100% AC cars, GPS live tracking, and 24x7 customer support.`,
-    keywords: `outstation cabs in ${cityData.cityName}, one way cab ${cityData.cityName}, outstation taxi ${cityData.cityName}, intercity cab from ${cityData.cityName}, outstation car rental ${cityData.cityName}, zero return fare taxi ${cityData.cityName}, round trip cab ${cityData.cityName}`,
+    title: `Outstation Cabs in ${cityData.cityName} | Book One Way & Round Trip Taxi – BroomBoom`,
+    description: `Book outstation cabs in ${cityData.cityName} with BroomBoom. Compare sedan, SUV and Innova options for one-way and round-trip travel. Get your cab fare and book online`,
+keywords: `outstation cabs ${cityData.cityName.toLowerCase()}, outstation cab booking ${cityData.cityName.toLowerCase()}, outstation taxi service ${cityData.cityName.toLowerCase()}, outstation cab service ${cityData.cityName.toLowerCase()}, outstation taxi ${cityData.cityName.toLowerCase()}, book taxi for outstation ${cityData.cityName.toLowerCase()}, online outstation cab booking ${cityData.cityName.toLowerCase()}, book a outstation cab ${cityData.cityName.toLowerCase()}, intercity cab ${cityData.cityName.toLowerCase()}, intercity cab from ${cityData.cityName.toLowerCase()}`,
     alternates: {
       canonical: `https://www.broomboomcabs.com/outstation-cabs/${cleanCity}`,
     },
     openGraph: {
-      title: `Outstation Cabs in ${cityData.cityName} | Lowest Fares — BroomBoom Cabs`,
-      description: `Book verified outstation cabs from ${cityData.cityName}. Zero return fare on one-way drops, GPS tracking & 24x7 support.`,
+      title: `Outstation Cabs in ${cityData.cityName} | Book One Way & Round Trip Taxi – BroomBoom`,
+      description: `Book outstation cabs in ${cityData.cityName} with BroomBoom. Compare sedan, SUV and Innova options for one-way and round-trip travel. Get your cab fare and book online`,
       url: `https://www.broomboomcabs.com/outstation-cabs/${cleanCity}`,
       siteName: "BroomBoom Cabs",
       locale: "en_IN",
@@ -76,8 +76,8 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: `Outstation Cabs in ${cityData.cityName} | BroomBoom Cabs`,
-      description: `Book verified outstation cabs from ${cityData.cityName}. Zero return fare on one-way drops, GPS tracking & 24x7 support.`,
+      title: `Outstation Cabs in ${cityData.cityName} | Book One Way & Round Trip Taxi – BroomBoom`,
+      description: `Book outstation cabs in ${cityData.cityName} with BroomBoom. Compare sedan, SUV and Innova options for one-way and round-trip travel. Get your cab fare and book online`,
     },
     robots: {
       index: true,

@@ -12,11 +12,17 @@ import {
   CheckCircle2
 } from "lucide-react";
 
-export const WhyChooseUs: React.FC = () => {
+interface WhyChooseUsProps {
+  title?: string;
+}
+
+export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
+  title = "Why Millions Trust BroomBoom for Outstation & Airport Cabs",
+}) => {
   const pillars = [
     {
       icon: Receipt,
-      title: "Transparent Pricing",
+      title: "Transparent Fare Information",
       description: "Toll taxes, state entry taxes, driver allowance, and GST are shown upfront. No last minute driver disputes.",
       badge: "100% Transparent",
       color: "text-amber-600 bg-amber-100/80 border-amber-300",
@@ -24,7 +30,7 @@ export const WhyChooseUs: React.FC = () => {
     },
     {
       icon: Clock,
-      title: "On-Time Arrival Guarantee",
+      title: "Multiple Vehicle Options",
       description: "Our chauffeurs arrive at your pickup location 15 minutes before scheduled departure",
       badge: "Punctuality Promise",
       color: "text-emerald-700 bg-emerald-100/80 border-emerald-300",
@@ -32,7 +38,7 @@ export const WhyChooseUs: React.FC = () => {
     },
     {
       icon: UserCheck,
-      title: "Professional and Verified Drivers",
+      title: "Experienced Driver Partners",
       description: "Every driver undergoes strict background verification, commercial license check, and highway safety training.",
       badge: "Verified Chauffeurs",
       color: "text-blue-700 bg-blue-100/80 border-blue-300",
@@ -48,7 +54,7 @@ export const WhyChooseUs: React.FC = () => {
     },
     {
       icon: HeartHandshake,
-      title: "Free Cancellation up to 6 Hrs",
+      title: "Advance Cab Booking",
       description: "Change in plans? Cancel effortlessly with add on benefits of upgradable free cancellation.",
       badge: "Zero Penalty",
       color: "text-rose-700 bg-rose-100/80 border-rose-300",
@@ -56,7 +62,7 @@ export const WhyChooseUs: React.FC = () => {
     },
     {
       icon: PhoneCall,
-      title: "24x7 Dedicated Trip Support",
+      title: "Customer Support During Your Journey",
       description: "Dedicated on-trip control room assistance to help you with route guidance, SOS emergencies, or language translation.",
       badge: "Always Online",
       color: "text-purple-700 bg-purple-100/80 border-purple-300",
@@ -75,7 +81,7 @@ export const WhyChooseUs: React.FC = () => {
             </span>
           </div>
           <h2 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
-            Why Millions Trust BroomBoom for Outstation &amp; Airport Cabs
+            {title}
           </h2>
           <p className="text-sm sm:text-base text-slate-600 mt-3 leading-relaxed">
             We eliminate the anxiety of travel with assured car models, professional chauffeurs, and upfront pricing.
