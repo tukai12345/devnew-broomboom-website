@@ -23,6 +23,8 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { HeroSearch, SearchParams } from "@/components/HeroSearch";
 import { MyBookingsDrawer } from "@/components/MyBookingsDrawer";
+import { LoginModal } from "@/components/LoginModal";
+import { isUserLoggedIn } from "@/utils/auth";
 import { WhyChooseUs } from "@/components/WhyChooseUs";
 import { FaqSection } from "@/components/FaqSection";
 import { SpecialCarRentalInfo } from "@/data/carRentalRoutes";
@@ -34,11 +36,13 @@ interface SpecialCarRentalClientProps {
 export function SpecialCarRentalClient({ info }: SpecialCarRentalClientProps) {
   const router = useRouter();
   const [isBookingsOpen, setIsBookingsOpen] = useState(false);
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [pendingSearchParams, setPendingSearchParams] = useState<SearchParams | null>(null);
   const [activeTripType, setActiveTripType] = useState("hourly");
 
   const cityName = info.cityName;
 
-  const handleHeroSearch = (params: SearchParams) => {
+  const proceedWithSearch = (params: SearchParams) => {
     const queryObj: Record<string, string> = {
       from: params.fromCity || cityName,
       to: params.toCity || "",
@@ -63,7 +67,24 @@ export function SpecialCarRentalClient({ info }: SpecialCarRentalClientProps) {
       queryObj.dropLng = String(params.toCoords.lng);
     }
     const searchString = new URLSearchParams(queryObj).toString();
-    router.push(`/book-taxi?${searchString}`);
+    router.push(`/fleet?${searchString}`);
+  };
+
+  const handleHeroSearch = (params: SearchParams) => {
+    if (!isUserLoggedIn()) {
+      setPendingSearchParams(params);
+      setIsLoginModalOpen(true);
+      return;
+    }
+    proceedWithSearch(params);
+  };
+
+  const handleLoginSuccess = () => {
+    setIsLoginModalOpen(false);
+    if (pendingSearchParams) {
+      proceedWithSearch(pendingSearchParams);
+      setPendingSearchParams(null);
+    }
   };
 
   const scrollToSearch = () => {
@@ -308,6 +329,13 @@ export function SpecialCarRentalClient({ info }: SpecialCarRentalClientProps) {
       <Footer />
 
       <MyBookingsDrawer isOpen={isBookingsOpen} onClose={() => setIsBookingsOpen(false)} />
+
+      <LoginModal
+        isOpen={isLoginModalOpen}
+        onClose={() => setIsLoginModalOpen(false)}
+        onSuccess={handleLoginSuccess}
+        initialMessage="Please sign in or register to search and book cabs with exclusive member discounts!"
+      />
     </div>
   );
 }

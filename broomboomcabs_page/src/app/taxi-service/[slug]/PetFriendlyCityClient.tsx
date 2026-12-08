@@ -9,24 +9,18 @@ import {
   Sparkles,
   PhoneCall,
   CheckCircle2,
-  Calendar,
   Clock,
   Car,
   MapPin,
   ChevronRight,
   Info,
-  Award,
-  Users,
   PawPrint,
   Dog,
   Cat,
   Bird,
   Rabbit,
-  Smartphone,
-  Globe,
-  CreditCard,
-  BadgeIndianRupee,
-  ArrowRight,
+  Navigation,
+  Plane,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -225,164 +219,120 @@ export const PetFriendlyCityClient: React.FC<PetFriendlyCityClientProps> = ({
     proceedWithSearch(params);
   };
 
-  // Used by the "Book" buttons inside the fare table
+  // Used by the "Book Now" buttons inside the fare table
   const handleFareBook = () => {
-    proceedWithSearch({
-      tripType: activeTripType,
+    const params: SearchParams = {
+      tripType: activeTripType as SearchParams["tripType"],
       fromCity: cityName,
       toCity: cityData.defaultDropCity,
-    });
+      pickupDate: getTodayStr(),
+      pickupTime: "10:00 AM",
+      returnDate: getTodayStr(),
+      returnTime: "08:00 PM",
+      hourlyPackage: "8 hrs 80 kms",
+    };
+    if (!isUserLoggedIn()) {
+      setPendingSearchParams(params);
+      setIsLoginModalOpen(true);
+      return;
+    }
+    proceedWithSearch(params);
   };
 
-  const petFeatures = [
-    {
-      icon: <Heart className="w-5 h-5 text-rose-500" />,
-      title: "Pet-Loving Chauffeurs",
-      desc: `Our verified pilots in ${cityName} welcome dogs, cats, birds and small mammals with warmth. No last-minute refusals or grumpy faces.`,
-    },
-    {
-      icon: <Sparkles className="w-5 h-5 text-amber-500" />,
-      title: "Deep-Cleaned & Sanitized",
-      desc: "Fresh seat protectors, vacuumed carpets, and odour-neutralized deep cleaning before and after every pet ride.",
-    },
-    {
-      icon: <Car className="w-5 h-5 text-blue-500" />,
-      title: "Hatchback • Sedan • SUV • Traveller",
-      desc: "Prime Hatchback, Prime Sedan, Prime SUV and Prime Traveller AC options — fully sanitized with generous space for crates and harnesses.",
-    },
-    {
-      icon: <ShieldCheck className="w-5 h-5 text-emerald-500" />,
-      title: "Zero Cancellation Guarantee",
-      desc: `Guaranteed cab dispatch across ${cityName} for clinic runs, vet emergencies, highway getaways, or airport drops.`,
-    },
-  ];
+  const scrollToHeroSearch = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const popularDestinations = [
     {
       name: `Veterinary Clinics & Hospitals in ${cityName}`,
+      tag: "24x7 Vet & Clinic Rides",
       places: cityData.vetClinics,
       desc: "Quick emergency pickups & scheduled routine checkups with gentle drivers who understand medical urgency.",
     },
     {
       name: `Pet-Friendly Weekend Road Trips from ${cityName}`,
+      tag: "Zero Return Fare",
       places: cityData.weekendGetaways,
       desc: "Direct outstation drops with zero return fare so your dog can play in open nature and splash in fresh waters.",
     },
     {
       name: `Dog Cafes & Walking Trails in ${cityName}`,
+      tag: "Local Hourly Rental",
       places: cityData.dogParks,
       desc: "Round-trip local hourly rentals where the cab waits comfortably while your pet enjoys a fun playdate.",
     },
     {
       name: `Airport Drops & Pet Relocation in ${cityName}`,
+      tag: "Terminal Transfers",
       places: cityData.airportHub,
       desc: "Safe transit with your flight pet crate and family luggage in clean commercial yellow-plate cars.",
     },
   ];
 
-  const carCategories = [
-    {
-      name: "Prime Hatchback",
-      desc: "Ideal for solo pet parents & small breeds — AC, sanitized seats, and a cozy cabin for city vet runs.",
-      icon: <Car className="w-5 h-5 text-blue-500" />,
-    },
-    {
-      name: "Prime Sedan",
-      desc: "Extra legroom and boot space for medium pets, carriers, and a comfortable co-passenger ride.",
-      icon: <Car className="w-5 h-5 text-emerald-500" />,
-    },
-    {
-      name: "Prime SUV",
-      desc: "Best for large breeds, multiple pets, and long outstation trips with ample cargo room for crates.",
-      icon: <Car className="w-5 h-5 text-amber-500" />,
-    },
-    {
-      name: "Prime Traveller AC",
-      desc: "Group travel with the whole family & multiple pets — spacious top-model AC Traveller vans.",
-      icon: <Users className="w-5 h-5 text-rose-500" />,
-    },
-  ];
-
-  const bookingSteps = [
-    {
-      icon: <Globe className="w-5 h-5 text-blue-500" />,
-      title: "Visit Website or App",
-      desc: `Book online at BroomBoomCabs website or download the "BroomBoom Cabs – Outstation Taxi" app from Google PlayStore / iOS.`,
-    },
-    {
-      icon: <MapPin className="w-5 h-5 text-emerald-500" />,
-      title: "Enter Itinerary",
-      desc: `Choose Outstation or Local commute, enter pickup city (${cityName}), destination and your mobile number.`,
-    },
-    {
-      icon: <Calendar className="w-5 h-5 text-amber-500" />,
-      title: "Pick Date, Time & Car",
-      desc: "Select your travel date, pickup time, and choose Prime Hatchback, Sedan, SUV, or Traveller AC as per your pet's needs.",
-    },
-    {
-      icon: <PawPrint className="w-5 h-5 text-rose-500" />,
-      title: 'Add-on: "Pets Allowed"',
-      desc: `Tick the "Pets Allowed" add-on service and confirm number of pets (we support ${petCount} pet${petCount === "1" ? "" : "s"} on this ride).`,
-    },
-    {
-      icon: <CreditCard className="w-5 h-5 text-violet-500" />,
-      title: "Pay Small Advance",
-      desc: "Make a small advance payment — your pet-friendly cab booking is instantly confirmed with BroomBoom Cabs.",
-    },
-    {
-      icon: <PhoneCall className="w-5 h-5 text-slate-700" />,
-      title: "Call Reservation Desk",
-      desc: "Call 8240765499 right after booking so our team can verify your pet details and assign a trained pilot.",
-    },
-  ];
-
-  // 3 cards — each now carries its own image
+  // 3 cards — matching Outstation 3-block alternating image/content layout
   const petServiceDetails = [
     {
+      pillIcon: <Car className="w-3.5 h-3.5" />,
+      pillText: `Doorstep Pickup Anywhere in ${cityName}`,
+      badgeText: "Pet-Welcoming Fleet",
       title: `Pet Friendly Cab Service in ${cityName}`,
       body: `Pet-friendly cab service in ${cityName} is very limited and only BroomBoom Cabs can fulfil your needs for pet-friendly cab services here. As an aggregator, BroomBoom Cabs provides enormous car options for your pet-friendly taxi booking. You can mention specific preferences while raising a dog-friendly taxi booking request. Our partnered taxi service providers offer Prime Hatchback, Prime Sedan, Prime SUV and Prime Traveller AC top models — fully sanitized, well-maintained, with top-rated skilled, trained pilots who take care of your pet at all times. Get the best cab reserved for your ride in advance at the best deals.`,
+      highlights: ["✓ Pet-Loving Chauffeurs", "✓ Deep-Cleaned & Sanitized", "✓ Zero Cancellation"],
       image: "/images/pet-friendly-beagle-cab.jpg",
       imageAlt: `Dog sitting in a pet-friendly cab in ${cityName}`,
     },
     {
+      pillIcon: <Navigation className="w-3.5 h-3.5" />,
+      pillText: "Stress-Free Pet Travel",
+      badgeText: "Mobile App & Web",
       title: `Pet Friendly Taxi in ${cityName}`,
       body: `We at BroomBoom Cabs are the final solution for pet lovers who face difficulties travelling from one place to another. Traditional modes like trains and buses come with stringent pet policies that restrict or prohibit animals, leaving pet owners scrambling. For those without private vehicles, this means leaving pets behind or entrusting them to others — a prospect that evokes guilt and anxiety. We believe your dog, cat or bird has every right to travel outstation with you. BroomBoom Cabs' Pet Friendly Cab services ease the burden of outstation travel for pet owners with guaranteed best deals for hassle-free rides.`,
+      highlights: ["✓ Dogs, Cats & Birds Welcome", "✓ Vet & Clinic Trips", "✓ Seat Protectors Included"],
       image: "/images/pet-friendly-app-booking.jpg",
       imageAlt: `Pet friendly taxi booking on BroomBoom app in ${cityName}`,
     },
     {
+      pillIcon: <Plane className="w-3.5 h-3.5" />,
+      pillText: "Intercity & Airport Transfers",
+      badgeText: "Outstation & Airport",
       title: `Pet Friendly Outstation Cabs Services in ${cityName}`,
       body: `BroomBoom Cabs' pet-friendly outstation cabs service in ${cityName} bridges the gap between the need for mobility and the desire to keep pets by your side. We allow a wide range of pets — dogs, cats, birds and small mammals — so you can travel happily, free from the stress and discomfort associated with traditional transport. Choose outstation one-way pet-friendly drops or outstation roundtrip pet-friendly cabs and forge unforgettable memories with your animal companions. Pet-friendly taxis are available throughout India via the BroomBoom Cabs app, website, or by calling 8240765499.`,
+      highlights: ["✓ One-Way & Round Trip", "✓ Highway Relief Stops", "✓ 24x7 Desk: 8240765499"],
       image: "/images/pet-friendly-cab-fleet.jpg",
       imageAlt: `BroomBoom pet-friendly commercial cab fleet in ${cityName}`,
     },
   ];
 
-  // Fare table data
+  // Fare table data matching Outstation Fare Table structure
   const petFareTable = [
     {
       vehicleType: "Hatchback",
+      highlight: "Budget Friendly",
       model: "Wagon-R, Indica or similar",
-      capacity: "4 seater",
-      perKm: "Rs. 8",
+      capacity: "4 Passengers • 2 Bags",
+      perKm: "Rs. 8 / km",
     },
     {
-      vehicleType: "Sedan",
+      vehicleType: "Prime Sedan",
+      highlight: "Most Popular",
       model: "Dzire, Etios or similar",
-      capacity: "4 seater",
-      perKm: "Rs. 10",
+      capacity: "4 Passengers • 3 Bags",
+      perKm: "Rs. 10 / km",
     },
     {
-      vehicleType: "SUV",
+      vehicleType: "Prime SUV",
+      highlight: "Family Comfort",
       model: "Xylo, Ertiga or similar",
-      capacity: "6 seater",
-      perKm: "Rs. 15",
+      capacity: "6 Passengers • 4 Bags",
+      perKm: "Rs. 15 / km",
     },
     {
       vehicleType: "Assured Innova",
+      highlight: "Premium Ride",
       model: "Innova, Innova Crysta",
-      capacity: "6 seater",
-      perKm: "Rs. 17",
+      capacity: "6-7 Passengers • 5 Bags",
+      perKm: "Rs. 17 / km",
     },
   ];
 
@@ -528,374 +478,318 @@ export const PetFriendlyCityClient: React.FC<PetFriendlyCityClientProps> = ({
         </div>
       </section>
 
-      {/* 4 Core Features */}
-      <section className="py-14 sm:py-20 max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="text-xs font-black uppercase tracking-wider text-amber-600">
-            Paws &amp; Whiskers Welcome
-          </span>
-          <h2 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight mt-1">
-            Why Pet Parents in {cityName} Trust BroomBoom
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-500 mt-2">
-            No cab driver cancellations, no awkward negotiations, and no stress for your pet.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {petFeatures.map((f, idx) => (
-            <div
-              key={idx}
-              className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs hover:shadow-lg transition-all"
-            >
-              <div className="w-12 h-12 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center mb-4">
-                {f.icon}
-              </div>
-              <h3 className="text-base font-black text-slate-900">{f.title}</h3>
-              <p className="text-xs sm:text-sm text-slate-500 mt-2 leading-relaxed">
-                {f.desc}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Car Categories */}
-      <section className="py-12 bg-white border-y border-slate-200">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-8">
-            <span className="text-xs font-black uppercase tracking-wider text-amber-600">
-              Choose Your Comfort
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-1">
-              Pet-Friendly Car Options in {cityName}
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-2">
-              Fully sanitized, well-maintained, top-rated skilled pilots — pick the cab that fits your pet.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {carCategories.map((c, idx) => (
-              <div
-                key={idx}
-                className="rounded-2xl p-5 border border-slate-200 bg-slate-50 hover:bg-white hover:shadow-md transition-all"
-              >
-                <div className="w-10 h-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center mb-3">
-                  {c.icon}
-                </div>
-                <h3 className="text-sm font-black text-slate-900">{c.name}</h3>
-                <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">{c.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Pet Friendly Taxi Fare Section */}
-      <section className="py-14 bg-slate-50">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-            {/* Left: Intro copy */}
-            <div className="lg:col-span-1">
-              <span className="text-xs font-black uppercase tracking-wider text-amber-600">
-                Transparent Pricing
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-1">
-                Pet Friendly Taxi Fare in {cityName}
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-600 mt-3 leading-relaxed">
-                BroomBoom Cabs is committed to keeping pet cab pricing in {cityName} as simple and clear as possible.
-                We provide one price for your pet-friendly cabs in {cityName} which covers a specified maximum
-                kilometer and maximum days — so you know upfront how much your pet-friendly cab is going to cost
-                you and can plan your budget well.
-              </p>
-              <p className="text-xs sm:text-sm text-slate-600 mt-3 leading-relaxed">
-                Prices are dynamic and transparent, giving a win-win deal for both you and our partnered
-                pet-friendly taxi service providers. Choose any car as per your preference. We provide the best
-                discounted pet-friendly taxi fares in {cityName} for rentals, outstation trips, and airport/station
-                transfer cab rides.
-              </p>
-              <p className="text-xs sm:text-sm text-slate-600 mt-3 leading-relaxed">
-                For <span className="font-black text-slate-900">Sedan</span>, the pet-friendly taxi fare in {cityName}
-                varies from <span className="font-black text-slate-900">Rs 550/- to Rs 850/-</span> and for{" "}
-                <span className="font-black text-slate-900">Prime SUV</span>, the fare varies from{" "}
-                <span className="font-black text-slate-900">Rs 950/- to Rs 1250/-</span>. Fares are charged to
-                maintain the quality standard of your scheduled cabs reserved for your rides with ample space for
-                your travel pet buddy — be it a dog, cat, or bird. All pets are handled in trained professional
-                hands with care and love.
-              </p>
-
-              <a
-                href="tel:+918240765499"
-                className="mt-5 inline-flex items-center gap-2 text-xs font-black text-slate-950 bg-amber-400 hover:bg-amber-500 px-4 py-2.5 rounded-xl shadow-xs transition-colors"
-              >
-                <PhoneCall className="w-4 h-4" />
-                Book @ 8240765499
-              </a>
-            </div>
-
-            {/* Right: Fare Table */}
-            <div className="lg:col-span-2">
-              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div className="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <BadgeIndianRupee className="w-4 h-4 text-amber-400" />
-                    <h3 className="text-sm font-black tracking-tight">
-                      {cityName} Pet Friendly Cab Fare List
-                    </h3>
-                  </div>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-amber-400">
-                    Per Km Rates
-                  </span>
-                </div>
-
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs sm:text-sm">
-                    <thead className="bg-slate-50 text-slate-500 text-[10px] sm:text-xs font-black uppercase tracking-wider border-b border-slate-200">
-                      <tr>
-                        <th className="px-4 sm:px-5 py-3">Vehicle Type</th>
-                        <th className="px-4 sm:px-5 py-3">Model</th>
-                        <th className="px-4 sm:px-5 py-3">Capacity</th>
-                        <th className="px-4 sm:px-5 py-3">Per Km Rate</th>
-                        <th className="px-4 sm:px-5 py-3 text-right">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {petFareTable.map((row, idx) => (
-                        <tr key={idx} className="hover:bg-amber-50/40 transition-colors">
-                          <td className="px-4 sm:px-5 py-3.5">
-                            <div className="flex items-center gap-2">
-                              <span className="w-7 h-7 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0">
-                                <Car className="w-3.5 h-3.5 text-slate-600" />
-                              </span>
-                              <span className="font-black text-slate-900">{row.vehicleType}</span>
-                            </div>
-                          </td>
-                          <td className="px-4 sm:px-5 py-3.5 text-slate-600 font-semibold">
-                            {row.model}
-                          </td>
-                          <td className="px-4 sm:px-5 py-3.5 text-slate-600 font-semibold">
-                            {row.capacity}
-                          </td>
-                          <td className="px-4 sm:px-5 py-3.5">
-                            <span className="inline-flex items-center gap-1 font-black text-amber-700 bg-amber-100 border border-amber-200 px-2 py-1 rounded-md">
-                              {row.perKm}
-                            </span>
-                          </td>
-                          <td className="px-4 sm:px-5 py-3.5 text-right">
-                            <button
-                              type="button"
-                              onClick={handleFareBook}
-                              className="inline-flex items-center gap-1 text-[11px] font-black text-slate-950 bg-amber-400 hover:bg-amber-500 px-3 py-1.5 rounded-lg shadow-xs transition-colors"
-                            >
-                              Book
-                              <ArrowRight className="w-3 h-3" />
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                <div className="px-5 py-3 bg-amber-50 border-t border-amber-200 flex items-start gap-2">
-                  <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                  <p className="text-[11px] sm:text-xs text-amber-900 font-semibold leading-relaxed">
-                    Pet add-on (deep-cleaning & sanitization) starts from <span className="font-black">Rs. 3000/-</span> in
-                    addition to the per-km fare above. Book anytime to anywhere — call <span className="font-black">8240765499</span>.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* How to Book */}
-      <section className="py-14 bg-slate-100/70">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-            <div>
-              <div className="text-xs font-black uppercase tracking-wider text-amber-600 mb-1">
-                Simple &amp; Fast
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                How to Book a Taxi with Pets Allowed
-              </h2>
-            </div>
-            <a
-              href="tel:+918240765499"
-              className="inline-flex items-center gap-2 text-xs font-black text-slate-900 bg-amber-400 hover:bg-amber-500 px-4 py-2.5 rounded-xl shadow-xs transition-colors shrink-0"
-            >
-              <PhoneCall className="w-4 h-4" />
-              <span>Reservation Desk: +91 8240765499</span>
-            </a>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {bookingSteps.map((s, idx) => (
-              <div
-                key={idx}
-                className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex gap-4"
-              >
-                <div className="shrink-0">
-                  <div className="w-11 h-11 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center relative">
-                    {s.icon}
-                    <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-slate-900 text-amber-400 text-[10px] font-black flex items-center justify-center">
-                      {idx + 1}
-                    </span>
-                  </div>
-                </div>
-                <div>
-                  <h3 className="text-sm font-black text-slate-900">{s.title}</h3>
-                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">{s.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-6 flex flex-wrap items-center gap-3 text-xs font-bold text-slate-700">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200">
-              <Globe className="w-3.5 h-3.5 text-blue-500" /> Website Booking
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200">
-              <Smartphone className="w-3.5 h-3.5 text-emerald-500" /> Android / iOS App
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200">
-              <PhoneCall className="w-3.5 h-3.5 text-rose-500" /> 8240765499 Reservation Desk
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200">
-              <BadgeIndianRupee className="w-3.5 h-3.5 text-amber-600" /> Small Advance Payment
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* Popular Pet Use Cases in City */}
-      <section className="py-12 bg-slate-100/70 border-y border-slate-200">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-            <div>
-              <div className="text-xs font-black uppercase tracking-wider text-amber-600 mb-1">
-                Where Can You Go?
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Popular Pet Rides Across {cityName} &amp; Beyond
-              </h2>
-            </div>
-            <a
-              href="tel:+918240765499"
-              className="inline-flex items-center gap-2 text-xs font-black text-slate-900 bg-amber-400 hover:bg-amber-500 px-4 py-2.5 rounded-xl shadow-xs transition-colors shrink-0"
-            >
-              <PhoneCall className="w-4 h-4" />
-              <span>Call Helpline: +91 8240765499</span>
-            </a>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {popularDestinations.map((dest, idx) => (
-              <div
-                key={idx}
-                className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs hover:shadow-md transition-shadow"
-              >
-                <div className="flex items-center gap-2 mb-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <h3 className="text-base font-black text-slate-900">{dest.name}</h3>
-                </div>
-                <p className="text-xs text-amber-700 font-bold mb-2">{dest.places}</p>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{dest.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Detailed Pet Service Content — ALTERNATING IMAGE / CONTENT ROWS */}
-      <section className="py-14 bg-white">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-10">
-            <span className="text-xs font-black uppercase tracking-wider text-amber-600">
-              Everything You Need to Know
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-1">
-              Pet Friendly Taxi Services in {cityName}
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-2">
-              Complete details about BroomBoom Cabs pet-friendly service, outstation cabs, pricing and pet-care add-ons.
-            </p>
-          </div>
-
-          <div className="space-y-6 lg:space-y-10">
+      {/* OUTSTATION-STYLE STRUCTURED CONTENT SECTIONS */}
+      <div id="pet-custom-sections" className="w-full bg-slate-50/60 py-8 space-y-16">
+        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          {/* 3 IMAGE FEATURE CARDS (Alternating Image Left / Content Right) */}
+          <div className="space-y-12">
             {petServiceDetails.map((s, idx) => {
-              const reverse = idx % 2 === 1; // odd cards: content left / image right
+              const reverse = idx % 2 === 1;
               return (
-                <div
+                <section
                   key={idx}
-                  className={`flex flex-col ${
-                    reverse ? "lg:flex-row-reverse" : "lg:flex-row"
-                  } items-stretch gap-6 lg:gap-10 bg-slate-50 rounded-3xl border border-slate-200 overflow-hidden`}
+                  className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 lg:p-10 transition-all hover:shadow-md"
                 >
-                  {/* IMAGE */}
-                  <div className="w-full lg:w-5/12 shrink-0">
-                    <img
-                      src={s.image}
-                      alt={s.imageAlt}
-                      loading="lazy"
-                      className="w-full h-56 sm:h-72 lg:h-full object-cover"
-                    />
-                  </div>
-
-                  {/* CONTENT */}
-                  <div className="w-full lg:w-7/12 p-6 sm:p-8 lg:py-10 flex flex-col justify-center">
-                    <div className="flex items-center gap-2 mb-3">
-                      <span className="w-9 h-9 rounded-lg bg-amber-100 border border-amber-200 flex items-center justify-center shrink-0">
-                        <PawPrint className="w-4 h-4 text-amber-600" />
-                      </span>
-                      <h3 className="text-base sm:text-xl font-black text-slate-900 leading-snug">
-                        {s.title}
-                      </h3>
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div
+                      className={`lg:col-span-5 relative ${
+                        reverse ? "order-1 lg:order-2" : ""
+                      }`}
+                    >
+                      <div className="relative h-64 sm:h-80 w-full overflow-hidden rounded-2xl shadow-md border border-slate-200/80 group">
+                        <img
+                          src={s.image}
+                          alt={s.imageAlt}
+                          loading="lazy"
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                        <div className="absolute top-3 left-3 bg-slate-950/80 backdrop-blur-md px-3 py-1 rounded-full text-amber-400 text-xs font-bold border border-white/10 shadow-sm">
+                          {s.badgeText}
+                        </div>
+                      </div>
                     </div>
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                      {s.body}
-                    </p>
+
+                    <div
+                      className={`lg:col-span-7 space-y-4 ${
+                        reverse ? "order-2 lg:order-1" : ""
+                      }`}
+                    >
+                      <div className="inline-flex items-center gap-2 text-xs font-bold text-amber-600 bg-amber-50 px-3 py-1 rounded-full border border-amber-200/60">
+                        {s.pillIcon}
+                        <span>{s.pillText}</span>
+                      </div>
+                      <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                        {s.title}
+                      </h2>
+                      <div className="text-slate-600 text-sm sm:text-base leading-relaxed">
+                        <p>{s.body}</p>
+                      </div>
+                      <div className="pt-2 flex flex-wrap gap-2 text-xs font-semibold text-slate-700">
+                        {s.highlights.map((h, i) => (
+                          <span
+                            key={i}
+                            className="bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200/70"
+                          >
+                            {h}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                </div>
+                </section>
               );
             })}
           </div>
 
-          <div className="mt-8 bg-amber-50 border border-amber-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <Info className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-              <p className="text-xs sm:text-sm text-amber-900 font-semibold leading-relaxed">
-                Pet-friendly cabs are subject to availability in {cityName}. Please call our customer service
-                immediately after your booking at <span className="font-black">8240765499</span> so we can assign
-                a trained pet-friendly pilot for your ride.
+          {/* PET FRIENDLY FARE TABLE SECTION (Matching Outstation Fare Table) */}
+          <section className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 lg:p-10">
+            <div className="max-w-3xl mb-8">
+              <div className="inline-flex items-center gap-2 text-xs font-bold text-amber-600 bg-amber-50 px-3 py-1 rounded-full border border-amber-200/60 mb-2">
+                <Clock className="w-3.5 h-3.5" />
+                <span>Transparent Per-Km Rates</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                {cityName} Pet Friendly Taxi Fare
+              </h2>
+              <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
+                BroomBoom Cabs keeps pet cab pricing in {cityName} simple and transparent.
+                For <span className="font-bold text-slate-900">Sedan</span>, pet-friendly taxi fares in {cityName} start from{" "}
+                <span className="font-bold text-slate-900">Rs 550/- to Rs 850/-</span> and for{" "}
+                <span className="font-bold text-slate-900">Prime SUV</span>, fares vary from{" "}
+                <span className="font-bold text-slate-900">Rs 950/- to Rs 1250/-</span>, alongside transparent per-km rates for outstation &amp; local pet rides.
               </p>
             </div>
-            <a
-              href="tel:+918240765499"
-              className="inline-flex items-center justify-center gap-2 text-xs font-black text-slate-950 bg-amber-400 hover:bg-amber-500 px-4 py-2.5 rounded-xl shadow-xs transition-colors shrink-0"
-            >
-              <PhoneCall className="w-4 h-4" />
-              Call Now
-            </a>
-          </div>
-        </div>
-      </section>
 
-      <WhyChooseUs />
+            <div className="overflow-x-auto rounded-2xl border border-slate-200/90">
+              <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
+                <thead className="bg-slate-900 text-white">
+                  <tr>
+                    <th className="px-5 py-4 font-bold text-amber-400">Vehicle Type</th>
+                    <th className="px-5 py-4 font-bold">Model</th>
+                    <th className="px-5 py-4 font-bold">Capacity</th>
+                    <th className="px-5 py-4 font-bold">Per km Rate</th>
+                    <th className="px-5 py-4 font-bold text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 bg-white">
+                  {petFareTable.map((row) => (
+                    <tr key={row.vehicleType} className="hover:bg-amber-50/40 transition-colors">
+                      <td className="px-5 py-4 font-bold text-slate-900">
+                        <div className="flex items-center gap-2">
+                          <Car className="w-4 h-4 text-amber-500 shrink-0" />
+                          <span>{row.vehicleType}</span>
+                        </div>
+                        <span className="text-[11px] font-medium text-amber-600">{row.highlight}</span>
+                      </td>
+                      <td className="px-5 py-4 text-slate-600 font-medium">{row.model}</td>
+                      <td className="px-5 py-4 text-slate-600">{row.capacity}</td>
+                      <td className="px-5 py-4 font-extrabold text-slate-900 text-base">{row.perKm}</td>
+                      <td className="px-5 py-4 text-right">
+                        <button
+                          type="button"
+                          onClick={handleFareBook}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-4 py-2 text-xs font-black text-slate-950 hover:bg-amber-500 shadow-sm transition-all"
+                        >
+                          <span>Book Now</span>
+                          <ChevronRight className="w-3.5 h-3.5" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
-      <section className="py-14 bg-white border-t border-slate-200">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
-          <FaqSection
-            title={`Frequently Asked Questions • Pet Cabs in ${cityName}`}
-            subtitle={`Common queries about travelling with dogs, cats, birds & small mammals in ${cityName}`}
-            items={petFaqs}
-          />
+            <div className="mt-5 px-5 py-3.5 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-2.5">
+              <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <p className="text-xs sm:text-sm text-amber-900 font-semibold leading-relaxed">
+                Pet add-on (deep-cleaning &amp; sanitization) starts from <span className="font-black">Rs. 3000/-</span> in
+                addition to the per-km fare above. Book anytime to anywhere — call <span className="font-black">8240765499</span>.
+              </p>
+            </div>
+          </section>
+
+          {/* ABOUT PET-FRIENDLY CABS & POPULAR PET DESTINATIONS (Matching Outstation Editorial Card) */}
+          <section className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 lg:p-10 space-y-10">
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
+                Prime Hatchback &amp; Sedan for Local Pet Rides in {cityName}
+              </h2>
+              <div className="space-y-4 text-slate-600 text-sm sm:text-base leading-relaxed">
+                <p>
+                  Ideal for solo pet parents, small breeds, and cats in carriers — our Prime Hatchback (Wagon-R, Indica or similar) and Prime Sedan (Dzire, Etios or similar) cabs in {cityName} come with AC, sanitized seat protectors, and gentle, pet-loving chauffeurs for routine vet clinic runs, grooming visits, and city errands.
+                </p>
+              </div>
+            </div>
+
+            <div className="border-t border-slate-100 pt-8">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
+                Prime SUV &amp; Assured Innova for Large Breeds &amp; Outstation Pet Trips
+              </h2>
+              <div className="space-y-4 text-slate-600 text-sm sm:text-base leading-relaxed">
+                <p>
+                  Travelling with Golden Retrievers, Labradors, German Shepherds, or multiple pets? Prime SUV (Ertiga, Xylo) and Assured Innova Crysta cabs offer spacious cargo room for crates, comfortable legroom, and smooth highway suspension for long outstation road trips from {cityName} with water and relief stops along the way.
+                </p>
+              </div>
+            </div>
+
+            <div className="border-t border-slate-100 pt-8">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
+                Prime Traveller AC for Group &amp; Multi-Pet Travel
+              </h2>
+              <div className="space-y-4 text-slate-600 text-sm sm:text-base leading-relaxed">
+                <p>
+                  Organising a family holiday or group trip from {cityName} with multiple pets? Prime Traveller AC vans keep your entire family and fur babies together in one clean, air-conditioned vehicle with ample space for luggage and pet supplies.
+                </p>
+              </div>
+            </div>
+
+            <div className="border-t border-slate-100 pt-8">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-3">
+                Popular Pet Rides Across {cityName} &amp; Beyond
+              </h2>
+              <p className="text-sm sm:text-base text-slate-600 mb-6">
+                From emergency veterinary visits to pet-friendly weekend escapes and airport cargo transfers in {cityName}:
+              </p>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {popularDestinations.map((dest, idx) => (
+                  <div
+                    key={idx}
+                    className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-amber-300 transition-all flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <h3 className="font-bold text-slate-900 text-base">{dest.name}</h3>
+                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0">
+                          {dest.tag}
+                        </span>
+                      </div>
+                      <p className="text-xs font-semibold text-amber-700 mb-2">{dest.places}</p>
+                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        {dest.desc}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="border-t border-slate-100 pt-8">
+              <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-start gap-3">
+                  <Info className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                  <p className="text-xs sm:text-sm text-amber-900 font-semibold leading-relaxed">
+                    Pet-friendly cabs are subject to availability in {cityName}. Please call our customer service
+                    immediately after your booking at <span className="font-black">8240765499</span> so we can assign
+                    a trained pet-friendly pilot for your ride.
+                  </p>
+                </div>
+                <a
+                  href="tel:+918240765499"
+                  className="inline-flex items-center justify-center gap-2 text-xs font-black text-slate-950 bg-amber-400 hover:bg-amber-500 px-4 py-2.5 rounded-xl shadow-xs transition-colors shrink-0"
+                >
+                  <PhoneCall className="w-4 h-4" />
+                  Call Now
+                </a>
+              </div>
+            </div>
+          </section>
+
+          {/* HOW TO BOOK PET FRIENDLY CAB SECTION (Matching Outstation 3-Step Card) */}
+          <section className="relative overflow-hidden bg-gradient-to-br from-white via-amber-50/40 to-slate-50 rounded-3xl border border-amber-200/80 shadow-md p-6 sm:p-10 lg:p-12">
+            <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-rose-300/15 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-emerald-300/15 blur-3xl" />
+
+            <div className="relative z-10 max-w-3xl mx-auto text-center mb-10 sm:mb-12">
+              <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-800 bg-gradient-to-r from-rose-50 via-amber-100 to-emerald-50 px-4 py-1.5 rounded-full border border-amber-300/80 shadow-sm mb-4">
+                <Sparkles className="w-4 h-4 text-rose-500" />
+                <span>Easy 3-Step Procedure</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                How to Book a Pet-Friendly Cab in {cityName} with BroomBoom Cabs?
+              </h2>
+              <p className="mt-4 text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl mx-auto">
+                Booking a taxi with Pets Allowed is an easy 3-step process on the BroomBoom Cabs app or website.
+              </p>
+            </div>
+
+            <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+              <div
+                aria-hidden="true"
+                className="hidden md:block absolute top-[4.75rem] left-[16%] right-[16%] h-0.5 bg-gradient-to-r from-rose-300 via-amber-400 to-emerald-300 z-0"
+              />
+
+              {/* Step 1 */}
+              <div className="relative z-10 group bg-white/95 backdrop-blur-sm rounded-2xl border border-rose-100 p-6 sm:p-7 shadow-sm hover:shadow-xl hover:border-rose-400 hover:-translate-y-1 transition-all duration-300 flex flex-col items-center text-center">
+                <span className="inline-block bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full mb-4 shadow-sm">
+                  Step 01
+                </span>
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center shadow-lg shadow-rose-500/30 mb-5 group-hover:scale-110 transition-transform duration-300">
+                  <MapPin className="w-7 h-7 stroke-[2.2]" />
+                </div>
+                <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 mb-2.5 group-hover:text-rose-600 transition-colors">
+                  Enter Your Pickup &amp; Destination
+                </h3>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  Choose Outstation or Local commute in {cityName}, enter your pickup, destination, travel date, and number of pets ({petCount} pet{petCount === "1" ? "" : "s"} selected).
+                </p>
+              </div>
+
+              {/* Step 2 */}
+              <div className="relative z-10 group bg-white/95 backdrop-blur-sm rounded-2xl border border-amber-100 p-6 sm:p-7 shadow-sm hover:shadow-xl hover:border-amber-400 hover:-translate-y-1 transition-all duration-300 flex flex-col items-center text-center">
+                <span className="inline-block bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full mb-4 shadow-sm">
+                  Step 02
+                </span>
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-amber-600 text-white flex items-center justify-center shadow-lg shadow-amber-500/30 mb-5 group-hover:scale-110 transition-transform duration-300">
+                  <PawPrint className="w-7 h-7 stroke-[2.2]" />
+                </div>
+                <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 mb-2.5 group-hover:text-amber-600 transition-colors">
+                  Select Vehicle &amp; &ldquo;Pets Allowed&rdquo;
+                </h3>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  Pick Prime Hatchback, Sedan, SUV, or Traveller AC and tick the &ldquo;Pets Allowed&rdquo; add-on for sanitized pet-friendly travel.
+                </p>
+              </div>
+
+              {/* Step 3 */}
+              <div className="relative z-10 group bg-white/95 backdrop-blur-sm rounded-2xl border border-emerald-100 p-6 sm:p-7 shadow-sm hover:shadow-xl hover:border-emerald-400 hover:-translate-y-1 transition-all duration-300 flex flex-col items-center text-center">
+                <span className="inline-block bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full mb-4 shadow-sm">
+                  Step 03
+                </span>
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-lg shadow-emerald-500/30 mb-5 group-hover:scale-110 transition-transform duration-300">
+                  <CheckCircle2 className="w-7 h-7 stroke-[2.2]" />
+                </div>
+                <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 mb-2.5 group-hover:text-emerald-600 transition-colors">
+                  Confirm &amp; Call Reservation Desk
+                </h3>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  Pay a small advance to confirm instantly, then call <span className="font-bold text-slate-900">8240765499</span> so we assign a trained pet-friendly pilot.
+                </p>
+              </div>
+            </div>
+
+            <div className="relative z-10 mt-10 text-center">
+              <button
+                type="button"
+                onClick={scrollToHeroSearch}
+                className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 px-7 py-3.5 text-sm font-extrabold text-amber-400 hover:from-amber-400 hover:to-orange-500 hover:text-slate-950 shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer"
+              >
+                <span>Book Your {cityName} Pet-Friendly Cab Now</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </section>
         </div>
-      </section>
+      </div>
+
+      <WhyChooseUs title={`Why Choose BroomBoom for Pet-Friendly Cabs in ${cityName}?`} />
+
+      <FaqSection
+        title={`Frequently Asked Questions • Pet Cabs in ${cityName}`}
+        subtitle={`Common queries about travelling with dogs, cats, birds & small mammals in ${cityName}`}
+        items={petFaqs}
+      />
 
       <Footer />
 

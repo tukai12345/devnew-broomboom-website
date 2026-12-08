@@ -29,6 +29,10 @@ export const CarRentalCityClientSections: React.FC<
 > = ({ cityData }) => {
   const cityName = cityData.cityName;
   const airportCode = cityData.airportCode;
+  const airportName = cityData.airportName || `${cityName} Airport`;
+  const hotspots = cityData.popularLocalHotspots?.length
+    ? cityData.popularLocalHotspots.slice(0, 3).join(", ")
+    : `${cityName} city landmarks, shopping hubs, and business districts`;
 
   const scrollToHeroSearch = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -259,7 +263,7 @@ export const CarRentalCityClientSections: React.FC<
       category: "Pet-Friendly Cab Services Across India",
       icon: <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />,
       links: [
-        { label: "Pet Friendly Cab Service in Kolkata", href: "/taxi-service/pet-friendly-cabs-in-kolkata" },
+        { label: "Pet Friendly Cab Service in Kolkata", href: "/taxi-service/pet-friendly-cab-in-kolkata" },
         { label: "Pet Friendly Cab in Panjim", href: "/taxi-service/pet-friendly-cab-in-panjim" },
         { label: "Pet Friendly Cab in Patna", href: "/taxi-service/pet-friendly-cab-in-patna" },
         { label: "Pet Friendly Cab in Puri", href: "/taxi-service/pet-friendly-cab-in-puri" },
@@ -284,6 +288,76 @@ export const CarRentalCityClientSections: React.FC<
     { title: "Round Trip to Kolkata", desc: "Comfortable round-trip travel for business summits and family visits." },
   ];
 
+  // Data for new sections
+  const rentalPackages = [
+    {
+      title: "3 Hours / 30 KM – Quick Ride",
+      desc: `Need a car for a short city trip? Our 3-hour cab booking in ${cityName} is ideal for quick errands, shopping, appointments and short-distance travel. Enjoy convenient local transportation without booking a vehicle for the entire day.`
+    },
+    {
+      title: "5 Hours / 50 KM – Half Day",
+      desc: `Our half-day car rental in ${cityName} is perfect for shopping, personal appointments and multiple city stops. Book a 5-hour cab booking with a professional driver and enjoy comfortable transportation throughout your scheduled journey.`
+    },
+    {
+      title: "8 Hours / 80 KM – Full Day",
+      desc: `Explore ${cityName} comfortably with our 8-hour cab booking package. This full-day car rental in ${cityName} is suitable for sightseeing, business meetings, family outings and multiple destinations across the city.`
+    },
+    {
+      title: "10 Hours / 100 KM – Extended Full Day",
+      desc: `Need extra time for your city travel? Our 10-hour rental package gives you additional flexibility for longer schedules, business commitments, shopping trips and family activities. Enjoy a convenient ${cityName} car hire service throughout the day.`
+    },
+    {
+      title: "12 Hours / 120 KM – Premium Full Day",
+      desc: `For extended travel requirements, choose our 12-hour cab booking in ${cityName}. This package is ideal for full-day business schedules, special occasions, family outings and extensive city travel with a dedicated chauffeur-driven car.`
+    },
+  ];
+
+  const carTypes = [
+    {
+      title: `Hatchback Rental in ${cityName}`,
+      desc: `Book an affordable hatchback rental in ${cityName} for everyday city travel, shopping and short-distance journeys. Ideal for individuals and small families looking for economical local transportation.`,
+    },
+    {
+      title: `Sedan Rental in ${cityName}`,
+      desc: `Choose a sedan rental in ${cityName} for comfortable business travel, family outings and professional appointments. Enjoy additional luggage space and a smooth travel experience with a dedicated driver.`,
+    },
+    {
+      title: `SUV Rental in ${cityName}`,
+      desc: `Need more space and comfort? Our SUV rental options are suitable for larger families, group travel and extended city journeys. Book an SUV with a professional driver for convenient local transportation.`,
+    },
+    {
+      title: `Ertiga Rental in ${cityName}`,
+      desc: `Book an Ertiga rental in ${cityName} for comfortable group travel and family outings. With spacious seating and practical luggage capacity, it is a suitable choice for family trips, shopping and business transportation.`,
+    },
+    {
+      title: `Innova Crysta Rental in ${cityName}`,
+      desc: `Choose an Innova Crysta rental in ${cityName} for premium comfort and spacious interiors. Ideal for corporate travel, special occasions, family transportation and customers looking for a premium chauffeur-driven car rental experience.`,
+    },
+  ];
+
+  const travelRequirements = [
+    {
+      title: `Corporate Car Rental in ${cityName}`,
+      desc: `Arrange corporate car rental in ${cityName} for office transportation, client meetings, employee travel and business events. Our chauffeur-driven car rental options help businesses arrange convenient transportation for their professional requirements.`,
+    },
+    {
+      title: `Family Car Rental in ${cityName}`,
+      desc: `Planning a family outing or a day around ${cityName}? Book a spacious car rental in ${cityName} for comfortable family travel, shopping, medical appointments and city sightseeing. Choose from multiple vehicle categories according to your family size.`,
+    },
+    {
+      title: `Shopping and City Tour in ${cityName}`,
+      desc: `Explore ${cityName}'s shopping destinations, markets and popular attractions with a local car rental service. Book an hourly cab or full-day taxi to visit multiple locations comfortably without worrying about arranging separate transportation.`,
+    },
+    {
+      title: `Business Meetings and Events in ${cityName}`,
+      desc: `Travel conveniently between business meetings, conferences, hotels and corporate events with a ${cityName} car hire service. Choose flexible hourly rental packages for professional schedules that require reliable city transportation.`,
+    },
+    {
+      title: `Wedding and Special Occasions in ${cityName}`,
+      desc: `Make your special occasions more convenient with car rental in ${cityName} for weddings, family functions, parties and celebrations. Choose a suitable vehicle for guest transportation and personal travel requirements.`,
+    },
+  ];
+
   return (
     <div id="car-rental-custom-sections" className="w-full bg-slate-50/60 py-8 space-y-16">
       <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
@@ -298,7 +372,7 @@ export const CarRentalCityClientSections: React.FC<
                 <div className="relative h-64 sm:h-80 w-full overflow-hidden rounded-2xl shadow-md border border-slate-200/80 group">
                   <Image
                     src="/images/car-rental-kolkata-darshan.jpg"
-                    alt={`Car Rental for Kolkata Darshan`}
+                    alt={`Car Rental for ${cityName} Darshan`}
                     fill
                     sizes="(max-width: 768px) 100vw, 500px"
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -312,22 +386,16 @@ export const CarRentalCityClientSections: React.FC<
               <div className="lg:col-span-7 space-y-4">
                 <div className="inline-flex items-center gap-2 text-xs font-bold text-amber-600 bg-amber-50 px-3 py-1 rounded-full border border-amber-200/60">
                   <Compass className="w-3.5 h-3.5" />
-                  <span>Explore Historic Kolkata with Local Chauffeurs</span>
+                  <span>Explore Historic {cityName} with Local Chauffeurs</span>
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                  Car Rental for KOLKATA DARSHAN
+                  Book Local Car Rental in {cityName}
                 </h2>
                 <div className="space-y-3 text-slate-600 text-sm sm:text-base leading-relaxed">
-                  <p>
-                    KOLKATA Darshan in rental car of BroomBoom Cabs services make your Kolkata sightseeing comfortable and convenient. Explore various beautiful historical places in Kolkata City by taking car rental from BroomBoom Cabs for a day or two.
-                  </p>
-                  <p>
-                    The major famous places to discover in car rental for Kolkata darshan: Dakshineswar Kali Temple taxi, Belur Math taxi, Howrah Bridge taxi services, Indian Museum taxi, Victoria Memorial taxi, Kalighat Kali Temple taxi services, Science City taxi services in Kolkata. Pre schedule car rental from BroomBoom cabs services to visit these places in Kolkata. It has wide range of impressive regular taxi near Kolkata, luxury car rental near Kolkata, tempo traveller as rental car for Kolkata sightseeing. One can pre schedule ride of own choice of rental car from the website or BroomBoom App.
-                  </p>
-                  <p>
-                    Our rental car is fit for local sightseeing or Kolkata tours, the car rental drivers are local Kolkata residents who know each and every area of the city, hence guide you throughout your pre schedule Kolkata darshan tour. Also move to the shopping areas in pre schedule rental car in Kolkata like Esplanade, Bara bazar, Howrah AC Market or pre schedule taxi services ride for places like South City Mall, Quest Mall, Avani riverside, City centre in BroomBoom Cabs services. Once you go for 5-6 hours car rental packages, you can relax and spend your holiday by watching movies in the Inox Kolkata or by having food at the food counters. With quick arrival, we ensure good quality rental car for Kolkata Darshan at an affordable rate. Pre schedule ride for taxi near Kolkata at no extra charges and make your rental tour most memorable, comfortable and peaceful with BroomBoom Cabs services. Even, pre schedule ride for full day car rental package. Enjoy your Kolkata Darshan in BroomBoom car rental services.
-                  </p>
-                </div>
+  <p>
+    Looking for reliable car rental in {cityName}? BroomBoom Cabs offers convenient local car rental services with professional drivers for daily travel, shopping, business meetings and family outings. Book a car rental in {cityName} with flexible hourly and full-day packages, transparent pricing and doorstep pickup. Choose from a range of chauffeur-driven cars for comfortable city travel.
+  </p>
+</div>
                 <div className="pt-2 flex flex-wrap gap-2 text-xs font-semibold text-slate-700">
                   <span className="bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200/70">✓ Local Knowledgeable Drivers</span>
                   <span className="bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200/70">✓ Unlimited Sightseeing Stops</span>
@@ -343,25 +411,16 @@ export const CarRentalCityClientSections: React.FC<
               <div className="lg:col-span-7 space-y-4 order-2 lg:order-1">
                 <div className="inline-flex items-center gap-2 text-xs font-bold text-amber-600 bg-amber-50 px-3 py-1 rounded-full border border-amber-200/60">
                   <Plane className="w-3.5 h-3.5" />
-                  <span>On-Time NSCBI Airport Transfers</span>
+                  <span>On-Time {airportCode ? `${airportCode} ` : ""}Airport Transfers</span>
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                  Car rental near Kolkata Airport
+                  Car Rental with Driver in {cityName}
                 </h2>
-                <div className="space-y-3 text-slate-600 text-sm sm:text-base leading-relaxed">
-                  <p>
-                    Kolkata is the fifth greatest metropolitan City in India. Kolkata Airport(CCU) is considered as one of the important business centre, where both domestic and international flights take off or land at the Netaji Subhash Chandra Bose International Airport(NSCBI). Now, there is no chance of missing your flight as the best car rental in Kolkata Airport, BroomBoom Cabs services, brings pre schedule ride option. One can pre schedule ride for car rental near kolkata airport at the same fare of real time booking.
-                  </p>
-                  <p>
-                    BroomBoom Cabs provides the best car rental services. We value the importance of time and focus on providing the car rental in Kolkata at the pre schedule pickup time. The car rental in kolkata provides different rental car models for your quick airport pickup or drop taxi services. You can get an overall car rental fare in kolkata including parking charges and the car rental fare will not increase at the end of the trip. Sometimes, we look for rental car near Kolkata airport to pick our loved ones or guests from the Kolkata Airport or Station.
-                  </p>
-                  <p>
-                    When you are unaware about the time required in immigration at the International Airport, pre schedule ride with BroomBoom Rental Cars. Rental Car near Kolkata are available 24/7. Be it Kolkata Airport (NSCBI) or Durgapur Airport (Kazi Nazrul Islam Airport), pre schedule ride in the best affordable car rental in the airport. Rent Innova Crysta Car or rent Ertiga Car in the City with BroomBoom Car rental services. All types of luxury car rental, Sedans, Prime SUVs are available at the cheapest rental packages.
-                  </p>
-                  <p>
-                    On pre schedule, BroomBoom car rental near Kolkata Airport, you get relaxed of getting a neat, clean and proper sanitized fleets with well skilled car rental pilots who are not only punctual but also cooperative. They also wait for you at your pickup location and gives you time to settle down comfortably. Having a comfortable ride after a long tiring journey is what all want and BroomBoom Cabs services provides the best car rental service in or near Kolkata, full assistance and support throughout the ride to make it more comfortable and relaxing.
-                  </p>
-                </div>
+<div className="space-y-3 text-slate-600 text-sm sm:text-base leading-relaxed">
+  <p>
+    Book a car rental with driver in {cityName} for comfortable and hassle-free city journeys. Our chauffeur-driven car rental service is ideal for personal travel, office commutes, family outings and business trips. Enjoy convenient pickup and drop-off with experienced drivers.
+  </p>
+</div>
                 <div className="pt-2 flex flex-wrap gap-2 text-xs font-semibold text-slate-700">
                   <span className="bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200/70">✓ Flight Tracking</span>
                   <span className="bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200/70">✓ Free Airport Wait Time</span>
@@ -372,13 +431,13 @@ export const CarRentalCityClientSections: React.FC<
                 <div className="relative h-64 sm:h-80 w-full overflow-hidden rounded-2xl shadow-md border border-slate-200/80 group">
                   <Image
                     src="/images/car-rental-kolkata-airport.jpg"
-                    alt={`Car rental near Kolkata Airport`}
+                    alt={`Car rental near ${cityName} Airport`}
                     fill
                     sizes="(max-width: 768px) 100vw, 500px"
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="absolute top-3 left-3 bg-slate-950/80 backdrop-blur-md px-3 py-1 rounded-full text-amber-400 text-xs font-bold border border-white/10 shadow-sm">
-                    Kolkata Airport (CCU)
+                    {cityName} Airport{airportCode ? ` (${airportCode})` : ""}
                   </div>
                 </div>
               </div>
@@ -392,7 +451,7 @@ export const CarRentalCityClientSections: React.FC<
                 <div className="relative h-64 sm:h-80 w-full overflow-hidden rounded-2xl shadow-md border border-slate-200/80 group">
                   <Image
                     src="/images/car-rental-hire-kolkata.jpg"
-                    alt={`Hire a rental car in and around Kolkata`}
+                    alt={`Hire a rental car in and around ${cityName}`}
                     fill
                     sizes="(max-width: 768px) 100vw, 500px"
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -408,22 +467,13 @@ export const CarRentalCityClientSections: React.FC<
                   <span>Flexible 1h to 48h Chauffeur Packages</span>
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                  Hire a rental car in and around Kolkata
+                  Online Cab Rental Booking in {cityName}
                 </h2>
-                <div className="space-y-3 text-slate-600 text-sm sm:text-base leading-relaxed">
-                  <p>
-                    Car rental in Kolkata is the oldest form to explore the city. Simply, hire a rental car in and around Kolkata from BroomBoom Cabs and discover the unseen locales of Kolkata. Rental car is easy to pre schedule rides. When you have time limitations and want to explore more in a single day, book car rental or pre schedule rental car rides at an affordable rental packages.
-                  </p>
-                  <p>
-                    Car rental packages starts from an hour and extends up to 12 hours or 24 hours or 48 hours rental car packages. It is totally depending on the choice of the cab service users. One can easily rent an Innova Car or rent an Ertiga Car if you are planning to move out with your luggage. The rental car pilots are aware about the local sightseeing of Kolkata, that helps the commuters to get a brief idea about the areas they are visiting for rental tour.
-                  </p>
-                  <p>
-                    Rental cars are of various categories having a spacious space inside. Pre schedule car rental rides at no extra charges. The bills of rental cars are transparent, clearly describing the extra kilometres charges and time charges for the taxi service rental packages selected.
-                  </p>
-                  <p>
-                    The steps to pre schedule ride for rental car services is very simple. Just select the rental packages after entering the pickup location and the rental car type and complete the advance booking procedure. Hire a rental car in and around Kolkata and rest you can stay relaxed as the 24/7 active customer service will assure that you get the car rental on time at your pickup location so that you can enjoy your car rental ride with BroomBoom Cabs Services.
-                  </p>
-                </div>
+               <div className="space-y-3 text-slate-600 text-sm sm:text-base leading-relaxed">
+  <p>
+    Book your cab rental in {cityName} online with BroomBoom Cabs. Choose your preferred vehicle, select an hourly package and schedule your ride in just a few steps. Whether you need a 3-hour cab booking or a full-day rental, enjoy a simple and convenient booking experience.
+  </p>
+</div>
                 <div className="pt-2 flex flex-wrap gap-2 text-xs font-semibold text-slate-700">
                   <span className="bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200/70">✓ Transparent Billing</span>
                   <span className="bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200/70">✓ 24x7 Active Support</span>
@@ -435,179 +485,247 @@ export const CarRentalCityClientSections: React.FC<
 
         </div>
 
-        {/* DETAILED EDITORIAL SECTION: ABOUT, PLACES TO VISIT & ROAD TRIP */}
+        {/* DETAILED EDITORIAL SECTION: PACKAGES, CAR TYPES, TRAVEL REQUIREMENTS, PLACES TO VISIT & ROAD TRIP */}
         <section className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 lg:p-10 space-y-10">
           
-          {/* Sub-block 1: All about car rental in Kolkata */}
+          {/* Sub-block 1: {cityName} Car Rental Packages and Pricing */}
           <div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
-              All about car rental in {cityName} :
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-3">
+              {cityName} Car Rental Packages and Pricing
             </h2>
-            <div className="space-y-4 text-slate-600 text-sm sm:text-base leading-relaxed">
-              <p>
-                BroomBoom Cabs offers car rental services in {cityName} at a reasonable fare with transparent billing and no extra charges. You can now pre schedule car rental near you in advance from the website or app simply by selecting the rental package of your choice. Doorstep pickup and drop facility is provided to commuters who book rental car in advance. Cover all the places of {cityName} with us in 5 -6 hours rental package.
-              </p>
-              <p>
-                People coming to {cityName} look to visit the nearby sightseeing areas. Book rental car in advance for checking out all these {cityName} sightseeing and enjoy the local cuisine of the city. Our pilots are knowledgeable and will guide you in your language about all the {cityName} beautiful places to discover, eat and shop.
-              </p>
-              <p>
-                You can select rental car of your choice and go with any rental package that suits you starting from an hour and upto 48-72 hours. These rental package includes all Central taxes and state taxes and provides you the best deal to grab on to explore the beauty and peace of the City of Joy, {cityName} with BroomBoom Cabs.
-              </p>
+            <p className="text-sm sm:text-base text-slate-600 mb-6">
+              Choose from flexible {cityName} car rental packages designed for different travel durations and distances. Whether you need an hourly cab booking or a full-day car rental in {cityName}, BroomBoom Cabs offers multiple options to suit your travel plans and budget.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {rentalPackages.map((item, idx) => (
+                <div
+                  key={idx}
+                  onClick={scrollToHeroSearch}
+                  className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-amber-300 hover:shadow-sm transition-all flex flex-col justify-between cursor-pointer group"
+                >
+                  <div>
+                    <h3 className="font-bold text-slate-900 text-base mb-2 group-hover:text-amber-600 transition-colors">{item.title}</h3>
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{item.desc}</p>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* Sub-block 2: Place to Visit in Kolkata in Rental Car */}
+          {/* Sub-block 2: Choose Your Rental Car in {cityName} */}
           <div className="border-t border-slate-100 pt-8">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-3">
-              Place to Visit in {cityName} in Rental Car :
+              Choose Your Rental Car in {cityName}
+            </h2>
+            <p className="text-sm sm:text-base text-slate-600 mb-6">
+              Find the right vehicle for your journey with BroomBoom Cabs. We offer multiple car rental options in {cityName}, from economical hatchbacks to spacious premium SUVs. Choose your preferred {cityName} car hire option based on passenger capacity, comfort and travel requirements.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {carTypes.map((item, idx) => (
+                <div
+                  key={idx}
+                  onClick={scrollToHeroSearch}
+                  className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-amber-300 hover:shadow-sm transition-all flex flex-col justify-between cursor-pointer group"
+                >
+                  <div>
+                    <h3 className="font-bold text-slate-900 text-base mb-2 group-hover:text-amber-600 transition-colors">{item.title}</h3>
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{item.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Sub-block 3: Car Rental for Different Travel Requirements */}
+          <div className="border-t border-slate-100 pt-8">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-3">
+              Car Rental for Different Travel Requirements
+            </h2>
+            <p className="text-sm sm:text-base text-slate-600 mb-6">
+              Whether you are travelling for work, family activities or special occasions, BroomBoom Cabs provides flexible car rental in {cityName} for different requirements. Select a suitable vehicle and rental duration for convenient local transportation.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {travelRequirements.map((item, idx) => (
+                <div
+                  key={idx}
+                  onClick={scrollToHeroSearch}
+                  className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-amber-300 hover:shadow-sm transition-all flex flex-col justify-between cursor-pointer group"
+                >
+                  <div>
+                    <h3 className="font-bold text-slate-900 text-base mb-2 group-hover:text-amber-600 transition-colors">{item.title}</h3>
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{item.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Sub-block 4: Car Rental Service Across {cityName} */}
+          <div className="border-t border-slate-100 pt-8">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-3">
+              Car Rental Service Across {cityName}:
             </h2>
             <p className="text-sm sm:text-base text-slate-600 mb-6">
               Book a car rental for 8 hours 80 km package or 10 hours 100 km package with BroomBoom Cabs in the vehicle of your choice.
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              
-              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-amber-300 transition-all flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <h3 className="font-bold text-slate-900 text-base">1. Sunderban</h3>
-                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                      Mangrove Forest
-                    </span>
+              {[
+                {
+                  title: "Car Rental in Salt Lake",
+                  tag: "IT Hub • Sector V",
+                  desc: "Book hourly and full-day car rentals in Salt Lake Sector I–V for corporate meetings, tech park visits, and city errands.",
+                  href: "/taxi-service/car-rental-in-salt-lake",
+                },
+                {
+                  title: "Car Rental in New Town",
+                  tag: "Eco Park • Action Area",
+                  desc: "Hire chauffeur-driven AC Sedans and SUVs in New Town for business parks, Eco Park outings, and airport transfers.",
+                  href: "/taxi-service/car-rental-in-new-town",
+                },
+                {
+                  title: "Car Rental in Park Street",
+                  tag: "Central • Dining & Offices",
+                  desc: "Convenient hourly car rentals around Park Street, Esplanade, and Central Kolkata with unlimited stops.",
+                  href: "/taxi-service/car-rental-in-park-street",
+                },
+                {
+                  title: "Car Rental in Howrah",
+                  tag: "Station • Riverside",
+                  desc: "Reliable car rental pickups and drops across Howrah Station, Shibpur, and surrounding localities 24x7.",
+                  href: "/taxi-service/car-rental-in-howrah",
+                },
+                {
+                  title: "Car Rental in Rajarhat",
+                  tag: "Airport Corridor",
+                  desc: "Flexible 2 to 12-hour car rental packages in Rajarhat with verified chauffeurs and transparent billing.",
+                  href: "/taxi-service/car-rental-in-rajarhat",
+                },
+                {
+                  title: "Car Rental in Behala",
+                  tag: "South-West Hub",
+                  desc: "Affordable hourly car rentals in Behala for family shopping, hospital visits, and local city travel.",
+                  href: "/taxi-service/car-rental-in-behala",
+                },
+                {
+                  title: "Car Rental in Garia",
+                  tag: "South Kolkata",
+                  desc: "Book clean AC Hatchbacks, Sedans, and Innova Crysta in Garia for full-day city disposal and weekend trips.",
+                  href: "/taxi-service/car-rental-in-garia",
+                },
+              ].map((item, idx) => (
+                <Link
+                  key={idx}
+                  href={item.href}
+                  className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-amber-300 hover:shadow-sm transition-all flex flex-col justify-between group"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <h3 className="font-bold text-slate-900 text-base group-hover:text-amber-600 transition-colors">{item.title}</h3>
+                      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0">
+                        {item.tag}
+                      </span>
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                      {item.desc}
+                    </p>
                   </div>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                    Book rental car in BroomBoom Cabs to visit the natural forest of Sunderban and the famous extinct species of the Royal Bengal Tiger. This place is densely covered with many types of flora and fauna and extinct bird and animal species.
-                  </p>
-                </div>
-                <div className="pt-4 mt-2">
-                  <button
-                    type="button"
-                    onClick={scrollToHeroSearch}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 hover:text-amber-700"
-                  >
-                    <span>Book Rental Cab</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-amber-300 transition-all flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <h3 className="font-bold text-slate-900 text-base">2. Shantiniketan</h3>
-                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                      Heritage & Art
-                    </span>
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                    Book car rental for 24 hours or 48 hours rental package with a professional driver in BroomBoom Cabs to visit the place of Nobel Laureate, Rabindranath Tagore. Bolpur Shantiniketan is famous for its literature and handmade art and crafts.
-                  </p>
-                </div>
-                <div className="pt-4 mt-2">
-                  <button
-                    type="button"
-                    onClick={scrollToHeroSearch}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 hover:text-amber-700"
-                  >
-                    <span>Book Rental Cab</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-amber-300 transition-all flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <h3 className="font-bold text-slate-900 text-base">3. Mandarmani Beach</h3>
-                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">
-                      Seaside Getaway
-                    </span>
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                    Book in advance car rental to go to Mandarmani Beach for 24 hours. Our rental package provides certain kilometres as free of cost so that you can visit the beaches with your loved ones and enjoy the waves of sea meeting the shore along with various types of fishes, prawns and red crabs.
-                  </p>
-                </div>
-                <div className="pt-4 mt-2">
-                  <button
-                    type="button"
-                    onClick={scrollToHeroSearch}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 hover:text-amber-700"
-                  >
-                    <span>Book Rental Cab</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-amber-300 transition-all flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <h3 className="font-bold text-slate-900 text-base">4. Bakkhali</h3>
-                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-800">
-                      Mini Goa
-                    </span>
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                    Book car rental with BroomBoom Cabs to visit the mini Goa in Kolkata near the famous Bakkhali Island, Lakshmipur Beach where you can spend your entire time peacefully near the never ending sea beach.
-                  </p>
-                </div>
-                <div className="pt-4 mt-2">
-                  <button
-                    type="button"
-                    onClick={scrollToHeroSearch}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 hover:text-amber-700"
-                  >
-                    <span>Book Rental Cab</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-amber-300 transition-all flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <h3 className="font-bold text-slate-900 text-base">5. Puri Beach</h3>
-                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                      Pilgrimage & Sea
-                    </span>
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                    Book car rental with BroomBoom Cabs to have an Outstation rental car ride from Kolkata to Puri Beach. Puri beach is one of the beautiful family beach. Golden beach or swargadwar beach or lighthouse beach or baliapanda beach in Puri, all has its own speciality. It is the place of Sri Jagannath and the famous Jagannath Temple holds its own mystery in Puri.
-                  </p>
-                </div>
-                <div className="pt-4 mt-2">
-                  <button
-                    type="button"
-                    onClick={scrollToHeroSearch}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 hover:text-amber-700"
-                  >
-                    <span>Book Rental Cab</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-
+                </Link>
+              ))}
             </div>
           </div>
 
-          {/* Sub-block 3: Kolkata road trip by car rental */}
+          {/* Sub-block 5: Kolkata road trip by car rental */}
           <div className="border-t border-slate-100 pt-8">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
-              {cityName} road trip by car rental :
+              Local Taxi Service for Personal and Business Travel:
             </h2>
             <div className="space-y-4 text-slate-600 text-sm sm:text-base leading-relaxed">
-              <p>
-                {cityName} &apos;s splendid beauty is widespread. Tourists from worldwide come to visit these magnificent place. Explore all the locales of {cityName} by booking a car rental in advance to enjoy the {cityName} road trip. The highway of {cityName} is surrounded by many trees.
+  <p>
+    Choose our local taxi rental in {cityName} for personal and professional travel requirements. From everyday city journeys to corporate meetings and airport transfers, our local taxi service offers flexible rental options to make travelling across {cityName} easier.
+  </p>
+</div>
+          </div>
+
+        </section>
+
+        {/* HOW TO BOOK RENTAL CAB SECTION (ABOVE FAQ) */}
+        <section className="relative overflow-hidden bg-gradient-to-br from-white via-amber-50/40 to-slate-50 rounded-3xl border border-amber-200/80 shadow-md p-6 sm:p-10 lg:p-12">
+          {/* Decorative Ambient Glow */}
+          <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-rose-300/15 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-emerald-300/15 blur-3xl" />
+
+          {/* Centered Heading & Intro in Middle of Card */}
+          <div className="relative z-10 max-w-3xl mx-auto text-center mb-10 sm:mb-12">
+            <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-800 bg-gradient-to-r from-rose-50 via-amber-100 to-emerald-50 px-4 py-1.5 rounded-full border border-amber-300/80 shadow-sm mb-4">
+              <Sparkles className="w-4 h-4 text-rose-500" />
+              <span>Easy 3-Step Procedure</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+              How to Book a Rental Cab in {cityName}
+            </h2>
+            <p className="mt-4 text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl mx-auto">
+              Booking a car rental with BroomBoom Cabs is an easy 3-step procedure. You can book
+              directly from the best car rental app in {cityName}, BroomBoom Cabs, or via our online booking website.
+            </p>
+          </div>
+
+          {/* 3-Step Cards Grid */}
+          <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+            {/* Desktop Connecting Line */}
+            <div
+              aria-hidden="true"
+              className="hidden md:block absolute top-[4.75rem] left-[16%] right-[16%] h-0.5 bg-gradient-to-r from-rose-300 via-amber-400 to-emerald-300 z-0"
+            />
+
+            {/* Step 1 */}
+            <div className="relative z-10 group bg-white/95 backdrop-blur-sm rounded-2xl border border-rose-100 p-6 sm:p-7 shadow-sm hover:shadow-xl hover:border-rose-400 hover:-translate-y-1 transition-all duration-300 flex flex-col items-center text-center">
+              <span className="inline-block bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full mb-4 shadow-sm">
+                Step 01
+              </span>
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center shadow-lg shadow-rose-500/30 mb-5 group-hover:scale-110 transition-transform duration-300">
+                <MapPin className="w-7 h-7 stroke-[2.2]" />
+              </div>
+              <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 mb-2.5 group-hover:text-rose-600 transition-colors">
+                Enter Pickup Location &amp; Package
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Select your doorstep pickup location in {cityName}, choose your hourly rental package (2 hrs to 12 hrs), and pick your travel date and time.
               </p>
-              <p>
-                If you pre schedule a rental car for road trip in {cityName}, you can stop in the midway of the road to roam around or take a fresh breath on the routes of {cityName}. Car rental services of BroomBoom Cabs offers all type of luxurious car rental services to its commuters.
+            </div>
+
+            {/* Step 2 */}
+            <div className="relative z-10 group bg-white/95 backdrop-blur-sm rounded-2xl border border-amber-100 p-6 sm:p-7 shadow-sm hover:shadow-xl hover:border-amber-400 hover:-translate-y-1 transition-all duration-300 flex flex-col items-center text-center">
+              <span className="inline-block bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full mb-4 shadow-sm">
+                Step 02
+              </span>
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center shadow-lg shadow-amber-400/35 mb-5 group-hover:scale-110 transition-transform duration-300">
+                <Car className="w-7 h-7 stroke-[2.2]" />
+              </div>
+              <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 mb-2.5 group-hover:text-amber-600 transition-colors">
+                Choose Your Rental Car
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Compare transparent package fares across AC Hatchbacks, Sedans, SUVs, Innova Crysta, and Tempo Travellers with zero hidden charges.
               </p>
-              <p>
-                Select rental car package for 4-5 hours and visit places like Science City, Victoria Memorial, Birla House in rented Innova Crysta Cars or Innova Cars. Pre schedule rental car and Roam around the road of {cityName} in BroomBoom Cabs.
+            </div>
+
+            {/* Step 3 */}
+            <div className="relative z-10 group bg-white/95 backdrop-blur-sm rounded-2xl border border-emerald-100 p-6 sm:p-7 shadow-sm hover:shadow-xl hover:border-emerald-400 hover:-translate-y-1 transition-all duration-300 flex flex-col items-center text-center">
+              <span className="inline-block bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full mb-4 shadow-sm">
+                Step 03
+              </span>
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-lg shadow-emerald-500/30 mb-5 group-hover:scale-110 transition-transform duration-300">
+                <CheckCircle2 className="w-7 h-7 stroke-[2.2]" />
+              </div>
+              <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 mb-2.5 group-hover:text-emerald-600 transition-colors">
+                Confirm &amp; Enjoy Your Ride
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Confirm your rental booking with a small advance token and get instant chauffeur details for a smooth, unlimited-stop ride in {cityName}.
               </p>
             </div>
           </div>
-
         </section>
 
       </div>

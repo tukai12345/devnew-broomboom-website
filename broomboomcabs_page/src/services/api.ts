@@ -1488,6 +1488,19 @@ export const api = {
       // Ensure customer mobile and profile info are attached if user is logged in
       if (typeof window !== "undefined") {
         try {
+          const pagePath = window.location.pathname || "/";
+          const pageUrl = window.location.href || "";
+          if (!payload.source) {
+            payload.source = `Web (${pagePath})`;
+          } else if (!payload.source.includes("(")) {
+            payload.source = `${payload.source} (${pagePath})`;
+          }
+          payload.rawSearchParams = {
+            ...(payload.rawSearchParams || {}),
+            pagePath,
+            pageUrl,
+          };
+
           if (!payload.customerMobile) {
             const rawSession = sessionStorage.getItem("broomboom_user");
             const rawLocal = localStorage.getItem("broomboom_user") || localStorage.getItem("user");

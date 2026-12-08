@@ -181,6 +181,11 @@ const nextConfig = {
         destination: "/driver-jobs/:city",
         permanent: true,
       },
+      {
+        source: "/taxi-service/pet-friendly-cabs-in-:city",
+        destination: "/taxi-service/pet-friendly-cab-in-:city",
+        permanent: true,
+      },
     ];
   },
 };

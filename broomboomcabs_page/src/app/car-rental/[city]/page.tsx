@@ -69,9 +69,9 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const cleanCity = rawSlug.toLowerCase();
 
   return {
-    title: `Car Rentals in ${cityData.cityName} | Chauffeur & Unlimited Stops — BroomBoom Cabs`,
-    description: `Book private car rentals in ${cityData.cityName}, ${cityData.state}. Flexible 2h to 12h packages, unlimited local stops, professional chauffeur, and transparent pricing.`,
-    keywords: `car rental in ${cityData.cityName}, hourly car hire ${cityData.cityName}, chauffeur driven car ${cityData.cityName}, local cab package ${cityData.cityName}, full day taxi ${cityData.cityName}, 8 hr 80 km cab ${cityData.cityName}, car hire with driver ${cityData.cityName}`,
+    title: `${cityData.cityName} Car Rental with Driver | Hourly & Full Day Cabs – BroomBoom`,
+    description: `Book car rental in ${cityData.cityName} with BroomBoom. Choose hourly, half-day and full-day cab packages with professional drivers, transparent fares and easy online booking.`,
+    keywords: `car rental ${cityData.cityName} car hire, car rental in ${cityData.cityName} car rental with driver ${cityData.cityName},cab rental ${cityData.cityName}	local taxi rental ${cityData.cityName}, hourly cab booking ${cityData.cityName}	3 hour cab booking, full day car rental ${cityData.cityName}	8 hour cab booking, half day car rental ${cityData.cityName}	5 hour cab booking, taxi for 1 day ${cityData.cityName} 12 hour cab booking,local car rental ${cityData.cityName}	chauffeur driven car rental.`,
     alternates: {
       canonical: `https://www.broomboomcabs.com/car-rental/${cleanCity}`,
     },

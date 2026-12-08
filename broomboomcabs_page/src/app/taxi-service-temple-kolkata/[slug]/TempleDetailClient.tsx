@@ -24,6 +24,8 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { HeroSearch, SearchParams } from "@/components/HeroSearch";
 import { MyBookingsDrawer } from "@/components/MyBookingsDrawer";
+import { LoginModal } from "@/components/LoginModal";
+import { isUserLoggedIn } from "@/utils/auth";
 import { TempleDetail, TEMPLE_DETAILS_MAP, CANONICAL_TEMPLE_SLUGS } from "@/data/templeKolkataRoutes";
 
 interface TempleDetailClientProps {
@@ -33,13 +35,15 @@ interface TempleDetailClientProps {
 export function TempleDetailClient({ temple }: TempleDetailClientProps) {
   const router = useRouter();
   const [isBookingsOpen, setIsBookingsOpen] = useState(false);
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [pendingSearchParams, setPendingSearchParams] = useState<SearchParams | null>(null);
   const [activeTripType, setActiveTripType] = useState(
     temple.recommendedTripType === "Local Hourly Rental"
       ? "hourly"
       : "outstation-round"
   );
 
-  const handleHeroSearch = (params: SearchParams) => {
+  const proceedWithSearch = (params: SearchParams) => {
     const defaultTripType =
       temple.recommendedTripType === "Local Hourly Rental"
         ? "local"
@@ -60,6 +64,23 @@ export function TempleDetailClient({ temple }: TempleDetailClientProps) {
 
     const qs = new URLSearchParams(queryObj).toString();
     router.push(`/fleet?${qs}`);
+  };
+
+  const handleHeroSearch = (params: SearchParams) => {
+    if (!isUserLoggedIn()) {
+      setPendingSearchParams(params);
+      setIsLoginModalOpen(true);
+      return;
+    }
+    proceedWithSearch(params);
+  };
+
+  const handleLoginSuccess = () => {
+    setIsLoginModalOpen(false);
+    if (pendingSearchParams) {
+      proceedWithSearch(pendingSearchParams);
+      setPendingSearchParams(null);
+    }
   };
 
   const otherTemples = CANONICAL_TEMPLE_SLUGS.filter(
@@ -444,6 +465,13 @@ export function TempleDetailClient({ temple }: TempleDetailClientProps) {
 
       <Footer />
       <MyBookingsDrawer isOpen={isBookingsOpen} onClose={() => setIsBookingsOpen(false)} />
+
+      <LoginModal
+        isOpen={isLoginModalOpen}
+        onClose={() => setIsLoginModalOpen(false)}
+        onSuccess={handleLoginSuccess}
+        initialMessage="Please sign in or register to search and book cabs with exclusive member discounts!"
+      />
     </main>
   );
 }

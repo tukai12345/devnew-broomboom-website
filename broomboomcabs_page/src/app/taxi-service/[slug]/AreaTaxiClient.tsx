@@ -18,9 +18,11 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { HeroSearch, SearchParams } from "@/components/HeroSearch";
 import { MyBookingsDrawer } from "@/components/MyBookingsDrawer";
+import { LoginModal } from "@/components/LoginModal";
 import { WhyChooseUs } from "@/components/WhyChooseUs";
 import { FaqSection } from "@/components/FaqSection";
 import { ParsedTaxiSlug } from "@/utils/taxiRouteParser";
+import { isUserLoggedIn } from "@/utils/auth";
 
 interface AreaTaxiClientProps {
   route: ParsedTaxiSlug;
@@ -29,11 +31,13 @@ interface AreaTaxiClientProps {
 export function AreaTaxiClient({ route }: AreaTaxiClientProps) {
   const router = useRouter();
   const [isBookingsOpen, setIsBookingsOpen] = useState(false);
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [pendingSearchParams, setPendingSearchParams] = useState<SearchParams | null>(null);
   const [activeTripType, setActiveTripType] = useState("outstation-oneway");
 
   const areaName = route.from;
 
-  const handleHeroSearch = (params: SearchParams) => {
+  const proceedWithSearch = (params: SearchParams) => {
     const queryObj: Record<string, string> = {
       from: params.fromCity || areaName,
       to: params.toCity || "",
@@ -56,7 +60,25 @@ export function AreaTaxiClient({ route }: AreaTaxiClientProps) {
       queryObj.dropLng = String(params.toCoords.lng);
     }
     const searchString = new URLSearchParams(queryObj).toString();
-    router.push(`/book-taxi?${searchString}`);
+    router.push(`/fleet?${searchString}`);
+  };
+
+  const handleHeroSearch = (params: SearchParams) => {
+    if (!isUserLoggedIn()) {
+      setPendingSearchParams(params);
+      setIsLoginModalOpen(true);
+      return;
+    }
+    proceedWithSearch(params);
+  };
+
+  const handleLoginSuccess = () => {
+    if (pendingSearchParams) {
+      proceedWithSearch(pendingSearchParams);
+      setPendingSearchParams(null);
+    } else {
+      router.push(`/fleet?from=${encodeURIComponent(areaName)}&type=${activeTripType}`);
+    }
   };
 
   const faqs = [
@@ -164,6 +186,13 @@ export function AreaTaxiClient({ route }: AreaTaxiClientProps) {
       <Footer />
 
       <MyBookingsDrawer isOpen={isBookingsOpen} onClose={() => setIsBookingsOpen(false)} />
+
+      <LoginModal
+        isOpen={isLoginModalOpen}
+        onClose={() => setIsLoginModalOpen(false)}
+        onSuccess={handleLoginSuccess}
+        initialMessage="Please sign in or register to search and book cabs with exclusive member discounts!"
+      />
     </main>
   );
 }

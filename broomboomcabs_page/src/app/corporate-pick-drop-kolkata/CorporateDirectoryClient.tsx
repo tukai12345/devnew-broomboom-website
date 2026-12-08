@@ -22,6 +22,8 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { HeroSearch, SearchParams } from "@/components/HeroSearch";
 import { MyBookingsDrawer } from "@/components/MyBookingsDrawer";
+import { LoginModal } from "@/components/LoginModal";
+import { isUserLoggedIn } from "@/utils/auth";
 import {
   CORPORATE_DETAILS_MAP,
   CORPORATE_PICK_DROP_SLUGS,
@@ -31,13 +33,15 @@ import {
 export function CorporateDirectoryClient() {
   const router = useRouter();
   const [isBookingsOpen, setIsBookingsOpen] = useState(false);
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [pendingSearchParams, setPendingSearchParams] = useState<SearchParams | null>(null);
   const [activeTripType, setActiveTripType] = useState("hourly");
 
   const corporates = CORPORATE_PICK_DROP_SLUGS.map(
     (slug) => CORPORATE_DETAILS_MAP[slug]
   ).filter(Boolean);
 
-  const handleHeroSearch = (params: SearchParams) => {
+  const proceedWithSearch = (params: SearchParams) => {
     const queryObj: Record<string, string> = {
       from: params.fromCity || "Kolkata",
       to: params.toCity || "TCS Gitanjali Park New Town",
@@ -53,6 +57,24 @@ export function CorporateDirectoryClient() {
 
     const qs = new URLSearchParams(queryObj).toString();
     router.push(`/fleet?${qs}`);
+  };
+
+  const handleHeroSearch = (params: SearchParams) => {
+    if (!isUserLoggedIn()) {
+      setPendingSearchParams(params);
+      setIsLoginModalOpen(true);
+      return;
+    }
+    proceedWithSearch(params);
+  };
+
+  const handleLoginSuccess = () => {
+    if (pendingSearchParams) {
+      proceedWithSearch(pendingSearchParams);
+      setPendingSearchParams(null);
+    } else {
+      router.push(`/fleet?from=Kolkata&type=${activeTripType}`);
+    }
   };
 
   return (
@@ -257,6 +279,12 @@ export function CorporateDirectoryClient() {
 
       <Footer />
       <MyBookingsDrawer isOpen={isBookingsOpen} onClose={() => setIsBookingsOpen(false)} />
+      <LoginModal
+        isOpen={isLoginModalOpen}
+        onClose={() => setIsLoginModalOpen(false)}
+        onSuccess={handleLoginSuccess}
+        initialMessage="Please sign in or register to search and book cabs with exclusive member discounts!"
+      />
     </main>
   );
 }

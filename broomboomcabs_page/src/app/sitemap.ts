@@ -77,7 +77,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     },
     {
-      url: `${siteUrl}/taxi-service/pet-friendly-cabs-in-kolkata`,
+      url: `${siteUrl}/taxi-service/pet-friendly-cab-in-kolkata`,
       lastModified: currentDate,
       changeFrequency: "weekly",
       priority: 0.88,

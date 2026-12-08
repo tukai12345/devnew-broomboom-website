@@ -157,6 +157,41 @@ export const CityServiceClientPage: React.FC<CityServiceClientPageProps> = ({
     },
   ];
 
+  const rentalCityFaqs = [
+    {
+      question: `How can I book a car rental in ${cityData.cityName}?`,
+      answer: `You can book a car rental in ${cityData.cityName} online in under a minute. Enter your pickup location in ${cityData.cityName}, select your hourly rental package (2 hrs to 12 hrs), travel date and time, and choose your preferred AC cab (Hatchback, Sedan, SUV, or Innova Crysta) for instant confirmation.`,
+    },
+    {
+      question: `Can I book a flexible hourly rental taxi in ${cityData.cityName}?`,
+      answer: `Yes! BroomBoom Cabs offers flexible hourly car rental packages in ${cityData.cityName} with unlimited stops, so you only pay for the package hours and kilometres you choose.`,
+    },
+    {
+      question: `What is the cost of a car rental in ${cityData.cityName}?`,
+      answer: `Car rental fares in ${cityData.cityName} depend on the hourly package and vehicle category. Packages start from ₹499 with transparent upfront pricing and zero hidden charges.`,
+    },
+    {
+      question: `Can I book a car rental in advance?`,
+      answer: `Yes, you can pre-schedule your car rental in ${cityData.cityName} days or weeks in advance. Advance booking guarantees confirmed vehicle allocation and driver details shared prior to pickup.`,
+    },
+    {
+      question: `Which cars are available for car rental trips?`,
+      answer: `We offer sanitized AC Hatchbacks (WagonR/Tiago), comfortable Sedans (Dzire/Etios), 6-seater SUVs (Ertiga), executive 7-seater MPVs (Innova Crysta), and Tempo Travellers for group travel.`,
+    },
+    {
+      question: `Are car rentals available 24 hours in ${cityData.cityName}?`,
+      answer: `Yes, BroomBoom car rental service in ${cityData.cityName} operates 24x7, including early morning and late-night pickups, backed by 24x7 customer support at +91 8240765499.`,
+    },
+    {
+      question: `Can I book a rental cab in ${cityData.cityName} to visit ${topDestinations}?`,
+      answer: `Yes! You can book hourly and full-day car rentals in ${cityData.cityName} for city sightseeing, shopping, corporate meetings, or nearby trips toward ${topDestinations} with doorstep pickup.`,
+    },
+    {
+      question: `Are tolls and parking included in the rental cab fare?`,
+      answer: `Base rental fares cover vehicle, fuel, and driver allowance. Highway tolls, state border taxes, and parking charges are payable as per actual receipts unless specified in an all-inclusive package.`,
+    },
+  ];
+
   const topAirportDrop =
     cityData.cityId.toLowerCase() === "kolkata"
       ? "Howrah"
@@ -261,7 +296,7 @@ export const CityServiceClientPage: React.FC<CityServiceClientPageProps> = ({
     serviceMeta.id === "outstation"
       ? `Outstation Cabs in ${cityData.cityName} – Book One Way & Round Trip Taxis`
       : serviceMeta.id === "rental"
-      ? `Hourly Car Rentals in ${cityData.cityName}`
+      ? `Car Rentals in ${cityData.cityName} – Book Hourly, Half-Day & Full-Day Cabs`
       : `${cityData.cityName} Airport Taxi Service – Reliable Airport Pickup & Drop`;
 
   const pageHeadingSubtitle =
@@ -317,6 +352,8 @@ export const CityServiceClientPage: React.FC<CityServiceClientPageProps> = ({
             ? `Why Choose BroomBoom for Outstation Taxi Booking in ${cityData.cityName}?`
             : serviceMeta.id === "airport"
             ? `Why Choose BroomBoom for ${cityData.cityName} Airport Transfers?`
+            : serviceMeta.id === "rental"
+            ? `Why Choose BroomBoom for Car Rental in ${cityData.cityName}`
             : undefined
         }
         items={serviceMeta.id === "airport" ? airportWhyChooseItems : undefined}
@@ -329,6 +366,8 @@ export const CityServiceClientPage: React.FC<CityServiceClientPageProps> = ({
             ? outstationCityFaqs
             : serviceMeta.id === "airport"
             ? airportCityFaqs
+            : serviceMeta.id === "rental"
+            ? rentalCityFaqs
             : [...cityData.cityFaqs, ...FAQS.slice(0, 4)]
         }
         title={
@@ -336,6 +375,8 @@ export const CityServiceClientPage: React.FC<CityServiceClientPageProps> = ({
             ? `Frequently Asked Questions About Outstation Cabs in ${cityData.cityName}`
             : serviceMeta.id === "airport"
             ? `Frequently Asked Questions About ${cityData.cityName} Airport Taxi Booking`
+            : serviceMeta.id === "rental"
+            ? `Frequently Asked Questions About ${cityData.cityName} Car Rental`
             : `Frequently Asked Questions — ${cityData.cityName} Cab Services`
         }
         subtitle={`Everything you need to know about BroomBoom outstation, airport, and rental cabs in ${cityData.cityName}.`}

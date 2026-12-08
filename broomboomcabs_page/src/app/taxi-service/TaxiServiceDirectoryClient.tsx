@@ -59,7 +59,7 @@ const TAXI_CATEGORIES = [
     title: "Pet-Friendly Cabs",
     badge: "Dogs & Cats Welcome",
     desc: "100% pet-welcoming verified pilots, clean seat covers, and stress-free rides for vet visits, beaches & trips.",
-    href: "/taxi-service/pet-friendly-cabs-in-kolkata",
+    href: "/taxi-service/pet-friendly-cab-in-kolkata",
     icon: <Heart className="w-5 h-5 text-rose-500" />,
   },
   {
@@ -301,7 +301,7 @@ export const TaxiServiceDirectoryClient: React.FC = () => {
               </p>
             </div>
             <Link
-              href="/taxi-service/pet-friendly-cabs-in-kolkata"
+              href="/taxi-service/pet-friendly-cab-in-kolkata"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs uppercase tracking-wider shadow-md transition-all shrink-0"
             >
               <span>View Kolkata Pet Cabs</span>

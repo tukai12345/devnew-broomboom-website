@@ -19,7 +19,7 @@ const cityLinks = [
 const serviceLinks = [
   { label: "Taxi Services Directory", href: "/taxi-service" },
   { label: "Taxi Near Me", href: "/taxi-near" },
-  { label: "Pet-Friendly Cabs", href: "/taxi-service/pet-friendly-cabs-in-kolkata" },
+  { label: "Pet-Friendly Cabs", href: "/taxi-service/pet-friendly-cab-in-kolkata" },
   { label: "Self-Drive Car Rentals", href: "/self-driven" },
   { label: "Outstation Cab Booking", href: "/outstation-cabs" },
   { label: "Airport Transfer Cabs", href: "/airport-cabs" },

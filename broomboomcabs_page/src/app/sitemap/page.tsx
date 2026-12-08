@@ -156,7 +156,7 @@ export default async function SitemapPage() {
     },
     {
       label: "Pet-Friendly Cabs in Kolkata",
-      href: "/taxi-service/pet-friendly-cabs-in-kolkata",
+      href: "/taxi-service/pet-friendly-cab-in-kolkata",
     },
     {
       label: "Pet-Friendly Cabs in Delhi NCR",
