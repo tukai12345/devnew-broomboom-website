@@ -26,8 +26,8 @@ export const metadata: Metadata = {
       "Explore BroomBoom cab services across 100+ cities: outstation cabs, airport transfers, hourly car rentals & self-drive cars.",
   },
   robots: {
-    index: true,
-    follow: true,
+    index: false,
+    follow: false,
   },
 };
 

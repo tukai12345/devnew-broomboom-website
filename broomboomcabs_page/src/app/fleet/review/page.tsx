@@ -5,6 +5,10 @@ import { ReviewClientPage } from "./ReviewClientPage";
 export const metadata: Metadata = {
   title: "Review Booking | BroomBoom Cabs",
   description: "Review your BroomBoom cab trip details, inclusions, add-ons, and secure your ride with zero cancellation fee.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function ReviewPage() {

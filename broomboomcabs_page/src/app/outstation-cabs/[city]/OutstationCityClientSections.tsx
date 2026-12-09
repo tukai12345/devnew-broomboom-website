@@ -65,7 +65,6 @@ export const OutstationCityClientSections: React.FC<
   // Specific Kolkata places to visit fallback or dynamic city routes
   const isKolkataRegion =
     cityData.cityId.toLowerCase() === "kolkata" ||
-    cityData.cityId.toLowerCase() === "kolkata1" ||
     stateName.toLowerCase() === "west bengal";
   const kolkataPlaces = [
     {

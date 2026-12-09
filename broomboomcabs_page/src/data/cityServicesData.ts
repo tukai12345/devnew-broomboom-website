@@ -662,8 +662,7 @@ const NON_CITY_SLUGS = new Set([
 
 export function getCityServiceData(cityId?: string): CityServiceInfo | undefined {
   if (!cityId || typeof cityId !== "string") return undefined;
-  let target = cityId.trim().toLowerCase();
-  if (target === "kolkata1") target = "kolkata";
+  const target = cityId.trim().toLowerCase();
 
   if (NON_CITY_SLUGS.has(target)) return undefined;
 

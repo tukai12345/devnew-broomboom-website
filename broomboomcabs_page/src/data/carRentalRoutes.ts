@@ -2,7 +2,6 @@ export const CAR_RENTAL_SPECIAL_ROUTES: string[] = [
   "kochi",
   "chandigarh",
   "ahmedabad",
-  "kolkata1",
   "taxi-service-in-puri",
   "13-seater-tempo-traveller-on-rent-in-kolkata",
   "17-seater-tempo-traveller-on-rent-in-kolkata",

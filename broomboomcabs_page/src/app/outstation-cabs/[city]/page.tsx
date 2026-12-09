@@ -13,7 +13,6 @@ export const EXTRA_OUTSTATION_CITIES = [
   "kochi",
   "chandigarh",
   "ahmedabad",
-  "kolkata1",
   "bareilly",
   "ernakulam",
   "sabarimala",

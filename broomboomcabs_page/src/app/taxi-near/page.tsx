@@ -27,8 +27,8 @@ export const metadata: Metadata = {
       "Instant cab booking near you with live pilot dispatch. Reliable local taxi rides with zero cancellation.",
   },
   robots: {
-    index: true,
-    follow: true,
+    index: false,
+    follow: false,
   },
 };
 

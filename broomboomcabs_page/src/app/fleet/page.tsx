@@ -28,8 +28,8 @@ export const metadata: Metadata = {
       "Explore the BroomBoom cab fleet: Hatchbacks, Sedans, Ertiga, Innova Crysta & EV cabs at transparent per-km rates.",
   },
   robots: {
-    index: true,
-    follow: true,
+    index: false,
+    follow: false,
   },
 };
 

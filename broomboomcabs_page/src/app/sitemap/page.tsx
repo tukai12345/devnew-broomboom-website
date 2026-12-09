@@ -98,7 +98,6 @@ function formatRouteSlug(slug: string): string {
 function formatCarRentalSlug(slug: string): string {
   const parsed = parseSpecialCarRentalSlug(slug);
   if (parsed) return parsed.h1;
-  if (slug === "kolkata1") return "Car Rental in Kolkata (Hub 1)";
   return "Car Rental in " + slug.charAt(0).toUpperCase() + slug.slice(1);
 }
 
@@ -908,10 +907,7 @@ export default async function SitemapPage() {
                 </h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
                   {EXTRA_OUTSTATION_CITIES.map((c) => {
-                    const label =
-                      c === "kolkata1"
-                        ? "Kolkata Hub 1"
-                        : c.charAt(0).toUpperCase() + c.slice(1);
+                    const label = c.charAt(0).toUpperCase() + c.slice(1);
                     return (
                       <Link
                         key={c}
