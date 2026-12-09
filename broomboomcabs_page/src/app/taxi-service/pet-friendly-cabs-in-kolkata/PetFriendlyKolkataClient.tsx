@@ -328,7 +328,7 @@ export const PetFriendlyKolkataClient: React.FC = () => {
               href="tel:+917044022000"
               className="mt-4 inline-block w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs uppercase tracking-wider shadow-md transition"
             >
-              +91 8240765499 &bull; Call 24x7
+              +91 8100451970 &bull; Call 24x7
             </a>
           </div>
         </div>

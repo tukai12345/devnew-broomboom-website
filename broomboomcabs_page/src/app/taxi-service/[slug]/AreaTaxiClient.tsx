@@ -168,7 +168,7 @@ export function AreaTaxiClient({ route }: AreaTaxiClientProps) {
               <Clock className="w-6 h-6 text-purple-600 shrink-0" />
               <div>
                 <div className="font-bold text-slate-900 text-xs sm:text-sm">24x7 Helpline</div>
-                <div className="text-[11px] text-slate-500">+91 8240765499</div>
+                <div className="text-[11px] text-slate-500">+91 8100451970</div>
               </div>
             </div>
           </div>

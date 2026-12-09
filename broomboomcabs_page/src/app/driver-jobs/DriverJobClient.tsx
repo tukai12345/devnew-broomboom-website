@@ -746,7 +746,7 @@ export function DriverJobClient({ initialCity = "" }: DriverJobClientProps) {
 
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <a
-                href="tel:+918240765499"
+                href="tel:+918100451970"
                 className="px-5 py-3 rounded-2xl bg-slate-950 hover:bg-slate-900 text-white font-black text-xs sm:text-sm shadow-md transition flex items-center gap-2"
               >
                 <PhoneCall className="w-4 h-4 text-amber-400" />

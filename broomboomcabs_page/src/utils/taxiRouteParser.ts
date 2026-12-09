@@ -32,8 +32,8 @@ export function parseTaxiServiceSlug(
       to: "",
       cityName: formattedCity,
       isAirport: false,
-      pageTitle: `Pet Friendly Cabs in ${formattedCity} | Travel with Dogs & Cats | BroomBoom Cabs`,
-      pageDescription: `Book 100% verified pet-friendly cabs in ${formattedCity} with BroomBoom. Safe, clean, and spacious AC cabs for dogs, cats & pets. Zero stress rides for local clinic visits, vet rides, airport drops & outstation trips.`,
+      pageTitle: ` Pet Friendly Cab in ${formattedCity} | Dog & Cat Taxi – BroomBoom`,
+      pageDescription: `Book a pet friendly cab in ${formattedCity} for dogs, cats & small pets. Clean AC cars for vet visits, airport drops & outstation trips. See fares & call 24x7`,
       canonicalUrl,
     };
   }

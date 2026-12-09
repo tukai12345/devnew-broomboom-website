@@ -185,11 +185,11 @@ export const TaxiNearCityClient: React.FC<TaxiNearCityClientProps> = ({
             </p>
           </div>
           <a
-            href="tel:+918240765499"
+            href="tel:+918100451970"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs uppercase tracking-wider shadow-md transition-all shrink-0"
           >
             <PhoneCall className="w-4 h-4" />
-            <span>Call +91 8240765499</span>
+            <span>Call +91 8100451970</span>
           </a>
         </div>
 

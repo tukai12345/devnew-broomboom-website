@@ -235,7 +235,7 @@ export function RouteTaxiClient({
               <Clock className="w-6 h-6 text-purple-600 shrink-0" />
               <div>
                 <div className="font-bold text-slate-900 text-xs sm:text-sm">24x7 Assistance</div>
-                <div className="text-[11px] text-slate-500">Live Support: +91 8240765499</div>
+                <div className="text-[11px] text-slate-500">Live Support: +91 8100451970</div>
               </div>
             </div>
           </div>
@@ -389,11 +389,11 @@ export function RouteTaxiClient({
 
                   <div className="mt-6 flex flex-col sm:flex-row gap-4 items-stretch sm:items-center">
                     <a
-                      href="tel:+918240765499"
+                      href="tel:+918100451970"
                       className="inline-flex items-center justify-center gap-2 bg-slate-950 hover:bg-slate-900 text-white font-bold py-3 px-6 rounded-xl transition-colors shadow-lg"
                     >
                       <PhoneCall className="w-4 h-4 text-amber-400" />
-                      <span>Call +91 8240765499</span>
+                      <span>Call +91 8100451970</span>
                     </a>
                     <button
                       onClick={scrollToSearch}

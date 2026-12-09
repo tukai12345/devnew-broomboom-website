@@ -122,7 +122,7 @@ export function SpecialCarRentalClient({ info }: SpecialCarRentalClientProps) {
   const faqs = [
     {
       question: `How do I book a ${info.vehicleName} in ${cityName}?`,
-      answer: `Booking is easy: select your pickup location in ${cityName}, date, and required duration (hourly package or outstation). You can also call our instant support helpline at +91 8240765499 for custom itineraries and group quotes.`,
+      answer: `Booking is easy: select your pickup location in ${cityName}, date, and required duration (hourly package or outstation). You can also call our instant support helpline at +91 8100451970 for custom itineraries and group quotes.`,
     },
     {
       question: `What amenities are included in ${info.vehicleName}?`,
@@ -216,7 +216,7 @@ export function SpecialCarRentalClient({ info }: SpecialCarRentalClientProps) {
                 <Clock className="w-6 h-6 text-purple-600 shrink-0" />
                 <div>
                   <div className="font-bold text-slate-900 text-xs sm:text-sm">24x7 Assistance</div>
-                  <div className="text-[11px] text-slate-500">Helpline: +91 8240765499</div>
+                  <div className="text-[11px] text-slate-500">Helpline: +91 8100451970</div>
                 </div>
               </div>
             </div>
@@ -306,11 +306,11 @@ export function SpecialCarRentalClient({ info }: SpecialCarRentalClientProps) {
                   </p>
                 </div>
                 <a
-                  href="tel:+918240765499"
+                  href="tel:+918100451970"
                   className="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition-colors shadow"
                 >
                   <PhoneCall className="w-4 h-4" />
-                  <span>Call +91 8240765499</span>
+                  <span>Call +91 8100451970</span>
                 </a>
               </div>
             </div>

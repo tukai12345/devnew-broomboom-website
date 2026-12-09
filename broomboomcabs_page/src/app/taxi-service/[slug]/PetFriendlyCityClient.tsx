@@ -163,7 +163,7 @@ export const PetFriendlyCityClient: React.FC<PetFriendlyCityClientProps> = ({
       weekendGetaways: `Scenic getaways, nature resorts, and pet-welcoming holiday retreats around ${cityName}`,
       dogParks: `Spacious open parks, dog-friendly cafes, and walking trails in ${cityName}`,
       airportHub: `Airport terminal transfers and live flight cargo pet assistance in ${cityName}`,
-      defaultDropCity: "Outstation",
+      defaultDropCity: "",
     };
 
   const getTodayStr = () => {
@@ -297,8 +297,8 @@ export const PetFriendlyCityClient: React.FC<PetFriendlyCityClientProps> = ({
       pillText: "Intercity & Airport Transfers",
       badgeText: "Outstation & Airport",
       title: `Pet Friendly Outstation Cabs Services in ${cityName}`,
-      body: `BroomBoom Cabs' pet-friendly outstation cabs service in ${cityName} bridges the gap between the need for mobility and the desire to keep pets by your side. We allow a wide range of pets — dogs, cats, birds and small mammals — so you can travel happily, free from the stress and discomfort associated with traditional transport. Choose outstation one-way pet-friendly drops or outstation roundtrip pet-friendly cabs and forge unforgettable memories with your animal companions. Pet-friendly taxis are available throughout India via the BroomBoom Cabs app, website, or by calling 8240765499.`,
-      highlights: ["✓ One-Way & Round Trip", "✓ Highway Relief Stops", "✓ 24x7 Desk: 8240765499"],
+      body: `BroomBoom Cabs' pet-friendly outstation cabs service in ${cityName} bridges the gap between the need for mobility and the desire to keep pets by your side. We allow a wide range of pets — dogs, cats, birds and small mammals — so you can travel happily, free from the stress and discomfort associated with traditional transport. Choose outstation one-way pet-friendly drops or outstation roundtrip pet-friendly cabs and forge unforgettable memories with your animal companions. Pet-friendly taxis are available throughout India via the BroomBoom Cabs app, website, or by calling 8100451970.`,
+      highlights: ["✓ One-Way & Round Trip", "✓ Highway Relief Stops", "✓ 24x7 Desk: 8100451970"],
       image: "/images/pet-friendly-cab-fleet.jpg",
       imageAlt: `BroomBoom pet-friendly commercial cab fleet in ${cityName}`,
     },
@@ -359,7 +359,7 @@ export const PetFriendlyCityClient: React.FC<PetFriendlyCityClientProps> = ({
       category: "Outstation Trips",
       question: `Can I take my pet from ${cityName} on long outstation road trips?`,
       answer:
-        "Absolutely! Our outstation cabs are ideal for pet road trips. Chauffeurs gladly accommodate water and relief breaks at highway dhabas along the way. Pet-friendly outstation one-way and roundtrip options are available through the app, website, or reservation desk at 8240765499.",
+        "Absolutely! Our outstation cabs are ideal for pet road trips. Chauffeurs gladly accommodate water and relief breaks at highway dhabas along the way. Pet-friendly outstation one-way and roundtrip options are available through the app, website, or reservation desk at 8100451970.",
     },
   ];
 
@@ -379,7 +379,7 @@ export const PetFriendlyCityClient: React.FC<PetFriendlyCityClientProps> = ({
         heading={{
           title: (
             <>
-              Pet Friendly Cab Service in <span className="text-amber-400">{cityName}</span>
+              Pet Friendly Cab Service in <span className="text-amber-400">{cityName} | Dog & Cat Taxi – BroomBoom</span>
             </>
           ),
           subtitle: `Never leave your furry family behind. Book clean, sanitized AC cabs in ${cityName} with caring chauffeurs for vet visits, weekend trips & airport drops.`,
@@ -412,16 +412,16 @@ export const PetFriendlyCityClient: React.FC<PetFriendlyCityClientProps> = ({
               <span className="w-9 h-9 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center">
                 <PawPrint className="w-4 h-4 text-rose-500" />
               </span>
-              <div>
+              {/* <div>
                 <p className="text-sm font-black text-slate-900">Travelling with pets?</p>
                 <p className="text-[11px] text-slate-500 font-semibold">
                   Tell us how many &amp; what kind — we'll arrange the right cab.
                 </p>
-              </div>
+              </div> */}
             </div>
 
             {/* Count */}
-            <div className="flex items-center gap-2">
+            {/* <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-slate-600 whitespace-nowrap">
                 Number of Pets:
               </span>
@@ -441,10 +441,10 @@ export const PetFriendlyCityClient: React.FC<PetFriendlyCityClientProps> = ({
                   </button>
                 ))}
               </div>
-            </div>
+            </div> */}
 
             {/* Types */}
-            <div className="flex items-center gap-2 flex-wrap">
+            {/* <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs font-bold text-slate-600 whitespace-nowrap">
                 Pet Type:
               </span>
@@ -473,7 +473,7 @@ export const PetFriendlyCityClient: React.FC<PetFriendlyCityClientProps> = ({
                   );
                 })}
               </div>
-            </div>
+            </div> */}
           </div>
         </div>
       </section>
@@ -551,13 +551,14 @@ export const PetFriendlyCityClient: React.FC<PetFriendlyCityClientProps> = ({
               <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                 {cityName} Pet Friendly Taxi Fare
               </h2>
-              <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
-                BroomBoom Cabs keeps pet cab pricing in {cityName} simple and transparent.
-                For <span className="font-bold text-slate-900">Sedan</span>, pet-friendly taxi fares in {cityName} start from{" "}
-                <span className="font-bold text-slate-900">Rs 550/- to Rs 850/-</span> and for{" "}
-                <span className="font-bold text-slate-900">Prime SUV</span>, fares vary from{" "}
-                <span className="font-bold text-slate-900">Rs 950/- to Rs 1250/-</span>, alongside transparent per-km rates for outstation &amp; local pet rides.
-              </p>
+            <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
+  BroomBoom Cabs keeps pet cab pricing in Kolkata simple and transparent. For{" "}
+  <span className="font-bold text-slate-900">Sedan, SUV or Traveller</span>,
+  pet-friendly taxi fares in Kolkata for outstation &amp; local pet rides include
+  pet cabs where you can keep your pets freely in the car with professionally
+  trained drivers who know how to handle pets. There are also no extra waiting
+  charges on the route.
+</p>
             </div>
 
             <div className="overflow-x-auto rounded-2xl border border-slate-200/90">
@@ -602,10 +603,6 @@ export const PetFriendlyCityClient: React.FC<PetFriendlyCityClientProps> = ({
 
             <div className="mt-5 px-5 py-3.5 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-2.5">
               <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-              <p className="text-xs sm:text-sm text-amber-900 font-semibold leading-relaxed">
-                Pet add-on (deep-cleaning &amp; sanitization) starts from <span className="font-black">Rs. 3000/-</span> in
-                addition to the per-km fare above. Book anytime to anywhere — call <span className="font-black">8240765499</span>.
-              </p>
             </div>
           </section>
 
@@ -681,12 +678,12 @@ export const PetFriendlyCityClient: React.FC<PetFriendlyCityClientProps> = ({
                   <Info className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                   <p className="text-xs sm:text-sm text-amber-900 font-semibold leading-relaxed">
                     Pet-friendly cabs are subject to availability in {cityName}. Please call our customer service
-                    immediately after your booking at <span className="font-black">8240765499</span> so we can assign
+                    immediately after your booking at <span className="font-black">8100451970</span> so we can assign
                     a trained pet-friendly pilot for your ride.
                   </p>
                 </div>
                 <a
-                  href="tel:+918240765499"
+                  href="tel:+918100451970"
                   className="inline-flex items-center justify-center gap-2 text-xs font-black text-slate-950 bg-amber-400 hover:bg-amber-500 px-4 py-2.5 rounded-xl shadow-xs transition-colors shrink-0"
                 >
                   <PhoneCall className="w-4 h-4" />
@@ -764,7 +761,7 @@ export const PetFriendlyCityClient: React.FC<PetFriendlyCityClientProps> = ({
                   Confirm &amp; Call Reservation Desk
                 </h3>
                 <p className="text-sm text-slate-600 leading-relaxed">
-                  Pay a small advance to confirm instantly, then call <span className="font-bold text-slate-900">8240765499</span> so we assign a trained pet-friendly pilot.
+                  Pay a small advance to confirm instantly, then call <span className="font-bold text-slate-900">8100451970</span> so we assign a trained pet-friendly pilot.
                 </p>
               </div>
             </div>

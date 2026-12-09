@@ -115,8 +115,8 @@ export const viewport: Viewport = {
 /* CONTACT DETAILS                                                    */
 /* ------------------------------------------------------------------ */
 
-const PHONE_NUMBER = "+918240765499";
-const WHATSAPP_NUMBER = "918240765499";
+const PHONE_NUMBER = "+918100451970";
+const WHATSAPP_NUMBER = "918100451970";
 
 const WHATSAPP_MESSAGE =
   "Hi BroomBoom Cabs, I want to book a cab.";

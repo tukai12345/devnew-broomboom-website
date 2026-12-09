@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     parsed.type === "route"
       ? `${parsed.from} to ${parsed.to} cab, ${parsed.from} to ${parsed.to} taxi fare, ${parsed.from} to ${parsed.to} one way cab, book ${parsed.from} to ${parsed.to} cab, ${parsed.from} to ${parsed.to} car rental, outstation cab ${parsed.from} to ${parsed.to}`
       : parsed.type === "pet"
-      ? `pet friendly cabs ${parsed.from}, dog taxi ${parsed.from}, cat cab ${parsed.from}, travel with pets cab ${parsed.from}, pet cab service`
+      ? `pet friendly cabs ${parsed.from.toLowerCase()}, dog taxi ${parsed.from.toLowerCase()}, cat cab ${parsed.from.toLowerCase()}, travel with pets cab ${parsed.from.toLowerCase()}, pet cab service in ${parsed.from.toLowerCase()}`
       : `taxi service in ${parsed.cityName}, cab booking ${parsed.cityName}, cabs near ${parsed.cityName}, 24x7 taxi ${parsed.cityName}, local cab hire ${parsed.cityName}`;
 
   return {

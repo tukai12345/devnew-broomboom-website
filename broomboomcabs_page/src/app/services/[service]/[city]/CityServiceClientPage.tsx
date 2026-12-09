@@ -145,7 +145,7 @@ export const CityServiceClientPage: React.FC<CityServiceClientPageProps> = ({
     },
     {
       question: `Are outstation cabs available 24 hours in ${cityData.cityName}?`,
-      answer: `Yes, BroomBoom outstation cab service in ${cityData.cityName} operates 24x7, including early morning and late-night pickups, backed by 24x7 customer support at +91 8240765499.`,
+      answer: `Yes, BroomBoom outstation cab service in ${cityData.cityName} operates 24x7, including early morning and late-night pickups, backed by 24x7 customer support at +91 8100451970.`,
     },
     {
       question: `Can I book a cab from ${cityData.cityName} to ${topDestinations}?`,
@@ -180,7 +180,7 @@ export const CityServiceClientPage: React.FC<CityServiceClientPageProps> = ({
     },
     {
       question: `Are car rentals available 24 hours in ${cityData.cityName}?`,
-      answer: `Yes, BroomBoom car rental service in ${cityData.cityName} operates 24x7, including early morning and late-night pickups, backed by 24x7 customer support at +91 8240765499.`,
+      answer: `Yes, BroomBoom car rental service in ${cityData.cityName} operates 24x7, including early morning and late-night pickups, backed by 24x7 customer support at +91 8100451970.`,
     },
     {
       question: `Can I book a rental cab in ${cityData.cityName} to visit ${topDestinations}?`,
@@ -208,7 +208,7 @@ export const CityServiceClientPage: React.FC<CityServiceClientPageProps> = ({
     },
     {
       question: `Are airport taxis available 24 hours in ${cityData.cityName}?`,
-      answer: `Yes! BroomBoom ${cityData.cityName} Airport cab service operates 24x7, including late-night and early-morning flight arrivals and departures, backed by 24x7 customer support at +91 8240765499.`,
+      answer: `Yes! BroomBoom ${cityData.cityName} Airport cab service operates 24x7, including late-night and early-morning flight arrivals and departures, backed by 24x7 customer support at +91 8100451970.`,
     },
     {
       question: `Can I book an airport cab in advance?`,

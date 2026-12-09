@@ -446,7 +446,7 @@ export default function TermsAndConditionsPage() {
               <p className="font-bold">BroomBoom Transportation Services Private Limited (BTSPL)</p>
               <p className="flex items-center gap-2">
                 <PhoneCall className="w-4 h-4 text-emerald-600" />
-                <a href="tel:+918240765499" className="hover:text-amber-600 font-medium">+91 82407 65499</a>
+                <a href="tel:+918100451970" className="hover:text-amber-600 font-medium">+91 82407 65499</a>
               </p>
               <p className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-amber-600" />

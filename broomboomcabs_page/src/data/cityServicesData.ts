@@ -734,7 +734,7 @@ export function getCityServiceData(cityId?: string): CityServiceInfo | undefined
       },
       {
         question: `Is 24x7 customer support available for trips from ${cityName}?`,
-        answer: `Yes, our dedicated support team is available 24x7 at +91 8240765499 to assist with your bookings, driver details, and highway travel requirements.`,
+        answer: `Yes, our dedicated support team is available 24x7 at +91 8100451970 to assist with your bookings, driver details, and highway travel requirements.`,
       },
     ],
   };

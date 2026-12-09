@@ -122,14 +122,14 @@ export const Footer: React.FC = () => {
 
             <div className="space-y-2.5">
               <a
-                href="tel:+918240765499"
+                href="tel:+918100451970"
                 className="flex min-w-0 items-center gap-2 py-1 font-bold text-white transition hover:text-amber-400 sm:py-0.5"
               >
                 <PhoneCall
                   className="h-4 w-4 shrink-0 text-amber-400"
                   aria-hidden="true"
                 />
-                <span className="break-words">+91 8240765499</span>
+                <span className="break-words">+91 8100451970</span>
               </a>
 
               <a

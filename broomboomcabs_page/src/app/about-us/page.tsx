@@ -290,7 +290,7 @@ export default function AboutPage() {
                 Book Your Cab Now
               </Link>
               <a
-                href="tel:+918240765499"
+                href="tel:+918100451970"
                 className="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition"
               >
                 <PhoneCall className="w-4 h-4 text-emerald-400" />

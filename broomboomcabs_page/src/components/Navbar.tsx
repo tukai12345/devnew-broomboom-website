@@ -342,7 +342,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onMyBookingsClick }) => {
             <div className="h-6 w-px bg-white/20 mx-0.5 shrink-0" aria-hidden="true" />
 
             <a
-              href="tel:+918240765499"
+              href="tel:+918100451970"
               className="flex items-center gap-2 hover:bg-white/5 py-1.5 px-2.5 rounded-lg transition-colors text-white text-xs font-semibold whitespace-nowrap shrink-0"
             >
               <div className="w-7 h-7 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
@@ -350,7 +350,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onMyBookingsClick }) => {
               </div>
               <div className="leading-tight">
                 <div className="font-bold text-[11px]">24x7 Helpline</div>
-                <div className="text-[10px] text-slate-400">+91 8240765499</div>
+                <div className="text-[10px] text-slate-400">+91 8100451970</div>
               </div>
             </a>
 
@@ -700,7 +700,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onMyBookingsClick }) => {
             {/* BOTTOM ACTIONS (HELPLINE & LOGIN) */}
             <div className="pt-2 border-t border-white/10 grid grid-cols-2 gap-3">
               <a
-                href="tel:+918240765499"
+                href="tel:+918100451970"
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex flex-col justify-center p-3 bg-white/5 hover:bg-white/10 rounded-xl border border-white/10 transition"
               >
@@ -709,7 +709,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onMyBookingsClick }) => {
                   <span className="font-bold text-white text-[13px]">24x7 Helpline</span>
                 </div>
                 <div className="text-[11px] text-slate-400 font-medium ml-6">
-                  +91 8240765499
+                  +91 8100451970
                 </div>
               </a>
 

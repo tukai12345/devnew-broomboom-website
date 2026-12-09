@@ -265,11 +265,11 @@ export const TaxiNearHubClient: React.FC = () => {
               </h2>
             </div>
             <a
-              href="tel:+918240765499"
+              href="tel:+918100451970"
               className="inline-flex items-center gap-2 text-xs font-black text-slate-900 bg-amber-400 hover:bg-amber-500 px-4 py-2.5 rounded-xl shadow-xs transition-colors shrink-0"
             >
               <PhoneCall className="w-4 h-4" />
-              <span>Direct Cab Booking: +91 8240765499</span>
+              <span>Direct Cab Booking: +91 8100451970</span>
             </a>
           </div>
 

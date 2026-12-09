@@ -42,8 +42,8 @@ export default function ContactPage() {
       icon: <PhoneCall className="w-5 h-5 text-emerald-400" />,
       title: "24x7 Helpline",
       subtitle: "Instant booking assistance & dispatch",
-      primary: "+91 8240765499",
-      href: "tel:+918240765499",
+      primary: "+91 8100451970",
+      href: "tel:+918100451970",
       cta: "Call Now",
     },
     {
@@ -58,8 +58,8 @@ export default function ContactPage() {
       icon: <MessageSquare className="w-5 h-5 text-blue-400" />,
       title: "WhatsApp Dispatch Desk",
       subtitle: "Trip confirmation & live driver details",
-      primary: "+91 8240765499",
-      href: "https://wa.me/918240765499",
+      primary: "+91 8100451970",
+      href: "https://wa.me/918100451970",
       cta: "Chat on WhatsApp",
     },
   ];
@@ -69,7 +69,7 @@ export default function ContactPage() {
     {
       name: "WhatsApp",
       handle: "+91 82407 65499",
-      href: "https://wa.me/918240765499",
+      href: "https://wa.me/918100451970",
       brand: "#25D366",
       icon: (
         <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
@@ -354,11 +354,11 @@ export default function ContactPage() {
                 Skip the form and call our 24x7 highway dispatch desk directly for immediate cab allocation.
               </p>
               <a
-                href="tel:+918240765499"
+                href="tel:+918100451970"
                 className="inline-flex items-center gap-2 text-xs font-black text-amber-600 hover:text-amber-700"
               >
                 <PhoneCall className="w-3.5 h-3.5" />
-                <span>+91 8240765499 &bull; Click to Call</span>
+                <span>+91 8100451970 &bull; Click to Call</span>
               </a>
             </div>
           </div>
@@ -416,7 +416,7 @@ export default function ContactPage() {
                 Tag <span className="font-bold text-amber-400">@broomboomcabs</span> in your ride photos — we feature the best ones every month.
               </p>
               <a
-                href="https://wa.me/918240765499"
+                href="https://wa.me/918100451970"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 text-[11px] font-black text-amber-400 hover:text-amber-300 transition shrink-0"

@@ -523,10 +523,10 @@ export function CabAttachmentClientPage({
                     Direct {cityName} Pilot Onboarding Desk:
                   </div>
                   <a
-                    href="tel:+918240765499"
+                    href="tel:+918100451970"
                     className="text-white hover:text-amber-300 font-black text-sm tracking-wide"
                   >
-                    +91 8240765499
+                    +91 8100451970
                   </a>
                 </div>
               </div>
@@ -1306,7 +1306,7 @@ export function CabAttachmentClientPage({
             </div>
           </div>
           <a
-            href="tel:+918240765499"
+            href="tel:+918100451970"
             className="shrink-0 px-5 py-3 rounded-xl bg-slate-950 hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-wider transition flex items-center gap-2"
           >
             <PhoneCall className="w-4 h-4 text-amber-400" />
@@ -1410,14 +1410,14 @@ export function CabAttachmentClientPage({
 
             <div className="mt-8 pt-6 border-t border-amber-600/50 flex flex-wrap items-center justify-between gap-3">
               <a
-                href="tel:+918240765499"
+                href="tel:+918100451970"
                 className="px-5 py-3 rounded-xl bg-slate-950 hover:bg-slate-900 text-white font-black text-xs uppercase tracking-wider transition shadow-md flex items-center gap-2"
               >
                 <PhoneCall className="w-4 h-4 text-amber-400" />
                 <span>Call Onboarding Desk</span>
               </a>
               <a
-                href={`https://wa.me/918240765499?text=Hi%20BroomBoom,%20I%20want%20to%20attach%20my%20cab%20in%20${cityName}`}
+                href={`https://wa.me/918100451970?text=Hi%20BroomBoom,%20I%20want%20to%20attach%20my%20cab%20in%20${cityName}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-5 py-3 rounded-xl bg-white hover:bg-slate-100 text-slate-950 font-bold text-xs uppercase tracking-wider transition flex items-center gap-2"
@@ -1535,14 +1535,14 @@ export function CabAttachmentClientPage({
 
           <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0">
             <a
-              href="tel:+918240765499"
+              href="tel:+918100451970"
               className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs uppercase tracking-wider transition shadow-lg shadow-amber-400/25 flex items-center justify-center gap-2"
             >
               <PhoneCall className="w-4 h-4" />
-              <span>Call: +91 8240765499</span>
+              <span>Call: +91 8100451970</span>
             </a>
             <a
-              href={`https://wa.me/918240765499?text=Hi%20BroomBoom,%20I%20want%20to%20attach%20my%20cab%20in%20${cityName}`}
+              href={`https://wa.me/918100451970?text=Hi%20BroomBoom,%20I%20want%20to%20attach%20my%20cab%20in%20${cityName}`}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2"

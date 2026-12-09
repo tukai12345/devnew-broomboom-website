@@ -460,11 +460,11 @@ export const TaxiServiceDirectoryClient: React.FC = () => {
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <a
-                href="tel:+918240765499"
+                href="tel:+918100451970"
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs uppercase tracking-wider transition-all border border-white/20"
               >
                 <PhoneCall className="w-4 h-4 text-amber-400" />
-                <span>Call +91 8240765499</span>
+                <span>Call +91 8100451970</span>
               </a>
             </div>
           </div>

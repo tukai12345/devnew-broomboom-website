@@ -531,7 +531,7 @@ export const LucknowToPrayagrajClient: React.FC = () => {
               <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between">
                 <div>
                   <div className="text-[10px] text-slate-400 font-bold uppercase">24x7 Booking Helpline</div>
-                  <div className="text-sm font-extrabold text-amber-400">+91 8240765499</div>
+                  <div className="text-sm font-extrabold text-amber-400">+91 8100451970</div>
                 </div>
                 <a
                   href="tel:+917044022000"
