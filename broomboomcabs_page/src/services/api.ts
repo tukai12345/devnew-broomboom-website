@@ -1554,6 +1554,92 @@ export const api = {
       return null;
     }
   },
+
+  /**
+   * Fetch or initialize customer wallet & transaction ledger (connected to Admin Wallet)
+   */
+  async getWallet(params: {
+    phone?: string;
+    userId?: string;
+    email?: string;
+    name?: string;
+  }): Promise<{ wallet: WebWallet; transactions: WebWalletTransaction[] }> {
+    const qs = new URLSearchParams();
+    if (params.phone) qs.set("phone", params.phone);
+    if (params.userId) qs.set("userId", params.userId);
+    if (params.email) qs.set("email", params.email);
+    if (params.name) qs.set("name", params.name);
+
+    const baseUrl = getApiBaseUrl();
+    try {
+      const res = await fetchWithTimeout(`${baseUrl}/wallet?${qs.toString()}`, { cache: "no-store" }, 5000);
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.wallet) {
+        return {
+          wallet: data.wallet,
+          transactions: Array.isArray(data.transactions) ? data.transactions : [],
+        };
+      }
+    } catch {
+      // Fallback to Next.js API proxy route
+    }
+
+    const proxyRes = await fetchWithTimeout(`/api/wallet?${qs.toString()}`, { cache: "no-store" }, 5000);
+    const proxyData = await proxyRes.json().catch(() => ({}));
+    if (!proxyRes.ok || !proxyData?.wallet) {
+      throw new Error(proxyData?.message || "Failed to load wallet");
+    }
+    return {
+      wallet: proxyData.wallet,
+      transactions: Array.isArray(proxyData.transactions) ? proxyData.transactions : [],
+    };
+  },
+
+  /**
+   * Credit (top-up) or Debit (booking payment) customer wallet
+   */
+  async addWalletTransaction(
+    payload: WebWalletTransactionPayload
+  ): Promise<{ wallet: WebWallet; transaction: WebWalletTransaction }> {
+    const baseUrl = getApiBaseUrl();
+    try {
+      const res = await fetchWithTimeout(
+        `${baseUrl}/wallet/transactions`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        },
+        5000
+      );
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.wallet && data?.transaction) {
+        return { wallet: data.wallet, transaction: data.transaction };
+      }
+      if (!res.ok) {
+        throw new Error(data?.message || "Wallet transaction failed");
+      }
+    } catch (err: any) {
+      if (err?.name !== "AbortError" && !String(err?.message || "").includes("Failed to fetch")) {
+        throw err;
+      }
+    }
+
+    const proxyRes = await fetchWithTimeout(
+      "/api/wallet",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      },
+      5000
+    );
+    const proxyData = await proxyRes.json().catch(() => ({}));
+    if (!proxyRes.ok || !proxyData?.wallet || !proxyData?.transaction) {
+      throw new Error(proxyData?.message || "Wallet transaction failed");
+    }
+    return { wallet: proxyData.wallet, transaction: proxyData.transaction };
+  },
 };
 
 export interface BookingLeadPayload {
@@ -1630,5 +1716,50 @@ export interface AddonPricingMap {
     refundable?: AddonDetailItem;
   };
   raw: BackendAddonItem[];
+}
+
+export type WebWalletTransactionType = "CREDIT" | "DEBIT" | "REFUND" | "CASHBACK" | "ADJUSTMENT";
+
+export interface WebWallet {
+  id: string;
+  userId?: string | null;
+  userName: string;
+  userPhone: string;
+  userEmail?: string | null;
+  balance: number;
+  totalCredited: number;
+  totalDebited: number;
+  status: "ACTIVE" | "FROZEN";
+  lastTransactionAt?: string | null;
+  createdAt?: string;
+}
+
+export interface WebWalletTransaction {
+  id: string;
+  walletId: string;
+  userId?: string | null;
+  userName: string;
+  userPhone: string;
+  type: WebWalletTransactionType;
+  amount: number;
+  balanceAfter: number;
+  description: string;
+  referenceId?: string | null;
+  status: "COMPLETED" | "PENDING" | "FAILED";
+  performedBy?: string;
+  createdAt: string;
+}
+
+export interface WebWalletTransactionPayload {
+  walletId?: string;
+  userId?: string | null;
+  userName?: string;
+  userPhone: string;
+  userEmail?: string | null;
+  type: WebWalletTransactionType;
+  amount: number;
+  description?: string;
+  referenceId?: string;
+  performedBy?: string;
 }
 

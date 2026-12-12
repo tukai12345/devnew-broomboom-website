@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { getStoredUser, removeStoredUser } from "@/utils/auth";
 import { api } from "@/services/api";
+import { WalletDrawer } from "@/components/WalletDrawer";
 
 interface TripItem {
   id: string;
@@ -53,6 +54,7 @@ export default function MyTripPage() {
 
   // Modals
   const [walletModalOpen, setWalletModalOpen] = useState(false);
+  const [walletBalance, setWalletBalance] = useState<number | null>(null);
   const [couponsModalOpen, setCouponsModalOpen] = useState(false);
   const [detailsModalTrip, setDetailsModalTrip] = useState<TripItem | null>(null);
   const [copiedCoupon, setCopiedCoupon] = useState<string | null>(null);
@@ -61,10 +63,38 @@ export default function MyTripPage() {
   const [trips, setTrips] = useState<TripItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Sync user authentication
+  // Sync user authentication & live wallet balance
   useEffect(() => {
-    const user = getStoredUser();
-    setCurrentUser(user);
+    const syncWalletBalance = async (u: ReturnType<typeof getStoredUser>) => {
+      const phone = (u?.phone || u?.identifier || "").trim();
+      if (!phone) {
+        setWalletBalance(null);
+        return;
+      }
+      try {
+        const res = await api.getWallet({
+          phone,
+          userId: u?.id,
+          email: u?.email,
+          name: u?.name,
+        });
+        setWalletBalance(Number(res.wallet?.balance ?? 0));
+      } catch {
+        // Ignore silent balance fetch errors
+      }
+    };
+
+    const syncAll = () => {
+      const user = getStoredUser();
+      setCurrentUser(user);
+      syncWalletBalance(user);
+    };
+
+    const handleWalletRefresh = () => {
+      syncWalletBalance(getStoredUser());
+    };
+
+    syncAll();
 
     const handleClickOutside = (e: MouseEvent) => {
       if (userDropdownRef.current && !userDropdownRef.current.contains(e.target as Node)) {
@@ -72,7 +102,15 @@ export default function MyTripPage() {
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    window.addEventListener("broomboom_auth_change", syncAll);
+    window.addEventListener("broomboom_wallet_updated", handleWalletRefresh);
+    window.addEventListener("focus", handleWalletRefresh);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("broomboom_auth_change", syncAll);
+      window.removeEventListener("broomboom_wallet_updated", handleWalletRefresh);
+      window.removeEventListener("focus", handleWalletRefresh);
+    };
   }, []);
 
   // Fetch or retrieve bookings
@@ -235,10 +273,15 @@ export default function MyTripPage() {
             <button
               onClick={() => setWalletModalOpen(true)}
               aria-label="Wallet"
-              className="p-1.5 text-slate-800 hover:text-amber-600 hover:bg-slate-100 rounded-lg transition"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 text-slate-800 hover:text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg transition cursor-pointer"
               title="BroomBoom Wallet"
             >
-              <Wallet className="w-5 h-5 fill-slate-800 text-slate-800" />
+              <Wallet className="w-4 h-4 text-amber-600" />
+              <span className="text-xs font-extrabold text-slate-900">
+                {walletBalance !== null
+                  ? `₹${walletBalance.toLocaleString("en-IN")}`
+                  : "Wallet"}
+              </span>
             </button>
 
             {/* User Dropdown */}
@@ -651,61 +694,11 @@ export default function MyTripPage() {
         </div>
       )}
 
-      {/* 4. WALLET MODAL */}
-      {walletModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-white rounded-xl shadow-2xl max-w-sm w-full p-6 relative border border-slate-200">
-            <button
-              onClick={() => setWalletModalOpen(false)}
-              className="absolute top-4 right-4 p-1.5 text-slate-400 hover:text-slate-700 rounded-full hover:bg-slate-100 transition"
-              aria-label="Close"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            <div className="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center mb-4">
-              <Wallet className="w-6 h-6 text-amber-600" />
-            </div>
-
-            <h3 className="text-xl font-bold text-slate-900 mb-1">
-              BroomBoom Wallet
-            </h3>
-            <p className="text-xs text-slate-500 mb-6">
-              Instant cashback &amp; seamless 1-click payments.
-            </p>
-
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 text-center mb-6">
-              <span className="text-xs text-slate-500 uppercase tracking-wider block font-semibold mb-1">
-                Current Balance
-              </span>
-              <span className="text-3xl font-extrabold text-slate-900">
-                ₹0.00
-              </span>
-            </div>
-
-            <p className="text-xs text-slate-600 leading-relaxed mb-6 text-center">
-              Recharge your wallet or earn cashback directly by downloading the BroomBoom Cabs mobile app.
-            </p>
-
-            <div className="space-y-2">
-              <a
-                href="https://play.google.com/store/apps/details?id=com.broomboom.user"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block w-full bg-[#FBBF24] hover:bg-[#F59E0B] text-slate-900 font-bold py-2.5 rounded-lg text-sm text-center transition"
-              >
-                Open in BroomBoom App
-              </a>
-              <button
-                onClick={() => setWalletModalOpen(false)}
-                className="block w-full text-slate-600 hover:text-slate-800 text-sm font-semibold py-2 text-center"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* 4. WALLET DRAWER (Connected to Admin & Web Wallet API) */}
+      <WalletDrawer
+        isOpen={walletModalOpen}
+        onClose={() => setWalletModalOpen(false)}
+      />
 
       {/* 5. COUPONS MODAL */}
       {couponsModalOpen && (

@@ -1,5 +1,6 @@
 import React from "react";
 import { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { PetFriendlyCityClient } from "./PetFriendlyCityClient";
 import { RouteTaxiClient } from "./RouteTaxiClient";
 import { AreaTaxiClient } from "./AreaTaxiClient";
@@ -12,6 +13,16 @@ interface PageProps {
   }>;
 }
 
+function isMalformedSlug(rawSlug: string): boolean {
+  let decoded = rawSlug;
+  try {
+    decoded = decodeURIComponent(rawSlug);
+  } catch {
+    return true;
+  }
+  return /\s|%20|--/i.test(rawSlug) || /\s|--/.test(decoded);
+}
+
 // Generate static params for top routes for high-speed prerendering
 export async function generateStaticParams() {
   return TAXI_SERVICE_ROUTES.slice(0, 100).map((slug) => ({
@@ -21,6 +32,9 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
+  if (isMalformedSlug(slug)) {
+    notFound();
+  }
   const parsed = parseTaxiServiceSlug(slug);
 
   const keywords =
@@ -59,6 +73,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function TaxiServiceSlugPage({ params }: PageProps) {
   const { slug } = await params;
+  if (isMalformedSlug(slug)) {
+    notFound();
+  }
   const parsed = parseTaxiServiceSlug(slug);
 
   if (parsed.type === "pet") {
