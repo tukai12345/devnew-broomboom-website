@@ -2368,11 +2368,6 @@ export const HeroSearch: React.FC<HeroSearchProps> = ({
                   </span>
                   <span className="font-extrabold font-mono text-slate-900">
                     {routeDistance.toFixed(1)} km
-                    {routeDurationMinutes != null && routeDurationMinutes > 0 && (
-                      <span className="text-slate-500 font-normal ml-1">
-                        (~{Math.floor(routeDurationMinutes / 60)}h {routeDurationMinutes % 60}m)
-                      </span>
-                    )}
                   </span>
                 </div>
               )}
@@ -3199,11 +3194,6 @@ export const HeroSearch: React.FC<HeroSearchProps> = ({
                       : "Exact Road Distance:"}
                   </span>
                   <span className="font-extrabold text-slate-900 font-mono">{routeDistance.toFixed(1)} km</span>
-                  {routeDurationMinutes != null && routeDurationMinutes > 0 && (
-                    <span className="text-slate-500 font-medium">
-                      (~{Math.floor(routeDurationMinutes / 60)}h {routeDurationMinutes % 60}m)
-                    </span>
-                  )}
                 </div>
               )}
             </div>

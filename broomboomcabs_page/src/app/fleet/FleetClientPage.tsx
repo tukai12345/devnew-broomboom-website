@@ -57,6 +57,8 @@ interface VehicleItem {
   extraKmRate?: number;
   extraHourRate?: number;
   waitingFreeMins?: number;
+  nightAllowance?: number;
+  driverBata?: number;
   advanceAmount?: number;
   dueAmount?: number;
 }
@@ -995,6 +997,10 @@ const FleetPageContent: React.FC = () => {
             (live.details as any)?.ratePerKm ??
             perKmFallback,
           extraHourRate:
+            (matchedStateRule?.extraHourRate && matchedStateRule.extraHourRate > 0
+              ? matchedStateRule.extraHourRate
+              : undefined) ??
+            matchedStateRule?.waitingChargePerHour ??
             matchedStateRule?.hourlyRate ??
             (live.details as any)?.extraHourRate ??
             (live.details as any)?.hourlyRate ??
@@ -1005,6 +1011,12 @@ const FleetPageContent: React.FC = () => {
             (live.details as any)?.waitingFreeMins ??
             (live.details as any)?.waitingTime ??
             60,
+          nightAllowance:
+            matchedStateRule?.nightAllowance ??
+            (live.details as any)?.nightAllowance,
+          driverBata:
+            matchedStateRule?.driverBata ??
+            (live.details as any)?.driverBata,
         };
       }
 
@@ -1101,8 +1113,16 @@ const FleetPageContent: React.FC = () => {
         advance: Math.round(fallbackFare * fallbackAdvancePct),
         dueFare: Math.round(fallbackFare * (1 - fallbackAdvancePct)),
         extraKmRate: matchedStateRule?.extraKmRate ?? perKmRate,
-        extraHourRate: matchedStateRule?.hourlyRate ?? (isRoundTripCalc ? 120 : 150),
+        extraHourRate:
+          (matchedStateRule?.extraHourRate && matchedStateRule.extraHourRate > 0
+            ? matchedStateRule.extraHourRate
+            : undefined) ??
+          matchedStateRule?.waitingChargePerHour ??
+          matchedStateRule?.hourlyRate ??
+          (isRoundTripCalc ? 120 : 150),
         waitingFreeMins: matchedStateRule?.waitingFreeMins ?? 60,
+        nightAllowance: matchedStateRule?.nightAllowance,
+        driverBata: matchedStateRule?.driverBata,
       };
     };
 
@@ -1495,6 +1515,8 @@ const FleetPageContent: React.FC = () => {
       extraKmRate: (vehicle.extraKmRate || 15).toString(),
       extraHourRate: (vehicle.extraHourRate || 150).toString(),
       waitingTime: (vehicle.waitingFreeMins ?? 60).toString(),
+      ...(vehicle.nightAllowance ? { nightAllowance: vehicle.nightAllowance.toString() } : {}),
+      ...(vehicle.driverBata ? { driverBata: vehicle.driverBata.toString() } : {}),
       distance: (routeMeta.kms || "").toString(),
       oneWayDistance: (routeMeta.oneWayKms || "").toString(),
       duration: (routeMeta.durationMinutes || "").toString(),
@@ -2190,11 +2212,20 @@ const FleetPageContent: React.FC = () => {
                             <div className="text-[11px] text-slate-600 font-medium mt-0.5">
                               Total km {cab.includedKms.toLocaleString("en-IN", { maximumFractionDigits: 1 })}
                             </div>
-                            {cab.extraKmRate && (
-                              <div className="text-[10px] text-slate-500 font-semibold mt-0.5">
-                                Extra KM: ₹{cab.extraKmRate}/km
-                              </div>
-                            )}
+                            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] text-slate-500 font-semibold mt-1">
+                              {cab.extraKmRate ? (
+                                <span>Extra KM: ₹{cab.extraKmRate}/km</span>
+                              ) : null}
+                              {cab.extraHourRate ? (
+                                <span>• Extra Hr: ₹{cab.extraHourRate}/hr</span>
+                              ) : null}
+                              {cab.nightAllowance && cab.nightAllowance > 0 ? (
+                                <span>• Night: ₹{cab.nightAllowance}</span>
+                              ) : null}
+                              {cab.driverBata && cab.driverBata > 0 ? (
+                                <span>• Driver Bata: ₹{cab.driverBata}</span>
+                              ) : null}
+                            </div>
                           </>
                         ) : (
                           <div className="text-[11px] text-slate-400 font-medium mt-0.5">
