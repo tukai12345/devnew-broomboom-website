@@ -145,6 +145,7 @@ export const ReviewClientPage: React.FC = () => {
   const isRound = tLower.includes("round");
   const isRental = tLower.includes("hourly") || tLower.includes("rental");
   const isAirport = tLower.includes("airport");
+  const isOneWay = !isRound && !isRental && !isAirport;
 
   const defaultAirportFare = cabCategory.toLowerCase().includes("suv+")
     ? 1350
@@ -191,7 +192,64 @@ export const ReviewClientPage: React.FC = () => {
             c.id.toLowerCase() === fromCity.trim().toLowerCase()
         )?.state;
 
+        const formatHour12 = (h: number) => {
+          const hr = ((Math.round(h) % 24) + 24) % 24;
+          const suffix = hr >= 12 ? "PM" : "AM";
+          const h12 = hr % 12 === 0 ? 12 : hr % 12;
+          return `${h12}:00 ${suffix}`;
+        };
+
+        const applyMatchedStateRule = (matchedRule: any) => {
+          if (!matchedRule) return;
+          if (matchedRule.extraKmRate !== undefined && matchedRule.extraKmRate !== null) {
+            setLiveExtraKmRate(String(matchedRule.extraKmRate));
+          }
+          const resolvedHourRate =
+            (matchedRule.extraHourRate && Number(matchedRule.extraHourRate) > 0
+              ? matchedRule.extraHourRate
+              : undefined) ??
+            matchedRule.waitingChargePerHour ??
+            matchedRule.hourlyRate;
+          if (resolvedHourRate !== undefined && resolvedHourRate !== null) {
+            setLiveExtraHourRate(String(resolvedHourRate));
+          }
+          if (matchedRule.waitingFreeMins !== undefined && matchedRule.waitingFreeMins !== null) {
+            setLiveWaitingTime(String(matchedRule.waitingFreeMins));
+          }
+          if (matchedRule.nightAllowance !== undefined && matchedRule.nightAllowance !== null) {
+            setLiveNightAllowance(String(matchedRule.nightAllowance));
+          }
+          if (
+            matchedRule.nightStartHour !== undefined &&
+            matchedRule.nightStartHour !== null &&
+            matchedRule.nightEndHour !== undefined &&
+            matchedRule.nightEndHour !== null
+          ) {
+            setLiveNightWindow(
+              `${formatHour12(Number(matchedRule.nightStartHour))} - ${formatHour12(Number(matchedRule.nightEndHour))}`
+            );
+          }
+        };
+
+        const ratesAlreadySynced = searchParams.get("ratesSynced") === "1";
+
         if (!isAirport && !isRental) {
+          if (ratesAlreadySynced && typeof window !== "undefined") {
+            const cachedRaw = localStorage.getItem("broomboom_state_rules_cache");
+            if (cachedRaw) {
+              const cachedRules = JSON.parse(cachedRaw);
+              const cachedMatch = api.findMatchingStateRule(cachedRules, {
+                category: cabCategory || "Sedan",
+                rideType: isRound ? "Roundtrip" : "Oneway",
+                city: fromCity,
+                state: sourceState,
+              });
+              if (cachedMatch) {
+                applyMatchedStateRule(cachedMatch);
+                return;
+              }
+            }
+          }
           const sRules = await api.getStateRules();
           const matchedRule = api.findMatchingStateRule(sRules, {
             category: cabCategory || "Sedan",
@@ -199,43 +257,9 @@ export const ReviewClientPage: React.FC = () => {
             city: fromCity,
             state: sourceState,
           });
-          if (matchedRule) {
-            const formatHour12 = (h: number) => {
-              const hr = ((Math.round(h) % 24) + 24) % 24;
-              const suffix = hr >= 12 ? "PM" : "AM";
-              const h12 = hr % 12 === 0 ? 12 : hr % 12;
-              return `${h12}:00 ${suffix}`;
-            };
-            if (matchedRule.extraKmRate !== undefined && matchedRule.extraKmRate !== null) {
-              setLiveExtraKmRate(String(matchedRule.extraKmRate));
-            }
-            const resolvedHourRate =
-              (matchedRule.extraHourRate && Number(matchedRule.extraHourRate) > 0
-                ? matchedRule.extraHourRate
-                : undefined) ??
-              matchedRule.waitingChargePerHour ??
-              matchedRule.hourlyRate;
-            if (resolvedHourRate !== undefined && resolvedHourRate !== null) {
-              setLiveExtraHourRate(String(resolvedHourRate));
-            }
-            if (matchedRule.waitingFreeMins !== undefined && matchedRule.waitingFreeMins !== null) {
-              setLiveWaitingTime(String(matchedRule.waitingFreeMins));
-            }
-            if (matchedRule.nightAllowance !== undefined && matchedRule.nightAllowance !== null) {
-              setLiveNightAllowance(String(matchedRule.nightAllowance));
-            }
-            if (
-              matchedRule.nightStartHour !== undefined &&
-              matchedRule.nightStartHour !== null &&
-              matchedRule.nightEndHour !== undefined &&
-              matchedRule.nightEndHour !== null
-            ) {
-              setLiveNightWindow(
-                `${formatHour12(Number(matchedRule.nightStartHour))} - ${formatHour12(Number(matchedRule.nightEndHour))}`
-              );
-            }
-          }
+          applyMatchedStateRule(matchedRule);
         } else if (isAirport) {
+          if (ratesAlreadySynced) return;
           const aRules = await api.getAirportRules();
           const localRes = api.calculateAirportPriceLocally(aRules, {
             category: cabCategory || "Sedan",
@@ -463,7 +487,15 @@ export const ReviewClientPage: React.FC = () => {
 
   const exclusionsList = useMemo(() => {
     if (backendExclusions.length > 0) {
-      return backendExclusions.map((item) => {
+      return backendExclusions
+        .filter((item) => {
+          const itemLower = item.toLowerCase();
+          if (isOneWay && (itemLower.includes("extra hour") || itemLower.includes("hourly"))) {
+            return false;
+          }
+          return true;
+        })
+        .map((item) => {
         const itemLower = item.toLowerCase();
         if (itemLower.includes("toll") || itemLower.includes("state tax")) {
           return {
@@ -599,11 +631,15 @@ export const ReviewClientPage: React.FC = () => {
         desc: `₹${liveExtraKmRate}/km applies beyond ${includedKms.toLocaleString("en-IN")} included km (not included in price)`,
         icon: Gauge,
       },
-      {
-        title: "Extra Hours",
-        desc: `₹${liveExtraHourRate}/hour applies beyond scheduled trip duration (not included in price)`,
-        icon: Clock,
-      },
+      ...(isRound
+        ? [
+            {
+              title: "Extra Hours",
+              desc: `₹${liveExtraHourRate}/hour applies beyond scheduled trip duration (not included in price)`,
+              icon: Clock,
+            },
+          ]
+        : []),
       {
         title: "Waiting Time",
         desc: `First ${liveWaitingTime} mins complimentary; ₹${liveExtraHourRate}/hour applies thereafter (not included in price)`,
@@ -615,7 +651,7 @@ export const ReviewClientPage: React.FC = () => {
         icon: Moon,
       },
     ];
-  }, [backendExclusions, liveExtraKmRate, liveExtraHourRate, liveWaitingTime, liveNightAllowance, liveNightWindow, includedKms, isAirport, isRental]);
+  }, [backendExclusions, liveExtraKmRate, liveExtraHourRate, liveWaitingTime, liveNightAllowance, liveNightWindow, includedKms, isAirport, isRental, isRound, isOneWay]);
 
   /* ------------------------------- State -------------------------------- */
   // User Form
@@ -819,6 +855,7 @@ export const ReviewClientPage: React.FC = () => {
             : tripType.toLowerCase().includes("hourly") || tripType.toLowerCase().includes("rental")
             ? "Hourly"
             : "Airport",
+        rentalPackage: isRental ? hourlyPackage : undefined,
         state: sourceState,
         pincode: finalPin,
         pickupAddress: pickupAddress.trim(),
@@ -845,6 +882,7 @@ export const ReviewClientPage: React.FC = () => {
         source: "BroomBoom Web",
         searchDetails: {
           tripType,
+          paymentOption,
           fromCity,
           toCity,
           hourlyPackage,
@@ -867,9 +905,19 @@ export const ReviewClientPage: React.FC = () => {
         returnTime: isRound ? (dropTime || "") : "",
         vehicleCategory: cabName || cabCategory || "Sedan",
         seater: parseInt(cabSeats, 10) || 4,
-        fare: finalTotal,
-        advance: cashfreePayableAmount,
-        dueFare: Math.max(0, finalTotal - (paymentOption === "part" ? partPayAmount : finalTotal)),
+        fare: paymentOption === "full" ? cashfreePayableAmount : finalTotal,
+        advance: paymentOption === "full" ? partPayAmount : cashfreePayableAmount,
+        ...(paymentOption === "full"
+          ? {
+              rideAdvance: cashfreePayableAmount,
+              isAdvancedPayment: "No",
+            }
+          : {}),
+        dueFare: paymentOption === "full" ? 0 : Math.max(0, finalTotal - partPayAmount),
+        extraKm: `₹${liveExtraKmRate}/km`,
+        extraHour: `₹${liveExtraHourRate}/hr`,
+        waitingCharges: `₹${liveExtraHourRate}/hr (after ${liveWaitingTime} mins free)`,
+        nightAllowance: `₹${liveNightAllowance} (${liveNightWindow})`,
         status: "Pending",
         paymentStatus: "PENDING",
       });
@@ -907,10 +955,17 @@ export const ReviewClientPage: React.FC = () => {
         cabName,
         cabCategory,
         carImage: selectedCarImage,
+        distance: distanceParam ? `${distanceParam} km` : `${includedKms} km`,
+        includedKms,
+        extraKm: `₹${liveExtraKmRate}/km`,
+        extraHour: `₹${liveExtraHourRate}/hr`,
+        waitingCharges: `₹${liveExtraHourRate}/hr (after ${liveWaitingTime} mins free)`,
+        nightAllowance: `₹${liveNightAllowance} (${liveNightWindow})`,
+        hourlyPackage: isRental ? hourlyPackage : undefined,
         status: "PENDING_PAYMENT",
-        totalAmount: finalTotal,
-        amountPaid: payableNow,
-        remainingAmount: finalTotal - payableNow,
+        totalAmount: paymentOption === "full" ? cashfreePayableAmount : finalTotal,
+        amountPaid: paymentOption === "full" ? cashfreePayableAmount : payableNow,
+        remainingAmount: paymentOption === "full" ? 0 : finalTotal - payableNow,
         paymentMode: paymentOption === "part" ? "Part Pay via Cashfree" : "Full Pay via Cashfree",
         addons: {
           petAllowance: addonPet,
@@ -1636,8 +1691,12 @@ export const ReviewClientPage: React.FC = () => {
                     <span>{includedKms} km included</span>
                     <span>•</span>
                     <span>Excl: Extra km ₹{liveExtraKmRate}/km</span>
-                    <span>•</span>
-                    <span>Extra hr ₹{liveExtraHourRate}/hr</span>
+                    {!isOneWay && (
+                      <>
+                        <span>•</span>
+                        <span>Extra hr ₹{liveExtraHourRate}/hr</span>
+                      </>
+                    )}
                     <span>•</span>
                     <span>Waiting {liveWaitingTime} mins</span>
                     <span>•</span>

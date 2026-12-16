@@ -6,18 +6,14 @@ import Link from "next/link";
 import {
   CheckCircle2,
   Clock,
-  AlertCircle,
   XCircle,
   Copy,
   Check,
   ArrowRight,
-  ShieldCheck,
-  Calendar,
-  MapPin,
-  Car,
-  User,
-  Phone,
   RotateCw,
+  MessageCircle,
+  CheckCircle,
+  X,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -40,6 +36,7 @@ function PaymentStatusContent() {
   const [copied, setCopied] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isMyBookingsOpen, setIsMyBookingsOpen] = useState(false);
+  const [computedDistanceKm, setComputedDistanceKm] = useState<number>(0);
 
   // If bookingId wasn't passed directly, try finding the latest pending booking in localStorage
   useEffect(() => {
@@ -175,6 +172,234 @@ function PaymentStatusContent() {
       ? displayBooking.remainingAmount
       : Math.max(0, fare - paid);
 
+  const tripTypeRaw = String(
+    displayBooking?.serviceType ||
+      displayBooking?.tripType ||
+      displayBooking?.searchDetails?.tripType ||
+      displayBooking?.wayType ||
+      "Outstation One-Way"
+  );
+  const tripLower = tripTypeRaw.toLowerCase();
+  const isAirportTrip = tripLower.includes("airport");
+  const isRentalTrip = tripLower.includes("hourly") || tripLower.includes("rental");
+  const isRoundTrip = tripLower.includes("round");
+
+  const resolvedKmsNum = (() => {
+    const candidates = [
+      statusData?.booking?.distance,
+      (statusData?.booking as any)?.distanceKm,
+      (statusData?.booking as any)?.includedKms,
+      (statusData?.booking as any)?.searchDetails?.distance,
+      (statusData?.booking as any)?.searchDetails?.oneWayDistance,
+      (statusData?.booking as any)?.searchDetails?.includedKms,
+      localBooking?.distance,
+      localBooking?.distanceKm,
+      localBooking?.includedKms,
+      localBooking?.searchDetails?.distance,
+      localBooking?.searchDetails?.oneWayDistance,
+      localBooking?.searchDetails?.includedKms,
+    ];
+    for (const rawDist of candidates) {
+      if (typeof rawDist === "number" && rawDist > 0) return rawDist;
+      if (typeof rawDist === "string") {
+        const parsed = parseFloat(rawDist.replace(/[^0-9.]/g, ""));
+        if (Number.isFinite(parsed) && parsed > 0) return parsed;
+      }
+    }
+    if (typeof window !== "undefined") {
+      try {
+        const fleetRaw = localStorage.getItem("broomboom_fleet_search_state");
+        if (fleetRaw) {
+          const fleet = JSON.parse(fleetRaw);
+          const fleetDist = Number(fleet?.backendRoute?.distance);
+          if (Number.isFinite(fleetDist) && fleetDist > 0) return fleetDist;
+        }
+      } catch {}
+    }
+    return isAirportTrip ? 15 : isRentalTrip ? 80 : computedDistanceKm > 0 ? computedDistanceKm : 0;
+  })();
+
+  // If booking record didn't include distance, compute exact route distance from pickup/drop
+  useEffect(() => {
+    if (resolvedKmsNum > 0 || !displayBooking || isAirportTrip || isRentalTrip) return;
+
+    const fromLoc = displayBooking?.fromCity || displayBooking?.pickupAddress || "";
+    const toLoc = displayBooking?.toCity || displayBooking?.dropAddress || "";
+    const pLat = displayBooking?.pickupLat ? Number(displayBooking.pickupLat) : undefined;
+    const pLng = displayBooking?.pickupLng ? Number(displayBooking.pickupLng) : undefined;
+    const dLat = displayBooking?.dropLat ? Number(displayBooking.dropLat) : undefined;
+    const dLng = displayBooking?.dropLng ? Number(displayBooking.dropLng) : undefined;
+
+    if ((!fromLoc || !toLoc) && (!pLat || !pLng || !dLat || !dLng)) return;
+
+    let cancelled = false;
+    api
+      .calculateDistance({
+        from: fromLoc,
+        to: toLoc,
+        pickupLat: pLat,
+        pickupLng: pLng,
+        dropLat: dLat,
+        dropLng: dLng,
+      })
+      .then((res) => {
+        if (!cancelled && res && res.distance > 0) {
+          const dist = isRoundTrip ? Math.round(res.distance * 2) : res.distance;
+          setComputedDistanceKm(dist);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [displayBooking, resolvedKmsNum, isAirportTrip, isRentalTrip, isRoundTrip]);
+
+  const rawDistanceText =
+    statusData?.booking?.distance || localBooking?.distance || "";
+  const distanceDisplay =
+    typeof rawDistanceText === "string" && rawDistanceText.trim()
+      ? rawDistanceText.trim()
+      : resolvedKmsNum > 0
+      ? `${resolvedKmsNum.toLocaleString("en-IN")} km`
+      : "—";
+
+  const kmsText = resolvedKmsNum > 0 ? resolvedKmsNum.toLocaleString("en-IN") : "Included";
+  const extraKmRateText = displayBooking?.extraKm || "₹15/km";
+  const extraHourRateText = displayBooking?.extraHour || "₹150/hr";
+  const waitingText =
+    displayBooking?.waitingCharges ||
+    `First 60 mins complimentary; ${extraHourRateText} applies thereafter`;
+  const nightText =
+    displayBooking?.nightAllowance ||
+    "Applicable only if journey continues between 11:00 PM - 6:00 AM";
+
+  const categoryInclusions = isAirportTrip
+    ? [
+        {
+          title: `${kmsText} Kms`,
+          desc: `${extraKmRateText} applies in distance`,
+        },
+        {
+          title: "Complimentary Airport Waiting",
+          desc: "Up to 60 minutes free waiting time at the airport terminal",
+        },
+        {
+          title: "Driver Allowance & Luggage Help",
+          desc: "Driver day driving allowance is included",
+        },
+        {
+          title: "Clean AC Vehicle & Fuel",
+          desc: "Pre-sanitized air-conditioned cab and all fuel expenses included",
+        },
+      ]
+    : isRentalTrip
+    ? [
+        {
+          title: `Package: ${
+            displayBooking?.rentalPackage ||
+            displayBooking?.hourlyPackage ||
+            displayBooking?.searchDetails?.hourlyPackage ||
+            `${kmsText} Kms`
+          }`,
+          desc: "Dedicated chauffeur & cab at your disposal within package limits",
+        },
+        {
+          title: "Driver Allowance",
+          desc: "Driver day driving allowance is included",
+        },
+        {
+          title: "Clean AC Vehicle & Fuel",
+          desc: "Air-conditioned cab with all fuel included within package kilometers",
+        },
+      ]
+    : isRoundTrip
+    ? [
+        {
+          title: `${kmsText} Kms Roundtrip`,
+          desc: `${extraKmRateText} applies in distance for return trip`,
+        },
+        {
+          title: "Driver Allowance",
+          desc: "Driver day driving allowance is included",
+        },
+        {
+          title: "Clean AC Vehicle & Fuel",
+          desc: "Well-maintained sanitized AC cab with complete fuel charges included",
+        },
+      ]
+    : [
+        {
+          title: `${kmsText} Kms One-way`,
+          desc: `${extraKmRateText} applies in distance`,
+        },
+        {
+          title: "Driver Allowance",
+          desc: "Driver day driving allowance is included",
+        },
+        {
+          title: "Clean AC Vehicle & Fuel",
+          desc: "Sanitized air-conditioned cab with all fuel expenses included",
+        },
+      ];
+
+  const extraKmDesc = isRentalTrip
+    ? `${extraKmRateText} applicable beyond package distance (not included in price)`
+    : resolvedKmsNum > 0
+    ? `${extraKmRateText} applies beyond ${kmsText} included km (not included in price)`
+    : `${extraKmRateText} applies beyond included package km (not included in price)`;
+
+  const categoryExclusions = [
+    ...(isAirportTrip
+      ? [
+          {
+            title: "Airport Parking & Entry",
+            desc: "Payable directly at airport pickup / terminal counter as per actual slip",
+          },
+          {
+            title: "Toll Taxes",
+            desc: "Highway toll charges payable directly at toll plazas (if any)",
+          },
+        ]
+      : isRentalTrip
+      ? [
+          {
+            title: "Toll & Parking Charges",
+            desc: "Payable at actuals during the journey against official receipts",
+          },
+        ]
+      : [
+          {
+            title: "Tolls & State Permit Taxes",
+            desc: "Payable directly at toll plazas and interstate state-tax border counters at actuals",
+          },
+          {
+            title: "Parking Fees",
+            desc: "Destination and sightseeing spot parking to be paid as per actual slips",
+          },
+        ]),
+    {
+      title: "Extra Kilometers",
+      desc: extraKmDesc,
+    },
+    ...(!isAirportTrip
+      ? [
+          {
+            title: isRentalTrip ? "Extra Rental Hours" : "Extra Hours",
+            desc: `${extraHourRateText} applies beyond scheduled trip duration (not included in price)`,
+          },
+        ]
+      : []),
+    {
+      title: "Waiting Time",
+      desc: waitingText,
+    },
+    {
+      title: "Night Allowance",
+      desc: nightText,
+    },
+  ];
+
   return (
     <div className="min-h-screen bg-[#edf2f7] text-slate-800 flex flex-col font-sans">
       <Navbar onMyBookingsClick={() => setIsMyBookingsOpen(true)} />
@@ -208,123 +433,186 @@ function PaymentStatusContent() {
                 </div>
               </div>
 
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-black uppercase tracking-wider border border-emerald-200">
-                <ShieldCheck className="w-4 h-4" />
-                <span>Cashfree Verified • Payment Successful</span>
-              </div>
-
               <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Booking Confirmed!
+                Thank you
               </h1>
 
-              <div className="flex items-center justify-center gap-2 text-xs sm:text-sm text-slate-500">
-                <span>Booking ID:</span>
-                <span className="font-mono font-bold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
-                  {bookingId}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleCopyId}
-                  className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
-                  title="Copy Booking ID"
+              <p className="text-sm sm:text-base font-semibold text-slate-700 max-w-lg mx-auto leading-relaxed">
+                Your Booking is Scheduled. Driver and vehicle Details will be shared 15-30 minutes prior to your pickup time
+              </p>
+
+              {bookingId && (
+                <div className="flex items-center justify-center gap-2 text-xs sm:text-sm text-slate-500 pt-1">
+                  <span>Booking ID:</span>
+                  <span className="font-mono font-bold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
+                    {bookingId}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleCopyId}
+                    className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+                    title="Copy Booking ID"
+                  >
+                    {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                  </button>
+                </div>
+              )}
+
+              <div className="pt-2">
+                <a
+                  href={`https://wa.me/918100451970?text=${encodeURIComponent(
+                    `Hi BroomBoom Cabs, my booking ${bookingId || ""} is scheduled. Please share updates.`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-600/20 transition"
                 >
-                  {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
-                </button>
+                  <MessageCircle className="w-4 h-4" />
+                  <span>Contact WhatsApp</span>
+                </a>
               </div>
             </div>
 
-            {/* Financial Summary */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Fare</div>
-                <div className="text-lg font-black text-slate-900 mt-0.5">₹{fare.toLocaleString("en-IN")}</div>
+            {/* Trip Details */}
+            <div className="bg-slate-50 rounded-2xl p-5 border border-slate-200/80 space-y-4 text-xs sm:text-sm">
+              <div className="text-xs font-black uppercase tracking-wider text-slate-500 pb-2 border-b border-slate-200">
+                Trip Details
               </div>
 
-              <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-center">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Amount Paid (Cashfree)</div>
-                <div className="text-lg font-black text-emerald-700 mt-0.5">₹{paid.toLocaleString("en-IN")}</div>
-                <div className="text-[10px] text-emerald-600 font-semibold mt-0.5">Online Token Paid</div>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 text-center">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-amber-800">Balance to Driver</div>
-                <div className="text-lg font-black text-amber-900 mt-0.5">
-                  {due <= 0 ? "₹0 (Fully Paid)" : `₹${due.toLocaleString("en-IN")}`}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <div className="text-[11px] text-slate-400 font-semibold uppercase tracking-wide">Trip Type</div>
+                  <div className="font-bold text-slate-900 mt-0.5">
+                    {displayBooking?.serviceType || displayBooking?.wayType || "Cab Booking"}
+                  </div>
                 </div>
-                <div className="text-[10px] text-amber-700 font-semibold mt-0.5">Pay via Cash/UPI at ride end</div>
+
+                <div>
+                  <div className="text-[11px] text-slate-400 font-semibold uppercase tracking-wide">Fare</div>
+                  <div className="font-black text-slate-900 mt-0.5 flex flex-wrap items-center gap-2">
+                    <span>₹{fare.toLocaleString("en-IN")}</span>
+                    {paid > 0 && (due <= 0 || (fare > 0 && paid >= fare)) ? (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                        Full Paid
+                      </span>
+                    ) : paid > 0 && due > 0 ? (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                        Advance Paid: ₹{paid.toLocaleString("en-IN")} • Due: ₹{due.toLocaleString("en-IN")}
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="text-[11px] text-slate-400 font-semibold uppercase tracking-wide">Car</div>
+                  <div className="font-bold text-slate-900 mt-0.5">
+                    {displayBooking?.vehicleCategory || displayBooking?.cabName || "—"}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="text-[11px] text-slate-400 font-semibold uppercase tracking-wide">
+                    {isRentalTrip ? "Package" : "Distance"}
+                  </div>
+                  <div className="font-bold text-slate-900 mt-0.5">
+                    {isRentalTrip
+                      ? displayBooking?.rentalPackage ||
+                        displayBooking?.hourlyPackage ||
+                        displayBooking?.searchDetails?.hourlyPackage ||
+                        localBooking?.hourlyPackage ||
+                        distanceDisplay
+                      : distanceDisplay}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="text-[11px] text-slate-400 font-semibold uppercase tracking-wide">Pickup</div>
+                  <div className="font-bold text-slate-900 mt-0.5">
+                    {displayBooking?.pickupAddress || displayBooking?.fromCity || "—"}
+                  </div>
+                </div>
+
+                {!isRentalTrip && (
+                  <div>
+                    <div className="text-[11px] text-slate-400 font-semibold uppercase tracking-wide">Drop</div>
+                    <div className="font-bold text-slate-900 mt-0.5">
+                      {displayBooking?.dropAddress || displayBooking?.toCity || "—"}
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <div className="text-[11px] text-slate-400 font-semibold uppercase tracking-wide">Date</div>
+                  <div className="font-bold text-slate-900 mt-0.5">
+                    {displayBooking?.pickupDate || "—"}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="text-[11px] text-slate-400 font-semibold uppercase tracking-wide">Time</div>
+                  <div className="font-bold text-slate-900 mt-0.5">
+                    {displayBooking?.pickupTime || "—"}
+                  </div>
+                </div>
+
+                {isRoundTrip && (
+                  <>
+                    <div>
+                      <div className="text-[11px] text-slate-400 font-semibold uppercase tracking-wide">Return Date</div>
+                      <div className="font-bold text-slate-900 mt-0.5">
+                        {displayBooking?.returnDate || displayBooking?.dropDate || localBooking?.dropDate || "—"}
+                      </div>
+                    </div>
+
+                    {(displayBooking?.returnTime || displayBooking?.dropTime || localBooking?.dropTime) && (
+                      <div>
+                        <div className="text-[11px] text-slate-400 font-semibold uppercase tracking-wide">Return Time</div>
+                        <div className="font-bold text-slate-900 mt-0.5">
+                          {displayBooking?.returnTime || displayBooking?.dropTime || localBooking?.dropTime}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
             </div>
 
-            {/* Trip Details Card */}
-            {displayBooking && (
-              <div className="bg-slate-50 rounded-2xl p-5 border border-slate-200/80 space-y-3 text-xs sm:text-sm">
-                <div className="text-xs font-black uppercase tracking-wider text-slate-400 pb-2 border-b border-slate-200">
-                  Trip & Passenger Details
+            {/* Inclusion & Exclusion */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+              <div className="bg-emerald-50/60 rounded-2xl p-4 border border-emerald-200/80 space-y-3">
+                <div className="text-xs font-black uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+                  <CheckCircle className="w-4 h-4 text-emerald-600" />
+                  <span>Inclusion</span>
                 </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="flex items-start gap-2.5">
-                    <MapPin className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
-                    <div>
-                      <div className="text-[11px] text-slate-400 font-semibold">Pickup Location</div>
-                      <div className="font-bold text-slate-900">
-                        {displayBooking.pickupAddress || displayBooking.fromCity || "Pickup Location"}
+                <ul className="space-y-2.5 text-xs text-slate-700">
+                  {categoryInclusions.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      <Check className="w-3.5 h-3.5 text-emerald-600 mt-0.5 shrink-0" />
+                      <div>
+                        <div className="font-bold text-slate-900">{item.title}</div>
+                        <div className="text-[11px] text-slate-500 leading-snug">{item.desc}</div>
                       </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-2.5">
-                    <MapPin className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
-                    <div>
-                      <div className="text-[11px] text-slate-400 font-semibold">Drop Location</div>
-                      <div className="font-bold text-slate-900">
-                        {displayBooking.dropAddress || displayBooking.toCity || "Drop Location"}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-2.5">
-                    <Calendar className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
-                    <div>
-                      <div className="text-[11px] text-slate-400 font-semibold">Date & Time</div>
-                      <div className="font-bold text-slate-900">
-                        {displayBooking.pickupDate} {displayBooking.pickupTime ? `at ${displayBooking.pickupTime}` : ""}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-2.5">
-                    <Car className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
-                    <div>
-                      <div className="text-[11px] text-slate-400 font-semibold">Vehicle</div>
-                      <div className="font-bold text-slate-900">
-                        {displayBooking.vehicleCategory || displayBooking.cabName || "Cab Vehicle"}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
-                  <span className="flex items-center gap-1.5 font-medium">
-                    <User className="w-3.5 h-3.5 text-slate-400" />
-                    <span>{displayBooking.customerName || displayBooking.traveller?.name || "Passenger"}</span>
-                  </span>
-                  <span className="flex items-center gap-1.5 font-medium">
-                    <Phone className="w-3.5 h-3.5 text-slate-400" />
-                    <span>+91 {displayBooking.customerMobile || displayBooking.traveller?.phone || ""}</span>
-                  </span>
-                </div>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            )}
 
-            {/* Chauffeur WhatsApp / SMS Notice */}
-            <div className="bg-amber-50 p-4 rounded-2xl border border-amber-200/80 text-xs text-slate-700 flex items-start gap-3">
-              <span className="text-xl">🚕</span>
-              <div>
-                <strong className="text-slate-900 block font-bold mb-0.5">
-                  Driver & Vehicle details on the way!
-                </strong>
-                Chauffeur contact details and car registration number will be SMSed & WhatsApped to your registered mobile 2 hours prior to scheduled departure.
+              <div className="bg-rose-50/60 rounded-2xl p-4 border border-rose-200/80 space-y-3">
+                <div className="text-xs font-black uppercase tracking-wider text-rose-800 flex items-center gap-1.5">
+                  <XCircle className="w-4 h-4 text-rose-600" />
+                  <span>Exclusion</span>
+                </div>
+                <ul className="space-y-2.5 text-xs text-slate-700">
+                  {categoryExclusions.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      <X className="w-3.5 h-3.5 text-rose-500 mt-0.5 shrink-0" />
+                      <div>
+                        <div className="font-bold text-slate-900">{item.title}</div>
+                        <div className="text-[11px] text-slate-500 leading-snug">{item.desc}</div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
 
@@ -337,13 +625,6 @@ function PaymentStatusContent() {
               >
                 View My Bookings
               </button>
-
-              <Link
-                href="/fleet"
-                className="flex-1 py-3.5 px-4 rounded-xl border border-slate-300 font-bold text-xs sm:text-sm text-slate-800 hover:bg-slate-50 transition text-center shadow-xs"
-              >
-                Book Another Cab
-              </Link>
 
               <Link
                 href="/"

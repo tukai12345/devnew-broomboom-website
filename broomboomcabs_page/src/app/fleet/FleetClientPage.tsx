@@ -22,6 +22,7 @@ import {
   SlidersHorizontal,
   RefreshCw,
   MapPin,
+  Loader2,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { BookingModal } from "@/components/BookingModal";
@@ -608,7 +609,9 @@ const FleetPageContent: React.FC = () => {
   const [backendPrices, setBackendPrices] = useState<
     Record<string, PricingCalculationResult>
   >({});
-  const [isCalculatingPrices, setIsCalculatingPrices] = useState(false);
+  const [isCalculatingPrices, setIsCalculatingPrices] = useState<boolean>(() =>
+    Boolean(fromCity && (isHourly || toCity))
+  );
   const [airportRules, setAirportRules] = useState<AirportRuleItem[]>([]);
   const [stateRules, setStateRules] = useState<any[]>([]);
   const [rentalRulesMap, setRentalRulesMap] = useState<Record<string, number>>({});
@@ -617,6 +620,7 @@ const FleetPageContent: React.FC = () => {
 
   // Load live admin airport, outstation state rules, and city-specific rental advance amounts & packages
   useEffect(() => {
+    router.prefetch("/fleet/review");
     let mounted = true;
     const loadRules = async () => {
       try {
@@ -659,6 +663,16 @@ const FleetPageContent: React.FC = () => {
           setHourlyPackagesList(labels);
           setHourlyPackage((prev) => {
             if (labels.includes(prev)) return prev;
+            const prevHrs = prev.match(/(\d+)\s*hr/i)?.[1];
+            const prevKms = prev.match(/(\d+)\s*km/i)?.[1];
+            if (prevHrs) {
+              const matchedByHrs = labels.find((l) => {
+                const lHrs = l.match(/(\d+)\s*hr/i)?.[1];
+                const lKms = l.match(/(\d+)\s*km/i)?.[1];
+                return lHrs === prevHrs && (!prevKms || !lKms || lKms === prevKms);
+              }) || labels.find((l) => l.match(/(\d+)\s*hr/i)?.[1] === prevHrs);
+              if (matchedByHrs) return matchedByHrs;
+            }
             const preferred = labels.find((l) => l.startsWith("8 hr")) || labels[0];
             return preferred;
           });
@@ -1529,11 +1543,10 @@ const FleetPageContent: React.FC = () => {
     if (searchParams.get("petFriendly") === "true") params.set("petFriendly", "true");
     if (vehicle.advanceAmount) params.set("advance", vehicle.advanceAmount.toString());
     if (vehicle.dueAmount) params.set("dueFare", vehicle.dueAmount.toString());
+    params.set("ratesSynced", "1");
 
     setNavigatingReviewVehicle(vehicle);
-    setTimeout(() => {
-      router.push(`/fleet/review?${params.toString()}`);
-    }, 750);
+    router.push(`/fleet/review?${params.toString()}`);
   };
 
   /* ------------------------- Vehicle illustrations ----------------------- */
@@ -2216,7 +2229,7 @@ const FleetPageContent: React.FC = () => {
                               {cab.extraKmRate ? (
                                 <span>Extra KM: ₹{cab.extraKmRate}/km</span>
                               ) : null}
-                              {cab.extraHourRate ? (
+                              {(isRoundTrip || isHourly) && cab.extraHourRate ? (
                                 <span>• Extra Hr: ₹{cab.extraHourRate}/hr</span>
                               ) : null}
                               {cab.nightAllowance && cab.nightAllowance > 0 ? (
@@ -2237,23 +2250,34 @@ const FleetPageContent: React.FC = () => {
 
                     <div className="flex flex-col items-start sm:items-end justify-center shrink-0 lg:pl-4 text-left sm:text-right mt-1 sm:mt-0">
                       {hasPickupAndDrop ? (
-                        <>
-                          <div className="text-[10px] sm:text-[11px] text-slate-400 font-bold uppercase tracking-wider mb-0.5">
-                            Base Fare
+                        isCalculatingPrices ? (
+                          <div className="flex flex-col items-start sm:items-end gap-2 w-full sm:w-44">
+                            <div className="h-3 w-16 rounded bg-slate-200 animate-pulse" />
+                            <div className="h-8 w-28 rounded-lg bg-slate-200 animate-pulse" />
+                            <div className="w-full sm:w-44 mt-1 py-2.5 px-4 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 font-bold text-xs flex items-center justify-center gap-1.5">
+                              <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-500" />
+                              <span>Calculating fare...</span>
+                            </div>
                           </div>
+                        ) : (
+                          <>
+                            <div className="text-[10px] sm:text-[11px] text-slate-400 font-bold uppercase tracking-wider mb-0.5">
+                              Base Fare
+                            </div>
 
-                          <div className="text-3xl sm:text-[34px] font-black text-slate-950 leading-none tracking-tight">
-                            {inr(cab.discountedPrice)}
-                          </div>
+                            <div className="text-3xl sm:text-[34px] font-black text-slate-950 leading-none tracking-tight">
+                              {inr(cab.discountedPrice)}
+                            </div>
 
-                          <button
-                            type="button"
-                            onClick={() => handleSelectCabClick(cab)}
-                            className="w-full sm:w-44 mt-2.5 py-2.5 px-6 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs uppercase tracking-wider transition active:scale-95 shadow-md shadow-amber-400/20 border border-amber-300 text-center cursor-pointer whitespace-nowrap"
-                          >
-                            SELECT CAB
-                          </button>
-                        </>
+                            <button
+                              type="button"
+                              onClick={() => handleSelectCabClick(cab)}
+                              className="w-full sm:w-44 mt-2.5 py-2.5 px-6 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs uppercase tracking-wider transition active:scale-95 shadow-md shadow-amber-400/20 border border-amber-300 text-center cursor-pointer whitespace-nowrap"
+                            >
+                              SELECT CAB
+                            </button>
+                          </>
+                        )
                       ) : (
                         <div className="flex flex-col items-start sm:items-end gap-2 w-full sm:w-48">
                           <span className="text-[11px] font-bold text-amber-800 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200 text-left sm:text-right">

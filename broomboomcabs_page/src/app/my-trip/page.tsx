@@ -654,11 +654,11 @@ export default function MyTripPage() {
               </div>
               {detailsModalTrip.amountPaid ? (
                 <div className="flex justify-between text-emerald-700">
-                  <span>Advance Paid:</span>
+                  <span>{Number(detailsModalTrip.remainingAmount || 0) <= 0 ? "Full Paid:" : "Advance Paid:"}</span>
                   <span className="font-bold">₹{detailsModalTrip.amountPaid}</span>
                 </div>
               ) : null}
-              {detailsModalTrip.remainingAmount ? (
+              {Number(detailsModalTrip.remainingAmount || 0) > 0 ? (
                 <div className="flex justify-between text-slate-900 font-bold border-t border-amber-200/60 pt-2">
                   <span>Due to Driver:</span>
                   <span>₹{detailsModalTrip.remainingAmount}</span>
