@@ -23,6 +23,7 @@ import {
   RefreshCw,
   MapPin,
   Loader2,
+  Search,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { BookingModal } from "@/components/BookingModal";
@@ -122,6 +123,19 @@ const HOURLY_PACKAGES = [
   "12 hrs 120 kms",
 ];
 
+/* ------------------------- Limited-time offer timer ----------------------- */
+/* Countdown runs for 3 hours, then automatically restarts the next 3 hours.  */
+const OFFER_CYCLE_SECONDS = 3 * 60 * 60; // 3 hours
+
+const getOfferCycleRemaining = (): number => {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const rem = OFFER_CYCLE_SECONDS - (nowSec % OFFER_CYCLE_SECONDS);
+  return rem <= 0 ? OFFER_CYCLE_SECONDS : rem;
+};
+
+const formatCountdownPart = (value: number): string =>
+  String(value).padStart(2, "0");
+
 /* -------------------------------------------------------------------------- */
 /*                              PURE HELPERS                                  */
 /* -------------------------------------------------------------------------- */
@@ -143,7 +157,7 @@ const formatDisplayDate = (isoStr: string): string => {
     "Jan", "Feb", "Mar", "Apr", "May", "Jun",
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
   ];
-  return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]}...`;
+  return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
 };
 
 const format12Hour = (time24: string): string => {
@@ -308,6 +322,118 @@ const FilterSection: React.FC<{
   </div>
 );
 
+/* --------------------- Limited-Time Offer Banner UI ----------------------- */
+
+const OfferCountdownBanner: React.FC = () => {
+  const [remaining, setRemaining] = useState<number>(OFFER_CYCLE_SECONDS);
+  const [isMobileOpen, setIsMobileOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    // Sync to the live 3-hour cycle (so refreshes don't reset the timer)
+    setRemaining(getOfferCycleRemaining());
+
+    const id = window.setInterval(() => {
+      setRemaining((prev) => (prev <= 1 ? OFFER_CYCLE_SECONDS : prev - 1));
+    }, 1000);
+
+    return () => window.clearInterval(id);
+  }, []);
+
+  const hours = Math.floor(remaining / 3600);
+  const minutes = Math.floor((remaining % 3600) / 60);
+  const seconds = remaining % 60;
+
+  const hStr = formatCountdownPart(hours);
+  const mStr = formatCountdownPart(minutes);
+  const sStr = formatCountdownPart(seconds);
+
+  const timeBox = (value: string, label: string) => (
+    <div className="w-11 h-11 sm:w-12 sm:h-12 md:w-[46px] md:h-[44px] rounded-lg bg-white flex flex-col items-center justify-center shadow-sm">
+      <span className="text-base sm:text-lg md:text-[18px] font-black text-slate-950 leading-none tabular-nums">
+        {value}
+      </span>
+      <span className="mt-0.5 text-[7.5px] sm:text-[8px] font-bold text-slate-500 uppercase tracking-wider leading-none">
+        {label}
+      </span>
+    </div>
+  );
+
+  return (
+    <div className="relative overflow-hidden rounded-xl bg-[#0b1220] border border-slate-800 text-white px-3.5 sm:px-5 py-2.5 md:py-2 shadow-sm">
+      <div className="pointer-events-none absolute -left-16 -top-20 w-48 h-48 rounded-full bg-amber-400/10 blur-3xl" />
+      <div className="pointer-events-none absolute -right-12 -bottom-20 w-48 h-48 rounded-full bg-amber-400/10 blur-3xl" />
+
+      {/* Mobile compact dropdown trigger */}
+      <button
+        type="button"
+        onClick={() => setIsMobileOpen((prev) => !prev)}
+        aria-expanded={isMobileOpen}
+        className="relative flex md:hidden w-full items-center justify-between gap-2 text-left cursor-pointer"
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="shrink-0 inline-flex items-center px-2 py-0.5 rounded bg-amber-400 text-slate-950 text-[9px] font-black uppercase tracking-wider leading-none">
+            Limited Offer
+          </span>
+          <span className="text-xs font-extrabold text-white truncate">
+            Save up to <span className="text-amber-400">₹1000</span>
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <span className="min-w-[88px] text-center px-3 py-1 rounded-md bg-white text-[11px] font-black text-slate-950 tabular-nums tracking-wider shadow-sm">
+            {hStr}:{mStr}:{sStr}
+          </span>
+          {isMobileOpen ? (
+            <ChevronUp className="w-4 h-4 text-amber-400 shrink-0" />
+          ) : (
+            <ChevronDown className="w-4 h-4 text-amber-400 shrink-0" />
+          )}
+        </div>
+      </button>
+
+      {/* Full offer content: collapsible on mobile, always shown & compact on desktop */}
+      <div
+        className={`relative ${
+          isMobileOpen
+            ? "flex mt-2.5 pt-2.5 border-t border-slate-800/90"
+            : "hidden"
+        } md:flex md:mt-0 md:pt-0 md:border-t-0 flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4`}
+      >
+        {/* Left copy */}
+        <div className="min-w-0">
+          <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded bg-amber-400 text-slate-950 text-[9px] font-black uppercase tracking-wider leading-none shadow-sm">
+            Limited Time Offer
+          </span>
+          <h2 className="md:mt-1 text-sm sm:text-base md:text-[17px] font-black text-white leading-tight tracking-tight">
+            Book now and save up to <span className="text-amber-400">₹1000</span> on this trip
+          </h2>
+          <p className="mt-0.5 text-[11px] text-slate-400 font-medium leading-tight">
+            Offer fares are shown on every cab below.
+          </p>
+        </div>
+
+        {/* Right countdown */}
+        <div className="shrink-0 w-full md:w-auto flex flex-col items-center md:items-end justify-center gap-1">
+          <span className="text-[10px] font-semibold text-slate-400 tracking-wide leading-none text-center md:text-right">
+            Offer ends in
+          </span>
+          <div className="flex items-center justify-center gap-1.5 sm:gap-2">
+            {timeBox(hStr, "Hours")}
+            <span className="text-amber-400 font-black text-base sm:text-lg leading-none -mt-1">
+              :
+            </span>
+            {timeBox(mStr, "Min")}
+            <span className="text-amber-400 font-black text-base sm:text-lg leading-none -mt-1">
+              :
+            </span>
+            {timeBox(sStr, "Sec")}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 /* -------------------------------------------------------------------------- */
 /*                                  PAGE                                      */
 /* -------------------------------------------------------------------------- */
@@ -390,6 +516,7 @@ const FleetPageContent: React.FC = () => {
   const [showAddStopModal, setShowAddStopModal] = useState(false);
 
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
   /* ------------------------------ Filters -------------------------------- */
   const [selectedCabTypes, setSelectedCabTypes] = useState<string[]>([]);
@@ -399,7 +526,6 @@ const FleetPageContent: React.FC = () => {
   const [isCabTypeOpen, setIsCabTypeOpen] = useState(true);
   const [isModelOpen, setIsModelOpen] = useState(true);
   const [isFuelOpen, setIsFuelOpen] = useState(true);
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   /* -------------------- Restore state from localStorage ------------------ */
   useEffect(() => {
@@ -1196,7 +1322,7 @@ const FleetPageContent: React.FC = () => {
         roofCarrierFee: 262,
         imageType: "suv",
       },
-            {
+      {
         id: "Innova, Crysta",
         name: "Innova, Crysta",
         modelType: "or similar",
@@ -1390,17 +1516,20 @@ const FleetPageContent: React.FC = () => {
   const handleSearch = () => {
     if (!fromCity.trim()) {
       alert("Please select a pickup location.");
+      setMobileSearchOpen(true);
       setOpenDropdown("from");
       return;
     }
     if (!isHourly && !toCity.trim()) {
       alert("Please select a drop location.");
+      setMobileSearchOpen(true);
       setOpenDropdown("to");
       return;
     }
 
     setOpenDropdown(null);
     setShowAddStopModal(false);
+    setMobileSearchOpen(false);
 
     const trimmedFrom = fromCity.trim();
     const trimmedTo = toCity.trim();
@@ -1490,6 +1619,7 @@ const FleetPageContent: React.FC = () => {
   const handleSelectCabClick = (vehicle: VehicleItem) => {
     if (!hasPickupAndDrop) {
       alert("Please select both pickup and drop locations to view exact prices and book your cab.");
+      setMobileSearchOpen(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
       setOpenDropdown(fromCity ? "to" : "from");
       return;
@@ -1522,6 +1652,8 @@ const FleetPageContent: React.FC = () => {
       dropTime,
       baseFare: vehicle.discountedPrice.toString(),
       discountedPrice: vehicle.discountedPrice.toString(),
+      originalPrice: vehicle.originalPrice.toString(),
+      savings: Math.max(0, vehicle.originalPrice - vehicle.discountedPrice).toString(),
       includedKms: vehicle.includedKms.toString(),
       imageType: vehicle.imageType,
       modelType: vehicle.modelType,
@@ -1575,7 +1707,7 @@ const FleetPageContent: React.FC = () => {
       <img
         src={img.src}
         alt={img.alt}
-        className="w-28 h-16 object-cover rounded-lg drop-shadow-md"
+        className="w-20 h-11 sm:w-28 sm:h-16 object-cover rounded-lg drop-shadow-md"
         loading="lazy"
       />
     );
@@ -1661,300 +1793,344 @@ const FleetPageContent: React.FC = () => {
       />
 
       {/* ================================================================== */}
-      {/* 2. SEARCH STRIP (Adaptive based on trip type)                       */}
+      {/* 2. SEARCH STRIP (Collapsible dropdown on mobile, full on desktop)  */}
       {/* ================================================================== */}
       <section className="relative bg-white text-slate-800 border-b border-slate-200">
-        <div className="relative max-w-[1200px] mx-auto px-4 sm:px-6 py-1.5">
+        <div className="relative max-w-[1200px] mx-auto px-3 sm:px-6 py-1.5">
           <div
             ref={searchStripRef}
-            className="rounded-2xl lg:rounded-xl bg-slate-50 border border-slate-200 shadow-sm p-2 sm:p-1.5 grid grid-cols-2 md:grid-cols-4 lg:flex lg:flex-nowrap items-center w-full gap-1.5 lg:gap-0"
+            className="rounded-2xl lg:rounded-xl bg-slate-50 border border-slate-200 shadow-sm p-2 sm:p-1.5 w-full"
           >
-            {/* 1. TRIP TYPE */}
-            <div className="col-span-2 md:col-span-2 lg:flex-1 min-w-0 lg:min-w-[145px] bg-white lg:bg-transparent border border-slate-200 lg:border-0 lg:border-r border-slate-200 px-3.5 py-2 cursor-pointer group rounded-xl lg:rounded-lg hover:bg-white transition-colors relative">
-              <FieldLabel>TRIP TYPE</FieldLabel>
-              <div className="relative flex items-center justify-between gap-1 font-bold text-slate-900 text-xs sm:text-[13px] mt-0.5 group-hover:text-amber-600 transition">
-                <span className="truncate">{tripType}</span>
-                <ChevronDown className="w-3.5 h-3.5 text-amber-500 shrink-0 pointer-events-none" />
-                <select
-                  value={tripType}
-                  onChange={(e) => setTripType(e.target.value)}
-                  className="absolute inset-0 opacity-0 cursor-pointer w-full h-full bg-white text-slate-900"
-                  aria-label="Trip type"
-                >
-                  {TRIP_TYPES.map((t) => (
-                    <option key={t} value={t} className="bg-white text-slate-900 font-medium py-1">
-                      {t}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {/* 2. FROM / PICKUP LOCATION */}
-            <div
-              onClick={() => setOpenDropdown((prev) => (prev === "from" ? null : "from"))}
-              className="col-span-1 lg:flex-1 min-w-0 lg:min-w-[110px] bg-white lg:bg-transparent border border-slate-200 lg:border-0 lg:border-r border-slate-200 px-3.5 py-2 rounded-xl lg:rounded-lg hover:bg-white transition-colors relative cursor-pointer"
+            {/* Mobile-only dropdown trigger bar */}
+            <button
+              type="button"
+              onClick={() => setMobileSearchOpen((v) => !v)}
+              aria-expanded={mobileSearchOpen}
+              aria-label="Toggle search details"
+              className="flex md:hidden w-full items-center justify-between gap-2 px-1.5 py-1 text-left cursor-pointer"
             >
-              <FieldLabel>{isHourly ? "PICKUP LOCATION" : "FROM"}</FieldLabel>
-              <div className="flex items-center justify-between font-bold text-slate-900 text-xs sm:text-[13px] mt-0.5 group-hover:text-amber-600 transition truncate">
-                <span className="truncate">{fromCity || "Pickup Location"}</span>
-                <ChevronDown className="w-3.5 h-3.5 text-amber-500 shrink-0 ml-1" />
-              </div>
-              {openDropdown === "from" && (
-                <CitySearchPopover
-                  title={isHourly ? "Select Pickup Location" : "Select Pickup Location"}
-                  placeholder="Search city, town, landmark across India..."
-                  selected={fromCity}
-                  align="left"
-                  onSelect={(name, _st, coords) => {
-                    setFromCity(name);
-                    if (coords) setPickupCoords(coords);
-                    else setPickupCoords(null);
-                  }}
-                  onClose={() => setOpenDropdown(null)}
-                />
-              )}
-            </div>
-
-            {/* 3. TO (city) OR PACKAGE (hourly) */}
-            {!isHourly ? (
-              <div
-                onClick={() => setOpenDropdown((prev) => (prev === "to" ? null : "to"))}
-                className="col-span-1 lg:flex-1 min-w-0 lg:min-w-[110px] bg-white lg:bg-transparent border border-slate-200 lg:border-0 lg:border-r border-slate-200 px-3.5 py-2 rounded-xl lg:rounded-lg hover:bg-white transition-colors relative cursor-pointer"
-              >
-                <FieldLabel>TO</FieldLabel>
-                <div className="flex items-center justify-between font-bold text-slate-900 text-xs sm:text-[13px] mt-0.5 group-hover:text-amber-600 transition truncate">
-                  <span className="truncate">{toCity || "Select City"}</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-amber-500 shrink-0 ml-1" />
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Search className="w-4 h-4 text-slate-500 shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-sm font-bold text-slate-900 truncate">
+                    {hasPickupAndDrop
+                      ? isHourly
+                        ? `${fromCity} • ${hourlyPackage}`
+                        : `${fromCity} → ${toCity}`
+                      : "Search Cabs & Route"}
+                  </div>
+                  <div className="text-[11px] font-medium text-slate-500 truncate">
+                    {tripType} • {formatDisplayDate(pickupDateIso)} • {pickupTime}
+                  </div>
                 </div>
-                {openDropdown === "to" && (
-                  <CitySearchPopover
-                    title="Select Destination Location"
-                    placeholder="Search destination city, town or place..."
-                    selected={toCity}
-                    align="left"
-                    onSelect={(name, _st, coords) => {
-                      setToCity(name);
-                      if (coords) setDropCoords(coords);
-                      else setDropCoords(null);
-                    }}
-                    onClose={() => setOpenDropdown(null)}
-                  />
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                  {mobileSearchOpen ? "Hide" : "Edit"}
+                </span>
+                {mobileSearchOpen ? (
+                  <ChevronUp className="w-4 h-4 text-slate-400 hover:text-amber-500 shrink-0" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-slate-400 hover:text-amber-500 shrink-0" />
                 )}
               </div>
-            ) : (
-              <div className="col-span-1 lg:flex-1 min-w-0 lg:min-w-[140px] bg-white lg:bg-transparent border border-slate-200 lg:border-0 lg:border-r border-slate-200 px-3.5 py-2 rounded-xl lg:rounded-lg hover:bg-white transition-colors relative">
-                <FieldLabel>PACKAGE</FieldLabel>
+            </button>
+
+            {/* Search fields: collapsible on mobile, always visible on md+ */}
+            <div
+              className={`${
+                mobileSearchOpen
+                  ? "grid grid-cols-2 gap-1.5 mt-2 pt-2 border-t border-slate-200/80"
+                  : "hidden"
+              } md:grid md:grid-cols-4 md:gap-1.5 md:mt-0 md:pt-0 md:border-t-0 lg:flex lg:flex-nowrap items-center w-full lg:gap-0`}
+            >
+              {/* 1. TRIP TYPE */}
+              <div className="col-span-2 md:col-span-2 lg:flex-1 min-w-0 lg:min-w-[145px] bg-white lg:bg-transparent border border-slate-200 lg:border-0 lg:border-r border-slate-200 px-3.5 py-2 cursor-pointer group rounded-xl lg:rounded-lg hover:bg-white transition-colors relative">
+                <FieldLabel>TRIP TYPE</FieldLabel>
                 <div className="relative flex items-center justify-between gap-1 font-bold text-slate-900 text-xs sm:text-[13px] mt-0.5 group-hover:text-amber-600 transition">
-                  <span className="truncate">{hourlyPackage}</span>
+                  <span className="truncate">{tripType}</span>
                   <ChevronDown className="w-3.5 h-3.5 text-amber-500 shrink-0 pointer-events-none" />
                   <select
-                    value={hourlyPackage}
-                    onChange={(e) => setHourlyPackage(e.target.value)}
-                    className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-                    aria-label="Hourly package"
+                    value={tripType}
+                    onChange={(e) => setTripType(e.target.value)}
+                    className="absolute inset-0 opacity-0 cursor-pointer w-full h-full bg-white text-slate-900"
+                    aria-label="Trip type"
                   >
-                    {(hourlyPackagesList.includes(hourlyPackage)
-                      ? hourlyPackagesList
-                      : [hourlyPackage, ...hourlyPackagesList]
-                    ).map((p) => (
-                      <option key={p} value={p}>
-                        {p}
+                    {TRIP_TYPES.map((t) => (
+                      <option key={t} value={t} className="bg-white text-slate-900 font-medium py-1">
+                        {t}
                       </option>
                     ))}
                   </select>
                 </div>
               </div>
-            )}
 
-            {/* 4. ADD STOPS */}
-            <div className="col-span-2 md:col-span-4 lg:col-span-1 lg:shrink-0 px-3 py-1.5 lg:py-2 lg:border-r border-slate-200 flex items-center justify-center relative self-center">
-              <span className="absolute -top-1 left-2.5 px-1.5 py-px rounded-full bg-pink-600 text-white text-[8px] font-black uppercase shadow-sm z-10">
-                new
-              </span>
-              <button
-                type="button"
-                onClick={() => setShowAddStopModal((v) => !v)}
-                className="px-2.5 py-1 rounded-full border border-amber-300 bg-amber-50 text-amber-700 font-bold text-[10px] hover:bg-amber-100 flex items-center gap-1 transition active:scale-95 whitespace-nowrap"
+              {/* 2. FROM / PICKUP LOCATION */}
+              <div
+                onClick={() => setOpenDropdown((prev) => (prev === "from" ? null : "from"))}
+                className="col-span-1 lg:flex-1 min-w-0 lg:min-w-[110px] bg-white lg:bg-transparent border border-slate-200 lg:border-0 lg:border-r border-slate-200 px-3 sm:px-3.5 py-2 rounded-xl lg:rounded-lg hover:bg-white transition-colors relative cursor-pointer"
               >
-                <Plus className="w-2.5 h-2.5 stroke-[2.5]" />
-                <span>{viaStops.length > 0 ? `${viaStops.length} Stop${viaStops.length > 1 ? "s" : ""}` : "ADD STOPS"}</span>
-              </button>
+                <FieldLabel>{isHourly ? "PICKUP LOCATION" : "FROM"}</FieldLabel>
+                <div className="flex items-center justify-between font-bold text-slate-900 text-xs sm:text-[13px] mt-0.5 group-hover:text-amber-600 transition truncate">
+                  <span className="truncate">{fromCity || "Pickup Location"}</span>
+                  <ChevronDown className="w-3.5 h-3.5 text-amber-500 shrink-0 ml-1" />
+                </div>
+                {openDropdown === "from" && (
+                  <CitySearchPopover
+                    title={isHourly ? "Select Pickup Location" : "Select Pickup Location"}
+                    placeholder="Search city, town, landmark across India..."
+                    selected={fromCity}
+                    align="left"
+                    onSelect={(name, _st, coords) => {
+                      setFromCity(name);
+                      if (coords) setPickupCoords(coords);
+                      else setPickupCoords(null);
+                    }}
+                    onClose={() => setOpenDropdown(null)}
+                  />
+                )}
+              </div>
 
-              {showAddStopModal && (
-                <div className="absolute top-full left-1/2 -translate-x-1/2 lg:left-0 lg:translate-x-0 mt-2 w-64 bg-white text-slate-900 rounded-xl shadow-2xl ring-1 ring-slate-200/80 z-50 p-3.5 text-xs animate-in fade-in duration-150">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                    <span className="font-bold text-slate-900">Add Via Stops</span>
-                    <button
-                      type="button"
-                      onClick={() => setShowAddStopModal(false)}
-                      className="text-slate-400 hover:text-slate-600"
-                      aria-label="Close"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
+              {/* 3. TO (city) OR PACKAGE (hourly) */}
+              {!isHourly ? (
+                <div
+                  onClick={() => setOpenDropdown((prev) => (prev === "to" ? null : "to"))}
+                  className="col-span-1 lg:flex-1 min-w-0 lg:min-w-[110px] bg-white lg:bg-transparent border border-slate-200 lg:border-0 lg:border-r border-slate-200 px-3 sm:px-3.5 py-2 rounded-xl lg:rounded-lg hover:bg-white transition-colors relative cursor-pointer"
+                >
+                  <FieldLabel>TO</FieldLabel>
+                  <div className="flex items-center justify-between font-bold text-slate-900 text-xs sm:text-[13px] mt-0.5 group-hover:text-amber-600 transition truncate">
+                    <span className="truncate">{toCity || "Select City"}</span>
+                    <ChevronDown className="w-3.5 h-3.5 text-amber-500 shrink-0 ml-1" />
                   </div>
-
-                  <form onSubmit={handleAddStop} className="flex gap-1.5 mt-2.5">
-                    <input
-                      type="text"
-                      value={newStopInput}
-                      onChange={(e) => setNewStopInput(e.target.value)}
-                      placeholder="e.g. Surat, Lonavala"
-                      className="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
+                  {openDropdown === "to" && (
+                    <CitySearchPopover
+                      title="Select Destination Location"
+                      placeholder="Search destination city, town or place..."
+                      selected={toCity}
+                      align="left"
+                      onSelect={(name, _st, coords) => {
+                        setToCity(name);
+                        if (coords) setDropCoords(coords);
+                        else setDropCoords(null);
+                      }}
+                      onClose={() => setOpenDropdown(null)}
                     />
-                    <button
-                      type="submit"
-                      className="px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-bold text-xs hover:bg-amber-300 active:scale-95 transition"
-                    >
-                      Add
-                    </button>
-                  </form>
-
-                  {viaStops.length > 0 && (
-                    <div className="mt-2.5 space-y-1">
-                      {viaStops.map((stop) => (
-                        <div
-                          key={stop}
-                          className="flex items-center justify-between px-2 py-1 rounded bg-amber-50 border border-amber-200 text-slate-800 text-[11px]"
-                        >
-                          <span className="font-bold">{stop}</span>
-                          <button
-                            type="button"
-                            onClick={() => removeStop(stop)}
-                            className="text-red-500 hover:text-red-700"
-                            aria-label={`Remove ${stop}`}
-                          >
-                            <X className="w-3 h-3" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
                   )}
                 </div>
+              ) : (
+                <div className="col-span-1 lg:flex-1 min-w-0 lg:min-w-[140px] bg-white lg:bg-transparent border border-slate-200 lg:border-0 lg:border-r border-slate-200 px-3 sm:px-3.5 py-2 rounded-xl lg:rounded-lg hover:bg-white transition-colors relative">
+                  <FieldLabel>PACKAGE</FieldLabel>
+                  <div className="relative flex items-center justify-between gap-1 font-bold text-slate-900 text-xs sm:text-[13px] mt-0.5 group-hover:text-amber-600 transition">
+                    <span className="truncate">{hourlyPackage}</span>
+                    <ChevronDown className="w-3.5 h-3.5 text-amber-500 shrink-0 pointer-events-none" />
+                    <select
+                      value={hourlyPackage}
+                      onChange={(e) => setHourlyPackage(e.target.value)}
+                      className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                      aria-label="Hourly package"
+                    >
+                      {(hourlyPackagesList.includes(hourlyPackage)
+                        ? hourlyPackagesList
+                        : [hourlyPackage, ...hourlyPackagesList]
+                      ).map((p) => (
+                        <option key={p} value={p}>
+                          {p}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
               )}
-            </div>
 
-            {/* 5. PICK-UP DATE */}
-            <div
-              onClick={() => openPicker(pickupDateRef)}
-              className="col-span-1 lg:flex-1 min-w-0 lg:min-w-[125px] bg-white lg:bg-transparent border border-slate-200 lg:border-0 lg:border-r border-slate-200 px-3.5 py-2 cursor-pointer group rounded-xl lg:rounded-lg hover:bg-white transition-colors relative"
-            >
-              <FieldLabel>PICK-UP DATE</FieldLabel>
-              <div className="font-bold text-slate-900 text-xs sm:text-[13px] mt-0.5 group-hover:text-amber-600 transition truncate">
-                <span>{formatDisplayDate(pickupDateIso)}</span>
-              </div>
-              <input
-                ref={pickupDateRef}
-                type="date"
-                min={getTodayStr()}
-                value={pickupDateIso}
-                onChange={(e) => {
-                  if (e.target.value) {
-                    setPickupDateIso(e.target.value);
-                    if (e.target.value === getTodayStr() && isTimeInPastForToday(pickupTime, e.target.value)) {
-                      setPickupTime(getCurrentTimeStr());
-                    }
-                    if (dropDateIso < e.target.value) setDropDateIso(e.target.value);
-                  }
-                }}
-                className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-                aria-label="Pick-up date"
-              />
-            </div>
-
-            {/* 6. PICK-UP TIME */}
-            <div
-              onClick={() => openPicker(pickupTimeRef)}
-              className="col-span-1 lg:flex-1 min-w-0 lg:min-w-[120px] bg-white lg:bg-transparent border border-slate-200 lg:border-0 lg:border-r border-slate-200 px-3.5 py-2 cursor-pointer group rounded-xl lg:rounded-lg hover:bg-white transition-colors relative"
-            >
-              <FieldLabel icon={<Clock className="w-2.5 h-2.5 text-amber-500" />}>
-                PICK-UP TIME
-              </FieldLabel>
-              <div className="flex items-center justify-between gap-1 font-bold text-slate-900 text-xs sm:text-[13px] mt-0.5 group-hover:text-amber-600 transition">
-                <span className="truncate">{pickupTime}</span>
-                <Clock className="w-3.5 h-3.5 text-amber-500 shrink-0 opacity-80 group-hover:opacity-100" />
-              </div>
-              <input
-                ref={pickupTimeRef}
-                type="time"
-                min={pickupDateIso === getTodayStr() ? getCurrentTime24() : undefined}
-                value={format24Hour(pickupTime)}
-                onChange={(e) => {
-                  if (e.target.value) {
-                    if (pickupDateIso === getTodayStr() && e.target.value < getCurrentTime24()) {
-                      setPickupTime(getCurrentTimeStr());
-                    } else {
-                      setPickupTime(format12Hour(e.target.value));
-                    }
-                  }
-                }}
-                className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-                aria-label="Pick-up time timer"
-              />
-            </div>
-
-            {/* 7 & 8. RETURN DATE / RETURN TIME — only for round-trip */}
-            {isRoundTrip && (
-              <>
-                <div
-                  onClick={() => openPicker(dropDateRef)}
-                  className="col-span-1 lg:flex-1 min-w-0 lg:min-w-[125px] bg-white lg:bg-transparent border border-slate-200 lg:border-0 lg:border-r border-slate-200 px-3.5 py-2 cursor-pointer group rounded-xl lg:rounded-lg hover:bg-white transition-colors relative"
+              {/* 4. ADD STOPS */}
+              <div className="col-span-2 md:col-span-4 lg:col-span-1 lg:shrink-0 px-3 py-1.5 lg:py-2 lg:border-r border-slate-200 flex items-center justify-center relative self-center">
+                <span className="absolute -top-1 left-2.5 px-1.5 py-px rounded-full bg-pink-600 text-white text-[8px] font-black uppercase shadow-sm z-10">
+                  new
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowAddStopModal((v) => !v)}
+                  className="px-2.5 py-1 rounded-full border border-amber-300 bg-amber-50 text-amber-700 font-bold text-[10px] hover:bg-amber-100 flex items-center gap-1 transition active:scale-95 whitespace-nowrap"
                 >
-                  <FieldLabel>RETURN DATE</FieldLabel>
-                  <div className="font-bold text-slate-900 text-xs sm:text-[13px] mt-0.5 group-hover:text-amber-600 transition truncate">
-                    <span>{formatDisplayDate(dropDateIso)}</span>
-                  </div>
-                  <input
-                    ref={dropDateRef}
-                    type="date"
-                    value={dropDateIso}
-                    min={pickupDateIso || getTodayStr()}
-                    onChange={(e) => {
-                      if (e.target.value && e.target.value >= (pickupDateIso || getTodayStr())) {
-                        setDropDateIso(e.target.value);
-                      }
-                    }}
-                    className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-                    aria-label="Return date"
-                  />
-                </div>
+                  <Plus className="w-2.5 h-2.5 stroke-[2.5]" />
+                  <span>{viaStops.length > 0 ? `${viaStops.length} Stop${viaStops.length > 1 ? "s" : ""}` : "ADD STOPS"}</span>
+                </button>
 
-                <div
-                  onClick={() => openPicker(dropTimeRef)}
-                  className="col-span-1 lg:flex-1 min-w-0 lg:min-w-[130px] bg-white lg:bg-transparent border border-slate-200 lg:border-0 px-3.5 py-2 cursor-pointer group rounded-xl lg:rounded-lg hover:bg-white transition-colors relative pr-2"
-                >
-                  <FieldLabel icon={<Clock className="w-2.5 h-2.5 text-amber-500" />}>
-                    RETURN TIME
-                  </FieldLabel>
-                  <div className="flex items-center justify-between gap-1 font-bold text-slate-700 text-xs sm:text-[13px] mt-0.5 group-hover:text-amber-600 transition">
-                    <span className="truncate">{dropTime}</span>
-                    <Clock className="w-3.5 h-3.5 text-amber-500 shrink-0 opacity-80 group-hover:opacity-100" />
-                  </div>
-                  <input
-                    ref={dropTimeRef}
-                    type="time"
-                    value={format24Hour(dropTime)}
-                    onChange={(e) => {
-                      if (e.target.value) setDropTime(`till ${format12Hour(e.target.value)}`);
-                    }}
-                    className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-                    aria-label="Return time timer"
-                  />
-                </div>
-              </>
-            )}
+                {showAddStopModal && (
+                  <div className="absolute top-full left-1/2 -translate-x-1/2 lg:left-0 lg:translate-x-0 mt-2 w-64 bg-white text-slate-900 rounded-xl shadow-2xl ring-1 ring-slate-200/80 z-50 p-3.5 text-xs animate-in fade-in duration-150">
+                    <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+                      <span className="font-bold text-slate-900">Add Via Stops</span>
+                      <button
+                        type="button"
+                        onClick={() => setShowAddStopModal(false)}
+                        className="text-slate-400 hover:text-slate-600"
+                        aria-label="Close"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
 
-            {/* 9. SEARCH */}
-            <div className="col-span-2 md:col-span-4 lg:col-span-1 lg:shrink-0 w-full lg:w-auto mt-1 lg:mt-0">
-              <button
-                type="button"
-                onClick={handleSearch}
-                className="w-full lg:w-auto lg:ml-2 py-3 px-7 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs uppercase tracking-wider shadow-md shadow-amber-400/20 transition active:scale-95 border border-amber-300 flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
+                    <form onSubmit={handleAddStop} className="flex gap-1.5 mt-2.5">
+                      <input
+                        type="text"
+                        value={newStopInput}
+                        onChange={(e) => setNewStopInput(e.target.value)}
+                        placeholder="e.g. Surat, Lonavala"
+                        className="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
+                      />
+                      <button
+                        type="submit"
+                        className="px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-bold text-xs hover:bg-amber-300 active:scale-95 transition"
+                      >
+                        Add
+                      </button>
+                    </form>
+
+                    {viaStops.length > 0 && (
+                      <div className="mt-2.5 space-y-1">
+                        {viaStops.map((stop) => (
+                          <div
+                            key={stop}
+                            className="flex items-center justify-between px-2 py-1 rounded bg-amber-50 border border-amber-200 text-slate-800 text-[11px]"
+                          >
+                            <span className="font-bold">{stop}</span>
+                            <button
+                              type="button"
+                              onClick={() => removeStop(stop)}
+                              className="text-red-500 hover:text-red-700"
+                              aria-label={`Remove ${stop}`}
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* 5. PICK-UP DATE */}
+              <div
+                onClick={() => openPicker(pickupDateRef)}
+                className="col-span-1 lg:flex-1 min-w-0 lg:min-w-[125px] bg-white lg:bg-transparent border border-slate-200 lg:border-0 lg:border-r border-slate-200 px-3 sm:px-3.5 py-2 cursor-pointer group rounded-xl lg:rounded-lg hover:bg-white transition-colors relative"
               >
-                <span>SEARCH</span>
-                <ArrowRight className="w-3.5 h-3.5 stroke-[3]" />
-              </button>
+                <FieldLabel>PICK-UP DATE</FieldLabel>
+                <div className="font-bold text-slate-900 text-xs sm:text-[13px] mt-0.5 group-hover:text-amber-600 transition truncate">
+                  <span>{formatDisplayDate(pickupDateIso)}</span>
+                </div>
+                <input
+                  ref={pickupDateRef}
+                  type="date"
+                  min={getTodayStr()}
+                  value={pickupDateIso}
+                  onChange={(e) => {
+                    if (e.target.value) {
+                      setPickupDateIso(e.target.value);
+                      if (e.target.value === getTodayStr() && isTimeInPastForToday(pickupTime, e.target.value)) {
+                        setPickupTime(getCurrentTimeStr());
+                      }
+                      if (dropDateIso < e.target.value) setDropDateIso(e.target.value);
+                    }
+                  }}
+                  className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                  aria-label="Pick-up date"
+                />
+              </div>
+
+              {/* 6. PICK-UP TIME */}
+              <div
+                onClick={() => openPicker(pickupTimeRef)}
+                className="col-span-1 lg:flex-1 min-w-0 lg:min-w-[120px] bg-white lg:bg-transparent border border-slate-200 lg:border-0 lg:border-r border-slate-200 px-3 sm:px-3.5 py-2 cursor-pointer group rounded-xl lg:rounded-lg hover:bg-white transition-colors relative"
+              >
+                <FieldLabel icon={<Clock className="w-2.5 h-2.5 text-amber-500" />}>
+                  PICK-UP TIME
+                </FieldLabel>
+                <div className="flex items-center justify-between gap-1 font-bold text-slate-900 text-xs sm:text-[13px] mt-0.5 group-hover:text-amber-600 transition">
+                  <span className="truncate">{pickupTime}</span>
+                  <Clock className="w-3.5 h-3.5 text-amber-500 shrink-0 opacity-80 group-hover:opacity-100" />
+                </div>
+                <input
+                  ref={pickupTimeRef}
+                  type="time"
+                  min={pickupDateIso === getTodayStr() ? getCurrentTime24() : undefined}
+                  value={format24Hour(pickupTime)}
+                  onChange={(e) => {
+                    if (e.target.value) {
+                      if (pickupDateIso === getTodayStr() && e.target.value < getCurrentTime24()) {
+                        setPickupTime(getCurrentTimeStr());
+                      } else {
+                        setPickupTime(format12Hour(e.target.value));
+                      }
+                    }
+                  }}
+                  className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                  aria-label="Pick-up time timer"
+                />
+              </div>
+
+              {/* 7 & 8. RETURN DATE / RETURN TIME — only for round-trip */}
+              {isRoundTrip && (
+                <>
+                  <div
+                    onClick={() => openPicker(dropDateRef)}
+                    className="col-span-1 lg:flex-1 min-w-0 lg:min-w-[125px] bg-white lg:bg-transparent border border-slate-200 lg:border-0 lg:border-r border-slate-200 px-3 sm:px-3.5 py-2 cursor-pointer group rounded-xl lg:rounded-lg hover:bg-white transition-colors relative"
+                  >
+                    <FieldLabel>RETURN DATE</FieldLabel>
+                    <div className="font-bold text-slate-900 text-xs sm:text-[13px] mt-0.5 group-hover:text-amber-600 transition truncate">
+                      <span>{formatDisplayDate(dropDateIso)}</span>
+                    </div>
+                    <input
+                      ref={dropDateRef}
+                      type="date"
+                      value={dropDateIso}
+                      min={pickupDateIso || getTodayStr()}
+                      onChange={(e) => {
+                        if (e.target.value && e.target.value >= (pickupDateIso || getTodayStr())) {
+                          setDropDateIso(e.target.value);
+                        }
+                      }}
+                      className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                      aria-label="Return date"
+                    />
+                  </div>
+
+                  <div
+                    onClick={() => openPicker(dropTimeRef)}
+                    className="col-span-1 lg:flex-1 min-w-0 lg:min-w-[130px] bg-white lg:bg-transparent border border-slate-200 lg:border-0 px-3 sm:px-3.5 py-2 cursor-pointer group rounded-xl lg:rounded-lg hover:bg-white transition-colors relative pr-2"
+                  >
+                    <FieldLabel icon={<Clock className="w-2.5 h-2.5 text-amber-500" />}>
+                      RETURN TIME
+                    </FieldLabel>
+                    <div className="flex items-center justify-between gap-1 font-bold text-slate-700 text-xs sm:text-[13px] mt-0.5 group-hover:text-amber-600 transition">
+                      <span className="truncate">{dropTime}</span>
+                      <Clock className="w-3.5 h-3.5 text-amber-500 shrink-0 opacity-80 group-hover:opacity-100" />
+                    </div>
+                    <input
+                      ref={dropTimeRef}
+                      type="time"
+                      value={format24Hour(dropTime)}
+                      onChange={(e) => {
+                        if (e.target.value) setDropTime(`till ${format12Hour(e.target.value)}`);
+                      }}
+                      className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                      aria-label="Return time timer"
+                    />
+                  </div>
+                </>
+              )}
+
+              {/* 9. SEARCH */}
+              <div className="col-span-2 md:col-span-4 lg:col-span-1 lg:shrink-0 w-full lg:w-auto mt-1 lg:mt-0">
+                <button
+                  type="button"
+                  onClick={handleSearch}
+                  className="w-full lg:w-auto lg:ml-2 py-3 px-7 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs uppercase tracking-wider shadow-md shadow-amber-400/20 transition active:scale-95 border border-amber-300 flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
+                >
+                  <span>SEARCH</span>
+                  <ArrowRight className="w-3.5 h-3.5 stroke-[3]" />
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -1965,10 +2141,10 @@ const FleetPageContent: React.FC = () => {
       {/* ================================================================== */}
       <div
         ref={resultsRef}
-        className="max-w-[1200px] w-full mx-auto px-4 sm:px-6 pt-1 pb-6 flex flex-col md:flex-row items-start gap-4"
+        className="max-w-[1200px] w-full mx-auto px-3 sm:px-6 pt-1 pb-20 sm:pb-8 flex flex-col md:flex-row items-start gap-3 sm:gap-4"
       >
-        {/* ----------------------------- FILTERS ---------------------------- */}
-        <aside className="w-full md:w-[250px] md:sticky md:top-4 bg-white rounded-xl border border-slate-200/90 shadow-sm p-3.5 sm:p-4 shrink-0 text-slate-800 self-start">
+        {/* ----------------------------- FILTERS (Desktop/Laptop only) ------- */}
+        <aside className="hidden md:block w-full md:w-[250px] md:sticky md:top-4 bg-white rounded-xl border border-slate-200/90 shadow-sm p-3.5 sm:p-4 shrink-0 text-slate-800 self-start">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="w-4 h-4 text-slate-500" />
@@ -1979,33 +2155,18 @@ const FleetPageContent: React.FC = () => {
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-2">
-              {activeFilters.length > 0 && (
-                <button
-                  type="button"
-                  onClick={clearAllFilters}
-                  className="text-[10px] font-bold text-slate-400 uppercase tracking-wider hover:text-slate-800"
-                >
-                  CLEAR ALL
-                </button>
-              )}
+            {activeFilters.length > 0 && (
               <button
                 type="button"
-                onClick={() => setMobileFiltersOpen((v) => !v)}
-                aria-expanded={mobileFiltersOpen}
-                aria-label="Toggle filters"
-                className="md:hidden text-slate-400 hover:text-amber-500"
+                onClick={clearAllFilters}
+                className="text-[10px] font-bold text-slate-400 uppercase tracking-wider hover:text-slate-800"
               >
-                {mobileFiltersOpen ? (
-                  <ChevronUp className="w-4 h-4" />
-                ) : (
-                  <ChevronDown className="w-4 h-4" />
-                )}
+                CLEAR ALL
               </button>
-            </div>
+            )}
           </div>
 
-          <div className={`${mobileFiltersOpen ? "block" : "hidden"} md:block`}>
+          <div className="block">
             <FilterSection
               title="Cab Type"
               open={isCabTypeOpen}
@@ -2064,25 +2225,28 @@ const FleetPageContent: React.FC = () => {
 
         {/* ----------------------------- RESULTS ---------------------------- */}
         <div className="flex-1 w-full min-w-0 space-y-3">
-          <div className="relative overflow-hidden rounded-xl bg-amber-50/50 border border-amber-200/60 text-slate-800 px-4 sm:px-6 py-2.5 shadow-sm">
+          {/* LIMITED TIME OFFER BANNER */}
+          <OfferCountdownBanner />
+
+          <div className="relative overflow-hidden rounded-xl bg-amber-50/50 border border-amber-200/60 text-slate-800 px-3 sm:px-6 py-2.5 shadow-sm">
             <div className="pointer-events-none absolute -right-10 -top-12 w-44 h-44 rounded-full bg-amber-400/10 blur-2xl" />
-            <div className="relative flex items-center justify-between gap-4">
-              <div className="grid grid-cols-3 w-full max-w-2xl text-center text-[10px] sm:text-xs font-bold divide-x divide-amber-200/50">
-                <div className="flex items-center justify-center gap-2 px-1">
-                  <span className="w-6 h-6 shrink-0 rounded-full bg-amber-100 ring-1 ring-amber-200 flex items-center justify-center text-amber-600">
-                    <Shield className="w-3 h-3" />
+            <div className="relative flex items-center justify-between gap-3 sm:gap-4">
+              <div className="grid grid-cols-3 w-full max-w-2xl text-center text-[9px] sm:text-xs font-bold divide-x divide-amber-200/50">
+                <div className="flex items-center justify-center gap-1.5 sm:gap-2 px-1">
+                  <span className="w-5 h-5 sm:w-6 sm:h-6 shrink-0 rounded-full bg-amber-100 ring-1 ring-amber-200 flex items-center justify-center text-amber-600">
+                    <Shield className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                   </span>
                   <span className="leading-tight text-slate-700">Trusted Drivers</span>
                 </div>
-                <div className="flex items-center justify-center gap-2 px-1">
-                  <span className="w-6 h-6 shrink-0 rounded-full bg-amber-100 ring-1 ring-amber-200 flex items-center justify-center text-amber-600">
-                    <Check className="w-3 h-3 stroke-[3]" />
+                <div className="flex items-center justify-center gap-1.5 sm:gap-2 px-1">
+                  <span className="w-5 h-5 sm:w-6 sm:h-6 shrink-0 rounded-full bg-amber-100 ring-1 ring-amber-200 flex items-center justify-center text-amber-600">
+                    <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />
                   </span>
                   <span className="leading-tight text-slate-700">Clean Cabs</span>
                 </div>
-                <div className="flex items-center justify-center gap-2 px-1">
-                  <span className="w-6 h-6 shrink-0 rounded-full bg-amber-100 ring-1 ring-amber-200 flex items-center justify-center text-amber-600">
-                    <Clock className="w-3 h-3" />
+                <div className="flex items-center justify-center gap-1.5 sm:gap-2 px-1">
+                  <span className="w-5 h-5 sm:w-6 sm:h-6 shrink-0 rounded-full bg-amber-100 ring-1 ring-amber-200 flex items-center justify-center text-amber-600">
+                    <Clock className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                   </span>
                   <span className="leading-tight text-slate-700">On-Time Pickup</span>
                 </div>
@@ -2111,8 +2275,6 @@ const FleetPageContent: React.FC = () => {
                         <strong className="text-slate-900 font-extrabold">{routeMeta.kms.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km</strong>{" "}
                         {isHourly ? "package distance" : "road distance"}
                         {isRoundTrip ? " (Round-Trip)" : !isHourly ? " (One-Way)" : ""}
-                        {" • "}
-                        <span className="font-bold text-slate-800">{routeMeta.hours} hr(s) approx time</span>
                       </>
                     ) : (
                       <span>Rates as per included kilometers</span>
@@ -2183,150 +2345,202 @@ const FleetPageContent: React.FC = () => {
                 </button>
               </div>
             ) : (
-              filteredVehicles.map((cab) => (
-                <article
-                  key={cab.id}
-                  className="group bg-white rounded-xl border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_20px_-12px_rgba(15,23,42,0.25)] hover:border-amber-300 transition-all duration-200 overflow-hidden"
-                >
-                  <div className="p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center gap-3 sm:gap-4">
-                    <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
-                      <div className="w-24 sm:w-28 h-20 shrink-0 rounded-lg bg-gradient-to-br from-amber-50 via-amber-100/60 to-yellow-100/80 ring-1 ring-amber-200/80 flex flex-col items-center justify-center p-1.5 group-hover:scale-[1.02] transition-transform duration-200">
-                        {renderVehicleIllustration(cab.imageType)}
+              filteredVehicles.map((cab) => {
+                const savings = Math.max(0, cab.originalPrice - cab.discountedPrice);
+                const canSelectCard = hasPickupAndDrop && !isCalculatingPrices;
+                return (
+                  <article
+                    key={cab.id}
+                    onClick={canSelectCard ? () => handleSelectCabClick(cab) : undefined}
+                    onKeyDown={
+                      canSelectCard
+                        ? (e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              handleSelectCabClick(cab);
+                            }
+                          }
+                        : undefined
+                    }
+                    role={canSelectCard ? "button" : undefined}
+                    tabIndex={canSelectCard ? 0 : undefined}
+                    className={`relative group bg-white rounded-xl border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_20px_-12px_rgba(15,23,42,0.25)] hover:border-amber-300 transition-all duration-200 overflow-hidden ${
+                      canSelectCard ? "cursor-pointer active:scale-[0.995]" : ""
+                    }`}
+                  >
+                    {/* Top-right savings corner badge (Mobile view) */}
+                    {hasPickupAndDrop && !isCalculatingPrices && savings > 0 && (
+                      <span className="sm:hidden absolute top-0 right-0 z-10 px-2.5 py-1 rounded-bl-xl bg-emerald-700 text-white text-[10px] font-extrabold tracking-wide leading-none shadow-xs">
+                        Save {inr(savings)}
+                      </span>
+                    )}
+
+                    {/* 3-Column layout on mobile matching screenshot; horizontal desktop layout */}
+                    <div className="px-2.5 py-3 sm:p-4 flex flex-row items-center justify-between gap-2.5 sm:gap-4">
+                      {/* 1. LEFT COLUMN: Car Image + Fuel Pill */}
+                      <div className="w-[74px] sm:w-28 shrink-0 flex flex-col items-center justify-center">
+                        <div className="w-full h-12 sm:h-16 rounded-lg bg-gradient-to-br from-amber-50 via-amber-100/60 to-yellow-100/80 ring-1 ring-amber-200/80 flex items-center justify-center p-1 group-hover:scale-[1.02] transition-transform duration-200">
+                          {renderVehicleIllustration(cab.imageType)}
+                        </div>
                         <span
-                          className={`mt-1.5 px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider text-white ${
-                            cab.fuelType === "Diesel" ? "bg-[#b4691e]" : "bg-[#057672]"
+                          className={`mt-1.5 px-2 py-0.5 rounded-full text-[9px] font-extrabold tracking-tight border whitespace-nowrap max-w-full truncate ${
+                            cab.fuelType === "Diesel"
+                              ? "bg-amber-50 text-amber-800 border-amber-200"
+                              : "bg-sky-50 text-sky-700 border-sky-200"
                           }`}
                         >
                           {cab.fuelLabel}
                         </span>
                       </div>
 
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="text-[15px] sm:text-base font-bold text-slate-900 leading-tight">
-                            {cab.name}
-                          </h3>
+                      {/* 2. MIDDLE COLUMN: Title, Rating/Badge, Included KMs, Specs */}
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-[15px] sm:text-base font-bold text-slate-900 leading-tight truncate">
+                          {cab.name}
+                        </h3>
+
+                        <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                          <span className="text-xs text-slate-500 font-medium">
+                            {cab.modelType}
+                          </span>
                           {cab.modelBadgeText && (
-                            <span className="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[9px] font-black leading-none shadow-sm uppercase border border-amber-300">
+                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-100/90 text-amber-800 text-[10px] font-bold leading-none border border-amber-200/80">
+                              <span className="text-amber-500">★</span>
                               {cab.modelBadgeText}
                             </span>
                           )}
                         </div>
 
-                        <p className="text-[11px] text-slate-500 mt-0.5">{cab.modelType}</p>
-
-                        <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                          <span className="text-[11px] text-slate-600 font-medium">
-                            {cab.ac ? "AC" : "Non-AC"} • {cab.seats} Seats
-                          </span>
-                        </div>
                         {hasPickupAndDrop ? (
                           <>
-                            <div className="text-[11px] text-slate-600 font-medium mt-0.5">
-                              Total km {cab.includedKms.toLocaleString("en-IN", { maximumFractionDigits: 1 })}
+                            <div className="flex items-center gap-1 text-[11px] sm:text-xs text-slate-700 font-semibold mt-1.5">
+                              <Route className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                              <span className="truncate">
+                                {cab.includedKms.toLocaleString("en-IN", { maximumFractionDigits: 1 })} kms included
+                              </span>
                             </div>
-                            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] text-slate-500 font-semibold mt-1">
+
+                            <div className="flex items-center gap-2.5 text-[11px] text-slate-600 font-medium mt-1">
+                              <span className="inline-flex items-center gap-1">
+                                <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                {cab.seats}
+                              </span>
+                              <span className="inline-flex items-center gap-1">
+                                <Snowflake className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                {cab.ac ? "AC" : "Non-AC"}
+                              </span>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-slate-500 font-semibold mt-1">
                               {cab.extraKmRate ? (
-                                <span>Extra KM: ₹{cab.extraKmRate}/km</span>
+                                <span>Extra: ₹{cab.extraKmRate}/km</span>
                               ) : null}
                               {(isRoundTrip || isHourly) && cab.extraHourRate ? (
-                                <span>• Extra Hr: ₹{cab.extraHourRate}/hr</span>
+                                <span>• ₹{cab.extraHourRate}/hr</span>
                               ) : null}
                               {cab.nightAllowance && cab.nightAllowance > 0 ? (
                                 <span>• Night: ₹{cab.nightAllowance}</span>
                               ) : null}
                               {cab.driverBata && cab.driverBata > 0 ? (
-                                <span>• Driver Bata: ₹{cab.driverBata}</span>
+                                <span>• Bata: ₹{cab.driverBata}</span>
                               ) : null}
                             </div>
                           </>
                         ) : (
-                          <div className="text-[11px] text-slate-400 font-medium mt-0.5">
-                            Route kilometers calculated on location selection
+                          <>
+                            <div className="flex items-center gap-2.5 text-[11px] text-slate-600 font-medium mt-1.5">
+                              <span className="inline-flex items-center gap-1">
+                                <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                {cab.seats}
+                              </span>
+                              <span className="inline-flex items-center gap-1">
+                                <Snowflake className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                {cab.ac ? "AC" : "Non-AC"}
+                              </span>
+                            </div>
+                            <div className="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 leading-snug">
+                              Select route to view kms &amp; fare
+                            </div>
+                          </>
+                        )}
+                      </div>
+
+                      {/* 3. RIGHT COLUMN: Price & Action */}
+                      <div className="flex flex-col items-end justify-center shrink-0 text-right pt-3.5 sm:pt-0 sm:w-auto lg:pl-4">
+                        {hasPickupAndDrop ? (
+                          isCalculatingPrices ? (
+                            <div className="flex flex-col items-end gap-1.5 w-24 sm:w-44">
+                              <div className="h-3 w-12 sm:w-16 rounded bg-slate-200 animate-pulse" />
+                              <div className="h-6 sm:h-8 w-20 sm:w-28 rounded-lg bg-slate-200 animate-pulse" />
+                              <div className="w-full mt-1 py-1.5 sm:py-2.5 px-2 sm:px-4 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 font-bold text-[10px] sm:text-xs flex items-center justify-center gap-1">
+                                <Loader2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 animate-spin text-amber-500" />
+                                <span className="hidden sm:inline">Calculating fare...</span>
+                                <span className="sm:hidden">Wait...</span>
+                              </div>
+                            </div>
+                          ) : (
+                            <>
+                              <div className="flex items-center justify-end gap-2 sm:gap-2.5 mb-0.5 sm:mb-1.5">
+                                <span className="text-xs sm:text-base font-semibold sm:font-bold text-slate-400 sm:text-slate-500 line-through decoration-slate-400 sm:decoration-red-500 sm:decoration-2">
+                                  {inr(cab.originalPrice)}
+                                </span>
+                                {savings > 0 && (
+                                  <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-700 text-[13px] font-extrabold tracking-tight whitespace-nowrap">
+                                    Save {inr(savings)}
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="text-xl sm:text-[34px] font-black text-slate-950 leading-none tracking-tight">
+                                {inr(cab.discountedPrice)}
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleSelectCabClick(cab);
+                                }}
+                                className="mt-2 sm:mt-2.5 px-3 py-1.5 sm:w-44 sm:py-2.5 sm:px-6 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[10px] sm:text-xs uppercase tracking-wider transition active:scale-95 shadow-sm sm:shadow-md shadow-amber-400/20 border border-amber-300 text-center cursor-pointer whitespace-nowrap"
+                              >
+                                SELECT CAB
+                              </button>
+                            </>
+                          )
+                        ) : (
+                          <div className="flex flex-col items-end gap-1.5 sm:w-48">
+                            <span className="hidden sm:inline-block text-[11px] font-bold text-amber-800 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200 text-right">
+                              Add pickup &amp; drop to view price
+                            </span>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setMobileSearchOpen(true);
+                                window.scrollTo({ top: 0, behavior: "smooth" });
+                                setOpenDropdown(fromCity ? "to" : "from");
+                              }}
+                              className="px-2.5 py-1.5 sm:w-44 sm:py-2.5 sm:px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-400 font-black text-[10px] sm:text-xs uppercase tracking-wider transition shadow-sm text-center cursor-pointer whitespace-nowrap"
+                            >
+                              SELECT ROUTE
+                            </button>
                           </div>
                         )}
                       </div>
                     </div>
 
-                    <div className="flex flex-col items-start sm:items-end justify-center shrink-0 lg:pl-4 text-left sm:text-right mt-1 sm:mt-0">
-                      {hasPickupAndDrop ? (
-                        isCalculatingPrices ? (
-                          <div className="flex flex-col items-start sm:items-end gap-2 w-full sm:w-44">
-                            <div className="h-3 w-16 rounded bg-slate-200 animate-pulse" />
-                            <div className="h-8 w-28 rounded-lg bg-slate-200 animate-pulse" />
-                            <div className="w-full sm:w-44 mt-1 py-2.5 px-4 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 font-bold text-xs flex items-center justify-center gap-1.5">
-                              <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-500" />
-                              <span>Calculating fare...</span>
-                            </div>
-                          </div>
-                        ) : (
-                          <>
-                            <div className="text-[10px] sm:text-[11px] text-slate-400 font-bold uppercase tracking-wider mb-0.5">
-                              Base Fare
-                            </div>
-
-                            <div className="text-3xl sm:text-[34px] font-black text-slate-950 leading-none tracking-tight">
-                              {inr(cab.discountedPrice)}
-                            </div>
-
-                            <button
-                              type="button"
-                              onClick={() => handleSelectCabClick(cab)}
-                              className="w-full sm:w-44 mt-2.5 py-2.5 px-6 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs uppercase tracking-wider transition active:scale-95 shadow-md shadow-amber-400/20 border border-amber-300 text-center cursor-pointer whitespace-nowrap"
-                            >
-                              SELECT CAB
-                            </button>
-                          </>
-                        )
-                      ) : (
-                        <div className="flex flex-col items-start sm:items-end gap-2 w-full sm:w-48">
-                          <span className="text-[11px] font-bold text-amber-800 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200 text-left sm:text-right">
-                            Add pickup &amp; drop to view price
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              window.scrollTo({ top: 0, behavior: "smooth" });
-                              setOpenDropdown(fromCity ? "to" : "from");
-                            }}
-                            className="w-full sm:w-44 py-2.5 px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-400 font-black text-xs uppercase tracking-wider transition shadow-sm text-center cursor-pointer whitespace-nowrap"
-                          >
-                            SELECT ROUTE
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {hasPickupAndDrop && (
-                    <div className="bg-[#fffdf5] border-t border-amber-100/80 px-3 sm:px-4 py-1.5 text-[11px] text-slate-700 flex items-center gap-1.5 font-medium">
-                      <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                      <span>
-                        Upgrade to Refundable booking available at checkout
-                      </span>
-                    </div>
-                  )}
-                </article>
-              ))
+                    {hasPickupAndDrop && (
+                      <div className="bg-[#fffdf5] border-t border-amber-100/80 px-3 sm:px-4 py-1.5 text-[10px] sm:text-[11px] text-slate-700 flex items-center gap-1.5 font-medium">
+                        <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                        <span>
+                          Upgrade to Refundable booking available at checkout
+                        </span>
+                      </div>
+                    )}
+                  </article>
+                );
+              })
             )}
-          </div>
-
-          {/* Promo */}
-          <div className="relative overflow-hidden bg-amber-50/80 border border-amber-200/90 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4 shadow-sm">
-            <div className="min-w-0">
-              <div className="text-sm font-black text-slate-900">Get Up to Rs. 1000 Off</div>
-              <div className="text-xs text-slate-600 mt-1 flex items-center gap-1.5 flex-wrap">
-                <span>Use coupon code:</span>
-                <span className="font-mono font-black text-amber-800 bg-white px-2 py-0.5 rounded-md border border-dashed border-amber-300">
-                  BROOMDELIGHT
-                </span>
-              </div>
-              <div className="text-[11px] text-slate-500 mt-1">Limited Time BroomBoom Offer!</div>
-            </div>
-
-            <div className="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-black text-lg shadow-sm border border-amber-300 shrink-0">
-              %
-            </div>
           </div>
         </div>
       </div>

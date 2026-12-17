@@ -16,6 +16,7 @@ import { MyBookingsDrawer } from "@/components/MyBookingsDrawer";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { Footer } from "@/components/Footer";
 import { RouteTransitionLoader } from "@/components/RouteTransitionLoader";
+import { HomeBackExitModal } from "@/components/HomeBackExitModal";
 import { CabVehicle, RentalPackage } from "@/data/cabsData";
 import { isUserLoggedIn, getStoredUser } from "@/utils/auth";
 import { api } from "@/services/api";
@@ -302,6 +303,9 @@ export default function Home() {
           to={transitionRoute?.to}
         />
       )}
+
+      {/* Back-button Quick Contact Modal on Home */}
+      <HomeBackExitModal />
     </main>
   );
 }

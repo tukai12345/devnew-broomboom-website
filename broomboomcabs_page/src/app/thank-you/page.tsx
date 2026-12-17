@@ -28,7 +28,7 @@ export default function ThankYouPage() {
         {/* Download App Button */}
         <div>
           <a
-            href="https://play.google.com/store/apps/details?id=com.broomboom.pilot"
+            href="https://play.google.com/store/apps/details?id=com.broomboompilot"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2.5 bg-[#FBBF24] hover:bg-[#F59E0B] text-slate-900 font-bold px-8 py-3.5 rounded-lg shadow-sm hover:shadow transition-all text-base active:scale-95"

@@ -385,7 +385,7 @@ export function DriverJobClient({ initialCity = "" }: DriverJobClientProps) {
                         Install App
                       </p>
                       <a 
-                        href="https://play.google.com/store/apps/details?id=com.broomboom.pilot" 
+                        href="https://play.google.com/store/apps/details?id=com.broomboompilot" 
                         target="_blank" 
                         rel="noopener noreferrer"
                         className="inline-block hover:scale-105 transition-transform duration-200"

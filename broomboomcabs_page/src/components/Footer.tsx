@@ -87,8 +87,8 @@ export const Footer: React.FC = () => {
             <h4 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-white">
               Cabs in Top Cities
             </h4>
-            {/* 2 columns on mobile and desktop */}
-            <ul className="grid grid-cols-2 gap-x-3 gap-y-0.5 sm:gap-y-2">
+            {/* Single-column vertical list */}
+            <ul className="space-y-1 sm:space-y-2">
               {cityLinks.map((item) => (
                 <li key={item.label} className="min-w-0">
                   <Link href={item.href} className={linkClass}>
@@ -184,7 +184,7 @@ export const Footer: React.FC = () => {
 
                   {/* BroomBoom Pilot / Driver App */}
                   <a
-                    href="https://play.google.com/store/apps/details?id=com.broomboom.pilot"
+                    href="https://play.google.com/store/apps/details?id=com.broomboompilot"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="group flex flex-col items-center rounded transition hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#090d16]"

@@ -58,8 +58,22 @@ export const ReviewClientPage: React.FC = () => {
   const toCity = searchParams.get("to") || "";
   const pickupDate = searchParams.get("pickupDate") || (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; })();
   const dropDate = searchParams.get("dropDate") || (() => { const d = new Date(); d.setDate(d.getDate()+1); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; })();
-  const pickupDateDisplay = searchParams.get("pickupDateDisplay") || pickupDate;
-  const dropDateDisplay = searchParams.get("dropDateDisplay") || dropDate;
+  const formatFullDate = (isoStr: string, fallbackDisplay: string): string => {
+    if (isoStr) {
+      const d = new Date(`${isoStr}T00:00:00`);
+      if (!Number.isNaN(d.getTime())) {
+        const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        const months = [
+          "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+          "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+        ];
+        return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+      }
+    }
+    return fallbackDisplay.replace(/\.\.\.$/, "");
+  };
+  const pickupDateDisplay = formatFullDate(pickupDate, searchParams.get("pickupDateDisplay") || pickupDate);
+  const dropDateDisplay = formatFullDate(dropDate, searchParams.get("dropDateDisplay") || dropDate);
 
   const pickupTime = (() => {
     const raw = searchParams.get("pickupTime") || searchParams.get("time");
@@ -104,6 +118,14 @@ export const ReviewClientPage: React.FC = () => {
     searchParams.get("baseFare") || searchParams.get("discountedPrice") || "0",
     10
   );
+  const originalPriceParam = parseInt(searchParams.get("originalPrice") || "0", 10);
+  const savingsParam = parseInt(searchParams.get("savings") || "0", 10);
+  const exactSavings =
+    savingsParam > 0
+      ? savingsParam
+      : originalPriceParam > baseFareParam
+      ? originalPriceParam - baseFareParam
+      : 0;
   const discountPercent = parseFloat(searchParams.get("discountPercent") || "0");
   const advanceParam = parseInt(searchParams.get("advance") || "0", 10);
   const dueFareParam = parseInt(searchParams.get("dueFare") || "0", 10);
@@ -173,6 +195,17 @@ export const ReviewClientPage: React.FC = () => {
   const [backendInclusions, setBackendInclusions] = useState<string[]>([]);
   const [backendExclusions, setBackendExclusions] = useState<string[]>([]);
   const [incTab, setIncTab] = useState<"all" | "inclusions" | "exclusions">("all");
+
+  useEffect(() => {
+    const syncMobileIncTab = () => {
+      if (window.innerWidth < 640) {
+        setIncTab((prev) => (prev === "all" ? "inclusions" : prev));
+      }
+    };
+    syncMobileIncTab();
+    window.addEventListener("resize", syncMobileIncTab);
+    return () => window.removeEventListener("resize", syncMobileIncTab);
+  }, []);
 
   useEffect(() => {
     const isStaleAirportFallback = isAirport && (baseFareParam === 1200 || baseFareParam === 2499 || baseFareParam === 500);
@@ -743,6 +776,29 @@ export const ReviewClientPage: React.FC = () => {
 
   // Fare Breakup Accordion
   const [showFareBreakup, setShowFareBreakup] = useState(true);
+  const [showDiscountPopup, setShowDiscountPopup] = useState<boolean>(() => exactSavings > 0);
+  const [animatedSavings, setAnimatedSavings] = useState<number>(0);
+
+  useEffect(() => {
+    if (!showDiscountPopup || exactSavings <= 0) return;
+    setAnimatedSavings(0);
+    let rafId = 0;
+    const duration = 650;
+    const startTime = performance.now();
+
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - startTime) / duration);
+      // Ease-out cubic for snappy, attractive count-up
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setAnimatedSavings(Math.round(eased * exactSavings));
+      if (progress < 1) {
+        rafId = requestAnimationFrame(step);
+      }
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [showDiscountPopup, exactSavings]);
 
   // Booking Success Modal
   const [isSuccess, setIsSuccess] = useState(false);
@@ -1028,7 +1084,7 @@ export const ReviewClientPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#edf2f7] text-slate-800 flex flex-col font-sans relative selection:bg-amber-400 selection:text-slate-950">
       {/* Top Header Banner matching Reference Screenshot (Image 2) */}
-      <header className="bg-[#0b1f38] text-white py-3.5 px-4 sm:px-8 shadow-sm sticky top-0 z-40 border-b border-slate-900">
+      <header className="bg-[#0b1f38] text-white py-2.5 sm:py-3.5 px-3 sm:px-8 shadow-sm sticky top-0 z-40 border-b border-slate-900">
         <div className="max-w-[1200px] mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
@@ -1069,22 +1125,22 @@ export const ReviewClientPage: React.FC = () => {
       </header>
 
       {/* Main Content Layout */}
-      <main className="max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-6 pb-12 flex-1 relative z-10">
-        <form onSubmit={handleBookingSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <main className="max-w-[1200px] w-full mx-auto px-3 sm:px-6 py-3 sm:py-6 pb-20 sm:pb-12 flex-1 relative z-10">
+        <form onSubmit={handleBookingSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
           
           {/* ================================================================ */}
           {/* LEFT COLUMN (Card 1: Summary + Inclusions, Card 2: Addons, 3: Traveller) */}
           {/* ================================================================ */}
-          <div className="lg:col-span-8 space-y-5">
+          <div className="lg:col-span-8 space-y-3.5 sm:space-y-5">
             
             {/* 1. Trip Summary Card with INCLUSIONS integrated (matching Image 3) */}
             <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
               {/* Light Blue Header Section */}
-              <div className="bg-[#ebf4fe] border-b border-blue-100/80 p-4 sm:p-5">
-                <div className="text-[11px] font-semibold text-slate-600 mb-1">
+              <div className="bg-[#ebf4fe] border-b border-blue-100/80 p-3 sm:p-5">
+                <div className="text-[11px] font-semibold text-slate-600 mb-0.5 sm:mb-1">
                   {tripType}
                 </div>
-                <div className="flex flex-wrap items-center gap-2 text-sm sm:text-base font-black text-slate-900">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-sm sm:text-base font-black text-slate-900 leading-snug">
                   <span>{fromCity}</span>
                   <span className="text-slate-400 font-normal">&gt;</span>
                   <span>{toCity}</span>
@@ -1095,41 +1151,34 @@ export const ReviewClientPage: React.FC = () => {
                     </>
                   )}
                 </div>
-                <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 mt-1">
-                  <span>{fromCity}</span>
-                  <span>{toCity}</span>
-                  {tripType.toLowerCase().includes("round") && (
-                    <span>{fromCity}</span>
-                  )}
-                </div>
-                <div className="flex items-center gap-2 mt-2 text-xs font-bold text-slate-800">
-                  <Calendar className="w-3.5 h-3.5 text-slate-600" />
-                  <span>
+                <div className="flex items-start sm:items-center gap-1.5 sm:gap-2 mt-1.5 text-xs font-bold text-slate-800">
+                  <Calendar className="w-3.5 h-3.5 text-slate-600 shrink-0 mt-0.5 sm:mt-0" />
+                  <span className="leading-snug">
                     {pickupDateDisplay}, {pickupTime}{isRound && dropDate ? ` - ${dropDateDisplay}, ${dropTime}` : ""}
                   </span>
                 </div>
               </div>
 
               {/* White Cab Detail Row */}
-              <div className="p-4 sm:p-5 flex items-start justify-between gap-4">
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-base sm:text-lg font-black text-slate-900">
+              <div className="p-3 sm:p-5 flex items-center justify-between gap-3 sm:gap-4">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                    <h3 className="text-sm sm:text-lg font-black text-slate-900 leading-tight">
                       {cabName}
                     </h3>
                     {modelBadgeText && (
-                      <span className="px-2 py-0.5 rounded bg-[#0066cc] text-white text-[10px] font-bold uppercase tracking-wider">
+                      <span className="px-1.5 sm:px-2 py-0.5 rounded bg-[#0066cc] text-white text-[9px] sm:text-[10px] font-bold uppercase tracking-wider">
                         {modelBadgeText}
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-slate-500 mt-0.5">{modelType}</p>
-                  <p className="text-xs font-semibold text-slate-600 mt-2 uppercase tracking-wide">
+                  <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5">{modelType}</p>
+                  <p className="text-[11px] sm:text-xs font-semibold text-slate-600 mt-1 sm:mt-2 uppercase tracking-wide">
                     {cabCategory} • AC • {cabSeats} Seats
                   </p>
                 </div>
 
-                <div className="w-24 sm:w-28 h-16 sm:h-20 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-center p-1.5 shrink-0 overflow-hidden shadow-xs">
+                <div className="w-20 sm:w-28 h-14 sm:h-20 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-center p-1 sm:p-1.5 shrink-0 overflow-hidden shadow-xs">
                   <img
                     src={selectedCarImage}
                     alt={cabName}
@@ -1139,57 +1188,52 @@ export const ReviewClientPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Cancellation Strip */}
-              <div className="bg-[#fff9e6] border-y border-amber-200/70 px-4 sm:px-5 py-2.5 text-xs text-slate-800 flex items-center gap-2 font-medium">
-               
-              </div>
-
               {/* MOTU CABS Partner Banner */}
-              <div className="bg-gradient-to-r from-amber-50/70 via-slate-50 to-amber-50/40 border-b border-amber-200/50 px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-300/60 flex items-center justify-center shrink-0 shadow-2xs">
-                    <ShieldCheck className="w-5 h-5 text-amber-700" />
+              <div className="bg-gradient-to-r from-amber-50/70 via-slate-50 to-amber-50/40 border-y border-amber-200/50 px-3 sm:px-5 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-amber-400/20 border border-amber-300/60 flex items-center justify-center shrink-0 shadow-2xs">
+                    <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-amber-700" />
                   </div>
-                  <div className="text-xs">
-                    <div className="flex items-center gap-2">
+                  <div className="text-[11px] sm:text-xs">
+                    <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                       <span className="font-extrabold text-slate-900">Our Top Rated Fleet Partner</span>
-                      <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-extrabold">
+                      <span className="inline-flex items-center gap-0.5 px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9px] sm:text-[10px] font-extrabold">
                         ★ 4.9 / 5
                       </span>
                     </div>
-                    <div className="text-[11px] text-slate-500 mt-0.5">
+                    <div className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">
                       100% Verified Commercial Chauffeurs &amp; GPS Tracked Cabs
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 sm:gap-2.5">
+                <div className="flex items-center gap-1.5 sm:gap-2.5">
                   {/* MOTU CABS Brand Logo Badge */}
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950 text-white shadow-sm border border-slate-800">
-                    <div className="w-6 h-6 rounded-lg bg-gradient-to-tr from-amber-500 to-amber-300 text-slate-950 flex items-center justify-center font-black shadow-xs shrink-0">
-                      <Car className="w-3.5 h-3.5 fill-slate-950 stroke-[2.5]" />
+                  <div className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-slate-950 text-white shadow-sm border border-slate-800">
+                    <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-md sm:rounded-lg bg-gradient-to-tr from-amber-500 to-amber-300 text-slate-950 flex items-center justify-center font-black shadow-xs shrink-0">
+                      <Car className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-slate-950 stroke-[2.5]" />
                     </div>
                     <div className="flex flex-col leading-none text-left">
-                      <span className="font-black text-xs tracking-wider uppercase">
+                      <span className="font-black text-[10px] sm:text-xs tracking-wider uppercase">
                         MOTU <span className="text-amber-400">CABS</span>
                       </span>
-                      <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
+                      <span className="text-[7px] sm:text-[8px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
                         Fleet Partner
                       </span>
                     </div>
                   </div>
 
                   {/* Group Company Pill */}
-                  <span className="text-[10px] font-extrabold text-amber-950 bg-amber-100/90 px-2.5 py-1.5 rounded-xl border border-amber-300/80 shadow-2xs flex items-center gap-1.5 shrink-0">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span className="text-[9px] sm:text-[10px] font-extrabold text-amber-950 bg-amber-100/90 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl border border-amber-300/80 shadow-2xs flex items-center gap-1 sm:gap-1.5 shrink-0">
+                    <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-600 shrink-0" />
                     <span>BroomBoom Group Company</span>
                   </span>
                 </div>
               </div>
 
               {/* INCLUSIONS & EXCLUSIONS Section */}
-              <div className="p-4 sm:p-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+              <div className="p-3 sm:p-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 mb-3 sm:mb-4 pb-2.5 sm:pb-3 border-b border-slate-100">
                   <div>
                     <h4 className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-900 flex items-center gap-2">
                       <span>Fare Inclusions &amp; Exclusions</span>
@@ -1207,7 +1251,7 @@ export const ReviewClientPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setIncTab("all")}
-                      className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
+                      className={`hidden sm:inline-flex px-3 py-1 rounded-lg text-xs font-bold transition-all ${
                         incTab === "all"
                           ? "bg-white text-slate-950 shadow-xs"
                           : "text-slate-600 hover:text-slate-950"
@@ -1778,14 +1822,28 @@ export const ReviewClientPage: React.FC = () => {
                 Payment options
               </h3>
 
+              {exactSavings > 0 && (
+                <div className="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-xs font-bold flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>{inr(exactSavings)} instant discount applied</span>
+                </div>
+              )}
+
               {/* Option 1: Part Pay */}
               <label
-                className={`p-3.5 rounded-xl border transition-all flex items-start justify-between gap-3 cursor-pointer ${
+                className={`relative p-3.5 rounded-xl border transition-all flex items-start justify-between gap-3 cursor-pointer ${
+                  exactSavings > 0 ? "pt-5" : ""
+                } ${
                   paymentOption === "part"
                     ? "border-amber-400 bg-amber-50/60 ring-1 ring-amber-300"
                     : "border-slate-200 hover:border-slate-300 bg-white"
                 }`}
               >
+                {exactSavings > 0 && (
+                  <span className="absolute top-0 right-0 px-2 py-0.5 rounded-bl-lg rounded-tr-[11px] bg-emerald-700 text-white text-[9px] font-black uppercase tracking-wider leading-none">
+                    SAVE {inr(exactSavings)}
+                  </span>
+                )}
                 <div className="flex items-start gap-2.5">
                   <input
                     type="radio"
@@ -1801,19 +1859,33 @@ export const ReviewClientPage: React.FC = () => {
                     <div className="text-[11px] text-slate-500 mt-0.5">Pay balance {inr(finalTotal - partPayAmount)} to driver</div>
                   </div>
                 </div>
-                <div className="text-sm font-black text-slate-950">
-                  {inr(partPayAmount)}
+                <div className="flex items-baseline gap-1.5 shrink-0">
+                  {exactSavings > 0 && (
+                    <span className="text-[11px] text-slate-400 line-through font-semibold">
+                      {inr(partPayAmount + exactSavings)}
+                    </span>
+                  )}
+                  <span className="text-sm font-black text-slate-950">
+                    {inr(partPayAmount)}
+                  </span>
                 </div>
               </label>
 
               {/* Option 2: Full Pay */}
               <label
-                className={`p-3.5 rounded-xl border transition-all flex items-start justify-between gap-3 cursor-pointer ${
+                className={`relative p-3.5 rounded-xl border transition-all flex items-start justify-between gap-3 cursor-pointer ${
+                  exactSavings > 0 ? "pt-5" : ""
+                } ${
                   paymentOption === "full"
                     ? "border-amber-400 bg-amber-50/60 ring-1 ring-amber-300"
                     : "border-slate-200 hover:border-slate-300 bg-white"
                 }`}
               >
+                {exactSavings > 0 && (
+                  <span className="absolute top-0 right-0 px-2 py-0.5 rounded-bl-lg rounded-tr-[11px] bg-emerald-700 text-white text-[9px] font-black uppercase tracking-wider leading-none">
+                    SAVE {inr(exactSavings)}
+                  </span>
+                )}
                 <div className="flex items-start gap-2.5">
                   <input
                     type="radio"
@@ -1827,8 +1899,15 @@ export const ReviewClientPage: React.FC = () => {
                     <div className="text-[11px] text-slate-500 mt-0.5">Complete amount with zero cash hassle</div>
                   </div>
                 </div>
-                <div className="text-sm font-black text-slate-950">
-                  {inr(finalTotal)}
+                <div className="flex items-baseline gap-1.5 shrink-0">
+                  {exactSavings > 0 && (
+                    <span className="text-[11px] text-slate-400 line-through font-semibold">
+                      {inr(finalTotal + exactSavings)}
+                    </span>
+                  )}
+                  <span className="text-sm font-black text-slate-950">
+                    {inr(finalTotal)}
+                  </span>
                 </div>
               </label>
 
@@ -1930,6 +2009,155 @@ export const ReviewClientPage: React.FC = () => {
                 Go to Homepage
               </Link>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Instant Discount Savings Popup */}
+      {showDiscountPopup && exactSavings > 0 && (
+        <div
+          className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-xs animate-in fade-in duration-200"
+          onClick={() => setShowDiscountPopup(false)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-[330px] bg-white rounded-3xl shadow-2xl px-6 pt-12 pb-6 text-center animate-in zoom-in-95 duration-200 overflow-visible"
+          >
+            <style>{`
+              @keyframes bbCrackerBurst {
+                0% {
+                  opacity: 1;
+                  transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+                }
+                70% {
+                  opacity: 1;
+                }
+                100% {
+                  opacity: 0;
+                  transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.1) rotate(var(--rot));
+                }
+              }
+              @keyframes bbPopperRing {
+                0% {
+                  opacity: 0.85;
+                  transform: translate(-50%, -50%) scale(0.5);
+                }
+                100% {
+                  opacity: 0;
+                  transform: translate(-50%, -50%) scale(2.4);
+                }
+              }
+            `}</style>
+
+            {/* Cracker Burst Particles (radiating outward on popup open) */}
+            <div className="pointer-events-none fixed inset-0 overflow-hidden z-[1001]" aria-hidden="true">
+              <span
+                className="absolute left-1/2 top-1/2 w-16 h-16 rounded-full border-2 border-amber-400"
+                style={{ animation: "bbPopperRing 700ms cubic-bezier(0.16, 1, 0.3, 1) forwards" }}
+              />
+              {[
+                { tx: "-130px", ty: "-150px", rot: "220deg", bg: "#FBBF24", w: "10px", h: "5px", delay: "0ms" },
+                { tx: "135px", ty: "-145px", rot: "-200deg", bg: "#10B981", w: "10px", h: "5px", delay: "20ms" },
+                { tx: "-160px", ty: "-60px", rot: "160deg", bg: "#EC4899", w: "8px", h: "8px", delay: "40ms" },
+                { tx: "165px", ty: "-55px", rot: "-170deg", bg: "#3B82F6", w: "10px", h: "5px", delay: "30ms" },
+                { tx: "-75px", ty: "-180px", rot: "290deg", bg: "#EF4444", w: "9px", h: "5px", delay: "10ms" },
+                { tx: "80px", ty: "-175px", rot: "-260deg", bg: "#F59E0B", w: "8px", h: "8px", delay: "25ms" },
+                { tx: "0px", ty: "-195px", rot: "180deg", bg: "#8B5CF6", w: "10px", h: "5px", delay: "15ms" },
+                { tx: "-175px", ty: "20px", rot: "240deg", bg: "#22C55E", w: "10px", h: "5px", delay: "50ms" },
+                { tx: "175px", ty: "25px", rot: "-230deg", bg: "#F43F5E", w: "8px", h: "8px", delay: "45ms" },
+                { tx: "-145px", ty: "110px", rot: "190deg", bg: "#0EA5E9", w: "10px", h: "5px", delay: "60ms" },
+                { tx: "150px", ty: "105px", rot: "-210deg", bg: "#FBBF24", w: "10px", h: "5px", delay: "55ms" },
+                { tx: "-90px", ty: "165px", rot: "270deg", bg: "#EC4899", w: "8px", h: "8px", delay: "70ms" },
+                { tx: "95px", ty: "160px", rot: "-250deg", bg: "#10B981", w: "10px", h: "5px", delay: "65ms" },
+                { tx: "-35px", ty: "-140px", rot: "150deg", bg: "#38BDF8", w: "7px", h: "7px", delay: "35ms" },
+                { tx: "40px", ty: "-135px", rot: "-140deg", bg: "#FB7185", w: "9px", h: "4px", delay: "35ms" },
+                { tx: "-115px", ty: "-105px", rot: "310deg", bg: "#A855F7", w: "8px", h: "4px", delay: "20ms" },
+                { tx: "118px", ty: "-100px", rot: "-300deg", bg: "#F59E0B", w: "8px", h: "4px", delay: "20ms" },
+                { tx: "-120px", ty: "65px", rot: "210deg", bg: "#FBBF24", w: "7px", h: "7px", delay: "50ms" },
+                { tx: "122px", ty: "70px", rot: "-215deg", bg: "#34D399", w: "9px", h: "4px", delay: "50ms" },
+                { tx: "0px", ty: "185px", rot: "200deg", bg: "#3B82F6", w: "10px", h: "5px", delay: "75ms" },
+              ].map((p, idx) => (
+                <span
+                  key={idx}
+                  className="absolute left-1/2 top-1/2 rounded-xs"
+                  style={
+                    {
+                      width: p.w,
+                      height: p.h,
+                      backgroundColor: p.bg,
+                      "--tx": p.tx,
+                      "--ty": p.ty,
+                      "--rot": p.rot,
+                      animation: `bbCrackerBurst 950ms cubic-bezier(0.16, 1, 0.3, 1) ${p.delay} forwards`,
+                    } as React.CSSProperties
+                  }
+                />
+              ))}
+            </div>
+
+            {/* Floating Party Popper Icon */}
+            <div className="absolute -top-8 left-1/2 -translate-x-1/2 w-16 h-16 rounded-full bg-white shadow-lg border border-slate-100 flex items-center justify-center">
+              <svg viewBox="0 0 64 64" className="w-10 h-10" aria-hidden="true">
+                <path d="M14 50 L24 22 L42 40 Z" fill="#FBBF24" stroke="#0F172A" strokeWidth="2.5" strokeLinejoin="round" />
+                <path d="M21 31 L33 43" stroke="#EF4444" strokeWidth="3" strokeLinecap="round" />
+                <path d="M18 39 L26 47" stroke="#3B82F6" strokeWidth="3" strokeLinecap="round" />
+                <path d="M38 14 C40 19, 44 20, 48 16" fill="none" stroke="#EF4444" strokeWidth="3" strokeLinecap="round" />
+                <path d="M44 26 C49 25, 52 28, 54 24" fill="none" stroke="#10B981" strokeWidth="3" strokeLinecap="round" />
+                <path d="M30 12 L32 18" stroke="#3B82F6" strokeWidth="3" strokeLinecap="round" />
+                <circle cx="50" cy="12" r="2.5" fill="#F59E0B" />
+                <circle cx="54" cy="34" r="2.5" fill="#EC4899" />
+                <circle cx="24" cy="13" r="2" fill="#10B981" />
+              </svg>
+            </div>
+
+            {/* Subtle Confetti Accents */}
+            <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl" aria-hidden="true">
+              <span className="absolute top-12 left-6 w-2 h-1 rounded-xs bg-pink-500 rotate-45" />
+              <span className="absolute top-16 right-7 w-2 h-1 rounded-xs bg-amber-400 -rotate-12" />
+              <span className="absolute bottom-24 left-5 w-2.5 h-1 rounded-xs bg-emerald-400 rotate-12" />
+              <span className="absolute bottom-20 right-6 w-2 h-1 rounded-xs bg-sky-500 -rotate-45" />
+              <span className="absolute bottom-8 left-10 w-1.5 h-1.5 rounded-full bg-rose-400" />
+              <span className="absolute bottom-9 right-10 w-1.5 h-1.5 rounded-full bg-amber-500" />
+            </div>
+
+            {/* Dashed Green Pill Badge */}
+            <div className="relative inline-flex items-center px-3.5 py-1 rounded-full bg-emerald-50 border border-dashed border-emerald-600/70 text-emerald-700 text-[10px] font-black uppercase tracking-wider">
+              INSTANT DISCOUNT APPLIED
+            </div>
+
+            {/* Big Savings Amount */}
+            <div className="relative mt-4 text-[42px] leading-none font-black text-slate-900 tracking-tight tabular-nums">
+              {inr(animatedSavings)}
+            </div>
+            <div className="relative text-sm font-bold text-emerald-700 mt-1.5">
+              saved on this booking
+            </div>
+
+            {/* Ticket-Style Notched Divider */}
+            <div className="relative my-5 flex items-center">
+              <span className=" -ml-9 w-5 h-5 rounded-full bg-slate-950/65 shrink-0" />
+              <div className="flex-1 border-t border-dashed border-slate-300 mx-2" />
+              <span className=" -mr-9 w-5 h-5 rounded-full bg-slate-950/65 shrink-0" />
+            </div>
+
+            {/* Updated Fare */}
+            <div className="relative text-xs text-slate-500 font-medium">
+              Updated fare{" "}
+              <strong className="text-slate-950 font-black text-sm ml-1">
+                {inr(baseFare)}
+              </strong>
+            </div>
+
+            {/* Green Okay Button */}
+            <button
+              type="button"
+              onClick={() => setShowDiscountPopup(false)}
+              className="relative mt-5 w-full py-3 rounded-xl bg-[#15803d] hover:bg-[#166534] text-white font-bold text-sm shadow-md shadow-emerald-700/25 transition active:scale-95 cursor-pointer"
+            >
+              Okay
+            </button>
           </div>
         </div>
       )}
