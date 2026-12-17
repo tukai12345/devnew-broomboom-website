@@ -2023,61 +2023,140 @@ export const ReviewClientPage: React.FC = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-[330px] bg-white rounded-3xl shadow-2xl px-6 pt-12 pb-6 text-center animate-in zoom-in-95 duration-200 overflow-visible"
+            className="relative w-full max-w-[290px] sm:max-w-[310px] bg-white rounded-2xl shadow-2xl px-5 pt-8 pb-4 text-center animate-in zoom-in-95 duration-200 overflow-visible"
           >
             <style>{`
               @keyframes bbCrackerBurst {
                 0% {
                   opacity: 1;
-                  transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+                  transform: translate(-50%, -50%) scale(0.35) rotate(0deg);
                 }
-                70% {
+                65% {
                   opacity: 1;
                 }
                 100% {
                   opacity: 0;
-                  transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.1) rotate(var(--rot));
+                  transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.15) rotate(var(--rot));
                 }
               }
               @keyframes bbPopperRing {
                 0% {
-                  opacity: 0.85;
-                  transform: translate(-50%, -50%) scale(0.5);
+                  opacity: 0.9;
+                  transform: translate(-50%, -50%) scale(0.4);
                 }
                 100% {
                   opacity: 0;
-                  transform: translate(-50%, -50%) scale(2.4);
+                  transform: translate(-50%, -50%) scale(3);
                 }
               }
             `}</style>
 
-            {/* Cracker Burst Particles (radiating outward on popup open) */}
+            {/* Triple Cracker Burst Particles (radiating outward on popup open) */}
             <div className="pointer-events-none fixed inset-0 overflow-hidden z-[1001]" aria-hidden="true">
               <span
                 className="absolute left-1/2 top-1/2 w-16 h-16 rounded-full border-2 border-amber-400"
-                style={{ animation: "bbPopperRing 700ms cubic-bezier(0.16, 1, 0.3, 1) forwards" }}
+                style={{ animation: "bbPopperRing 750ms cubic-bezier(0.16, 1, 0.3, 1) forwards" }}
+              />
+              <span
+                className="absolute left-1/2 top-1/2 w-16 h-16 rounded-full border-2 border-emerald-400"
+                style={{ animation: "bbPopperRing 850ms cubic-bezier(0.16, 1, 0.3, 1) 140ms forwards" }}
+              />
+              <span
+                className="absolute left-1/2 top-1/2 w-16 h-16 rounded-full border-2 border-pink-400"
+                style={{ animation: "bbPopperRing 950ms cubic-bezier(0.16, 1, 0.3, 1) 280ms forwards" }}
               />
               {[
-                { tx: "-130px", ty: "-150px", rot: "220deg", bg: "#FBBF24", w: "10px", h: "5px", delay: "0ms" },
-                { tx: "135px", ty: "-145px", rot: "-200deg", bg: "#10B981", w: "10px", h: "5px", delay: "20ms" },
-                { tx: "-160px", ty: "-60px", rot: "160deg", bg: "#EC4899", w: "8px", h: "8px", delay: "40ms" },
-                { tx: "165px", ty: "-55px", rot: "-170deg", bg: "#3B82F6", w: "10px", h: "5px", delay: "30ms" },
-                { tx: "-75px", ty: "-180px", rot: "290deg", bg: "#EF4444", w: "9px", h: "5px", delay: "10ms" },
-                { tx: "80px", ty: "-175px", rot: "-260deg", bg: "#F59E0B", w: "8px", h: "8px", delay: "25ms" },
-                { tx: "0px", ty: "-195px", rot: "180deg", bg: "#8B5CF6", w: "10px", h: "5px", delay: "15ms" },
-                { tx: "-175px", ty: "20px", rot: "240deg", bg: "#22C55E", w: "10px", h: "5px", delay: "50ms" },
-                { tx: "175px", ty: "25px", rot: "-230deg", bg: "#F43F5E", w: "8px", h: "8px", delay: "45ms" },
-                { tx: "-145px", ty: "110px", rot: "190deg", bg: "#0EA5E9", w: "10px", h: "5px", delay: "60ms" },
-                { tx: "150px", ty: "105px", rot: "-210deg", bg: "#FBBF24", w: "10px", h: "5px", delay: "55ms" },
-                { tx: "-90px", ty: "165px", rot: "270deg", bg: "#EC4899", w: "8px", h: "8px", delay: "70ms" },
-                { tx: "95px", ty: "160px", rot: "-250deg", bg: "#10B981", w: "10px", h: "5px", delay: "65ms" },
-                { tx: "-35px", ty: "-140px", rot: "150deg", bg: "#38BDF8", w: "7px", h: "7px", delay: "35ms" },
-                { tx: "40px", ty: "-135px", rot: "-140deg", bg: "#FB7185", w: "9px", h: "4px", delay: "35ms" },
-                { tx: "-115px", ty: "-105px", rot: "310deg", bg: "#A855F7", w: "8px", h: "4px", delay: "20ms" },
-                { tx: "118px", ty: "-100px", rot: "-300deg", bg: "#F59E0B", w: "8px", h: "4px", delay: "20ms" },
-                { tx: "-120px", ty: "65px", rot: "210deg", bg: "#FBBF24", w: "7px", h: "7px", delay: "50ms" },
-                { tx: "122px", ty: "70px", rot: "-215deg", bg: "#34D399", w: "9px", h: "4px", delay: "50ms" },
-                { tx: "0px", ty: "185px", rot: "200deg", bg: "#3B82F6", w: "10px", h: "5px", delay: "75ms" },
+                // ── Wave 1: core burst ──────────────────────────────────────────
+                { tx: "-180px", ty: "-190px", rot: "240deg", bg: "#FBBF24", w: "11px", h: "5px", delay: "0ms" },
+                { tx: "185px", ty: "-185px", rot: "-220deg", bg: "#10B981", w: "11px", h: "5px", delay: "15ms" },
+                { tx: "-220px", ty: "-80px", rot: "180deg", bg: "#EC4899", w: "9px", h: "9px", delay: "30ms" },
+                { tx: "225px", ty: "-75px", rot: "-190deg", bg: "#3B82F6", w: "11px", h: "5px", delay: "25ms" },
+                { tx: "-95px", ty: "-230px", rot: "310deg", bg: "#EF4444", w: "10px", h: "5px", delay: "10ms" },
+                { tx: "100px", ty: "-225px", rot: "-280deg", bg: "#F59E0B", w: "9px", h: "9px", delay: "20ms" },
+                { tx: "0px", ty: "-245px", rot: "200deg", bg: "#8B5CF6", w: "11px", h: "5px", delay: "15ms" },
+                { tx: "-235px", ty: "25px", rot: "260deg", bg: "#22C55E", w: "11px", h: "5px", delay: "40ms" },
+                { tx: "235px", ty: "30px", rot: "-250deg", bg: "#F43F5E", w: "9px", h: "9px", delay: "35ms" },
+                { tx: "-195px", ty: "145px", rot: "210deg", bg: "#0EA5E9", w: "11px", h: "5px", delay: "50ms" },
+                { tx: "200px", ty: "140px", rot: "-230deg", bg: "#FBBF24", w: "11px", h: "5px", delay: "45ms" },
+                { tx: "-115px", ty: "215px", rot: "290deg", bg: "#EC4899", w: "9px", h: "9px", delay: "60ms" },
+                { tx: "120px", ty: "210px", rot: "-270deg", bg: "#10B981", w: "11px", h: "5px", delay: "55ms" },
+                { tx: "-45px", ty: "-180px", rot: "160deg", bg: "#38BDF8", w: "8px", h: "8px", delay: "30ms" },
+                { tx: "50px", ty: "-175px", rot: "-150deg", bg: "#FB7185", w: "10px", h: "4px", delay: "30ms" },
+                { tx: "-145px", ty: "-135px", rot: "330deg", bg: "#A855F7", w: "9px", h: "4px", delay: "20ms" },
+                { tx: "150px", ty: "-130px", rot: "-320deg", bg: "#F59E0B", w: "9px", h: "4px", delay: "20ms" },
+                { tx: "-155px", ty: "85px", rot: "225deg", bg: "#FBBF24", w: "8px", h: "8px", delay: "45ms" },
+                { tx: "158px", ty: "90px", rot: "-235deg", bg: "#34D399", w: "10px", h: "4px", delay: "45ms" },
+                { tx: "0px", ty: "235px", rot: "215deg", bg: "#3B82F6", w: "11px", h: "5px", delay: "65ms" },
+
+                // ── Wave 2: wide second burst ───────────────────────────────────
+                { tx: "-250px", ty: "-130px", rot: "360deg", bg: "#F59E0B", w: "10px", h: "5px", delay: "140ms" },
+                { tx: "255px", ty: "-125px", rot: "-340deg", bg: "#EC4899", w: "10px", h: "5px", delay: "145ms" },
+                { tx: "-240px", ty: "105px", rot: "280deg", bg: "#10B981", w: "9px", h: "9px", delay: "155ms" },
+                { tx: "245px", ty: "110px", rot: "-290deg", bg: "#8B5CF6", w: "10px", h: "5px", delay: "150ms" },
+                { tx: "-140px", ty: "-240px", rot: "390deg", bg: "#38BDF8", w: "9px", h: "4px", delay: "130ms" },
+                { tx: "145px", ty: "-235px", rot: "-380deg", bg: "#EF4444", w: "9px", h: "4px", delay: "135ms" },
+                { tx: "-65px", ty: "230px", rot: "310deg", bg: "#FBBF24", w: "8px", h: "8px", delay: "160ms" },
+                { tx: "70px", ty: "225px", rot: "-300deg", bg: "#22C55E", w: "10px", h: "5px", delay: "165ms" },
+                { tx: "-190px", ty: "-15px", rot: "250deg", bg: "#F43F5E", w: "9px", h: "4px", delay: "170ms" },
+                { tx: "195px", ty: "-10px", rot: "-240deg", bg: "#0EA5E9", w: "9px", h: "4px", delay: "175ms" },
+                { tx: "-90px", ty: "-120px", rot: "195deg", bg: "#FDE047", w: "7px", h: "7px", delay: "120ms" },
+                { tx: "95px", ty: "-115px", rot: "-195deg", bg: "#4ADE80", w: "7px", h: "7px", delay: "125ms" },
+
+                // ── Wave 3: extended spread ─────────────────────────────────────
+                { tx: "-290px", ty: "-40px", rot: "300deg", bg: "#F472B6", w: "10px", h: "4px", delay: "200ms" },
+                { tx: "292px", ty: "-35px", rot: "-310deg", bg: "#FCD34D", w: "10px", h: "4px", delay: "205ms" },
+                { tx: "-275px", ty: "175px", rot: "240deg", bg: "#60A5FA", w: "9px", h: "5px", delay: "215ms" },
+                { tx: "280px", ty: "170px", rot: "-245deg", bg: "#F87171", w: "9px", h: "5px", delay: "210ms" },
+                { tx: "-200px", ty: "-195px", rot: "420deg", bg: "#A78BFA", w: "8px", h: "8px", delay: "190ms" },
+                { tx: "205px", ty: "-190px", rot: "-410deg", bg: "#2DD4BF", w: "10px", h: "4px", delay: "195ms" },
+                { tx: "-25px", ty: "-285px", rot: "350deg", bg: "#FB923C", w: "9px", h: "4px", delay: "185ms" },
+                { tx: "30px", ty: "-280px", rot: "-355deg", bg: "#E879F9", w: "9px", h: "4px", delay: "188ms" },
+                { tx: "-25px", ty: "275px", rot: "320deg", bg: "#86EFAC", w: "10px", h: "5px", delay: "225ms" },
+                { tx: "35px", ty: "270px", rot: "-325deg", bg: "#FDBA74", w: "9px", h: "5px", delay: "220ms" },
+                { tx: "-135px", ty: "250px", rot: "265deg", bg: "#FDE68A", w: "8px", h: "4px", delay: "235ms" },
+                { tx: "140px", ty: "245px", rot: "-270deg", bg: "#C4B5FD", w: "8px", h: "4px", delay: "230ms" },
+
+                // ── Wave 4: high sprinkle & fine confetti dots ──────────────────
+                { tx: "-70px", ty: "-205px", rot: "140deg", bg: "#FFFFFF", w: "6px", h: "6px", delay: "95ms" },
+                { tx: "75px", ty: "-200px", rot: "-145deg", bg: "#FEF3C7", w: "6px", h: "6px", delay: "100ms" },
+                { tx: "-160px", ty: "-175px", rot: "500deg", bg: "#FDE047", w: "6px", h: "6px", delay: "105ms" },
+                { tx: "165px", ty: "-170px", rot: "-490deg", bg: "#BBF7D0", w: "6px", h: "6px", delay: "110ms" },
+                { tx: "-215px", ty: "70px", rot: "380deg", bg: "#FBCFE8", w: "7px", h: "3px", delay: "115ms" },
+                { tx: "220px", ty: "75px", rot: "-390deg", bg: "#BAE6FD", w: "7px", h: "3px", delay: "120ms" },
+                { tx: "-105px", ty: "150px", rot: "155deg", bg: "#FCA5A5", w: "7px", h: "3px", delay: "250ms" },
+                { tx: "110px", ty: "145px", rot: "-160deg", bg: "#F9A8D4", w: "7px", h: "3px", delay: "255ms" },
+                { tx: "-45px", ty: "-250px", rot: "440deg", bg: "#5EEAD4", w: "7px", h: "3px", delay: "150ms" },
+                { tx: "50px", ty: "-245px", rot: "-450deg", bg: "#FCA5A5", w: "7px", h: "3px", delay: "155ms" },
+                { tx: "-260px", ty: "-90px", rot: "340deg", bg: "#FDE68A", w: "8px", h: "3px", delay: "260ms" },
+                { tx: "265px", ty: "-85px", rot: "-350deg", bg: "#A7F3D0", w: "8px", h: "3px", delay: "265ms" },
+                { tx: "-255px", ty: "150px", rot: "410deg", bg: "#DDD6FE", w: "7px", h: "7px", delay: "270ms" },
+                { tx: "260px", ty: "155px", rot: "-420deg", bg: "#FED7AA", w: "7px", h: "7px", delay: "275ms" },
+                { tx: "-10px", ty: "260px", rot: "190deg", bg: "#FFFFFF", w: "6px", h: "6px", delay: "280ms" },
+                { tx: "15px", ty: "258px", rot: "-200deg", bg: "#FEF08A", w: "6px", h: "6px", delay: "285ms" },
+                { tx: "-120px", ty: "-260px", rot: "470deg", bg: "#93C5FD", w: "8px", h: "3px", delay: "240ms" },
+                { tx: "125px", ty: "-255px", rot: "-480deg", bg: "#FDBA74", w: "8px", h: "3px", delay: "245ms" },
+                { tx: "-300px", ty: "70px", rot: "330deg", bg: "#F472B6", w: "8px", h: "4px", delay: "300ms" },
+                { tx: "303px", ty: "65px", rot: "-335deg", bg: "#34D399", w: "8px", h: "4px", delay: "305ms" },
+                { tx: "-175px", ty: "220px", rot: "230deg", bg: "#FBBF24", w: "7px", h: "7px", delay: "310ms" },
+                { tx: "180px", ty: "215px", rot: "-235deg", bg: "#60A5FA", w: "7px", h: "7px", delay: "315ms" },
+
+                // ── Wave 5: trailing glitter spray ──────────────────────────────
+                { tx: "-330px", ty: "-15px", rot: "520deg", bg: "#F9A8D4", w: "6px", h: "3px", delay: "340ms" },
+                { tx: "332px", ty: "-10px", rot: "-530deg", bg: "#FDE047", w: "6px", h: "3px", delay: "345ms" },
+                { tx: "-305px", ty: "-160px", rot: "460deg", bg: "#A5B4FC", w: "7px", h: "3px", delay: "330ms" },
+                { tx: "308px", ty: "-155px", rot: "-470deg", bg: "#86EFAC", w: "7px", h: "3px", delay: "335ms" },
+                { tx: "-305px", ty: "215px", rot: "395deg", bg: "#FDBA74", w: "7px", h: "3px", delay: "355ms" },
+                { tx: "308px", ty: "210px", rot: "-405deg", bg: "#F0ABFC", w: "7px", h: "3px", delay: "360ms" },
+                { tx: "-85px", ty: "-310px", rot: "550deg", bg: "#67E8F9", w: "6px", h: "6px", delay: "350ms" },
+                { tx: "90px", ty: "-305px", rot: "-560deg", bg: "#FDE047", w: "6px", h: "6px", delay: "355ms" },
+                { tx: "-85px", ty: "300px", rot: "430deg", bg: "#FCA5A5", w: "6px", h: "6px", delay: "370ms" },
+                { tx: "90px", ty: "295px", rot: "-440deg", bg: "#A7F3D0", w: "6px", h: "6px", delay: "375ms" },
+                { tx: "-230px", ty: "-230px", rot: "610deg", bg: "#FBBF24", w: "6px", h: "3px", delay: "365ms" },
+                { tx: "235px", ty: "-225px", rot: "-620deg", bg: "#FB7185", w: "6px", h: "3px", delay: "368ms" },
+                { tx: "-230px", ty: "250px", rot: "505deg", bg: "#38BDF8", w: "6px", h: "3px", delay: "385ms" },
+                { tx: "235px", ty: "245px", rot: "-515deg", bg: "#4ADE80", w: "6px", h: "3px", delay: "390ms" },
+                { tx: "-10px", ty: "-330px", rot: "575deg", bg: "#E879F9", w: "5px", h: "5px", delay: "395ms" },
+                { tx: "15px", ty: "325px", rot: "455deg", bg: "#FDE68A", w: "5px", h: "5px", delay: "400ms" },
               ].map((p, idx) => (
                 <span
                   key={idx}
@@ -2090,7 +2169,7 @@ export const ReviewClientPage: React.FC = () => {
                       "--tx": p.tx,
                       "--ty": p.ty,
                       "--rot": p.rot,
-                      animation: `bbCrackerBurst 950ms cubic-bezier(0.16, 1, 0.3, 1) ${p.delay} forwards`,
+                      animation: `bbCrackerBurst 1150ms cubic-bezier(0.16, 1, 0.3, 1) ${p.delay} forwards`,
                     } as React.CSSProperties
                   }
                 />
@@ -2098,8 +2177,8 @@ export const ReviewClientPage: React.FC = () => {
             </div>
 
             {/* Floating Party Popper Icon */}
-            <div className="absolute -top-8 left-1/2 -translate-x-1/2 w-16 h-16 rounded-full bg-white shadow-lg border border-slate-100 flex items-center justify-center">
-              <svg viewBox="0 0 64 64" className="w-10 h-10" aria-hidden="true">
+            <div className="absolute -top-6 left-1/2 -translate-x-1/2 w-12 h-12 rounded-full bg-white shadow-lg border border-slate-100 flex items-center justify-center">
+              <svg viewBox="0 0 64 64" className="w-8 h-8" aria-hidden="true">
                 <path d="M14 50 L24 22 L42 40 Z" fill="#FBBF24" stroke="#0F172A" strokeWidth="2.5" strokeLinejoin="round" />
                 <path d="M21 31 L33 43" stroke="#EF4444" strokeWidth="3" strokeLinecap="round" />
                 <path d="M18 39 L26 47" stroke="#3B82F6" strokeWidth="3" strokeLinecap="round" />
@@ -2113,33 +2192,31 @@ export const ReviewClientPage: React.FC = () => {
             </div>
 
             {/* Subtle Confetti Accents */}
-            <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl" aria-hidden="true">
-              <span className="absolute top-12 left-6 w-2 h-1 rounded-xs bg-pink-500 rotate-45" />
-              <span className="absolute top-16 right-7 w-2 h-1 rounded-xs bg-amber-400 -rotate-12" />
-              <span className="absolute bottom-24 left-5 w-2.5 h-1 rounded-xs bg-emerald-400 rotate-12" />
-              <span className="absolute bottom-20 right-6 w-2 h-1 rounded-xs bg-sky-500 -rotate-45" />
-              <span className="absolute bottom-8 left-10 w-1.5 h-1.5 rounded-full bg-rose-400" />
-              <span className="absolute bottom-9 right-10 w-1.5 h-1.5 rounded-full bg-amber-500" />
+            <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl" aria-hidden="true">
+              <span className="absolute top-9 left-5 w-2 h-1 rounded-xs bg-pink-500 rotate-45" />
+              <span className="absolute top-11 right-5 w-2 h-1 rounded-xs bg-amber-400 -rotate-12" />
+              <span className="absolute bottom-16 left-4 w-2 h-1 rounded-xs bg-emerald-400 rotate-12" />
+              <span className="absolute bottom-14 right-5 w-2 h-1 rounded-xs bg-sky-500 -rotate-45" />
             </div>
 
             {/* Dashed Green Pill Badge */}
-            <div className="relative inline-flex items-center px-3.5 py-1 rounded-full bg-emerald-50 border border-dashed border-emerald-600/70 text-emerald-700 text-[10px] font-black uppercase tracking-wider">
+            <div className="relative inline-flex items-center px-3 py-0.5 rounded-full bg-emerald-50 border border-dashed border-emerald-600/70 text-emerald-700 text-[10px] font-black uppercase tracking-wider">
               INSTANT DISCOUNT APPLIED
             </div>
 
             {/* Big Savings Amount */}
-            <div className="relative mt-4 text-[42px] leading-none font-black text-slate-900 tracking-tight tabular-nums">
+            <div className="relative mt-2.5 text-3xl sm:text-[36px] leading-none font-black text-slate-900 tracking-tight tabular-nums">
               {inr(animatedSavings)}
             </div>
-            <div className="relative text-sm font-bold text-emerald-700 mt-1.5">
+            <div className="relative text-xs font-bold text-emerald-700 mt-1">
               saved on this booking
             </div>
 
             {/* Ticket-Style Notched Divider */}
-            <div className="relative my-5 flex items-center">
-              <span className=" -ml-9 w-5 h-5 rounded-full bg-slate-950/65 shrink-0" />
+            <div className="relative my-3 flex items-center">
+              <span className="-ml-7 w-4 h-4 rounded-full bg-slate-950/65 shrink-0" />
               <div className="flex-1 border-t border-dashed border-slate-300 mx-2" />
-              <span className=" -mr-9 w-5 h-5 rounded-full bg-slate-950/65 shrink-0" />
+              <span className="-mr-7 w-4 h-4 rounded-full bg-slate-950/65 shrink-0" />
             </div>
 
             {/* Updated Fare */}
@@ -2154,7 +2231,7 @@ export const ReviewClientPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowDiscountPopup(false)}
-              className="relative mt-5 w-full py-3 rounded-xl bg-[#15803d] hover:bg-[#166534] text-white font-bold text-sm shadow-md shadow-emerald-700/25 transition active:scale-95 cursor-pointer"
+              className="relative mt-3.5 w-full py-2.5 rounded-xl bg-[#15803d] hover:bg-[#166534] text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-700/25 transition active:scale-95 cursor-pointer"
             >
               Okay
             </button>

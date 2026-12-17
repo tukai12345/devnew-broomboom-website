@@ -14,8 +14,13 @@ export const HomeBackExitModal: React.FC = () => {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    if (!window.history.state?.broomboomHomeGuard) {
-      window.history.pushState({ broomboomHomeGuard: true }, "", window.location.href);
+    const currentPath = window.location.pathname;
+    if (window.history.state?.broomboomGuardPath !== currentPath) {
+      window.history.pushState(
+        { ...(window.history.state || {}), broomboomHomeGuard: true, broomboomGuardPath: currentPath },
+        "",
+        window.location.href
+      );
     }
 
     const handlePopState = () => {

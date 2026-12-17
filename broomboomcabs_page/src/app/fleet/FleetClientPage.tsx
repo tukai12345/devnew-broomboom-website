@@ -31,6 +31,7 @@ import { MyBookingsDrawer } from "@/components/MyBookingsDrawer";
 import { SearchParams } from "@/components/HeroSearch";
 import { RouteTransitionLoader } from "@/components/RouteTransitionLoader";
 import { CitySearchPopover } from "@/components/CitySearchPopover";
+import { HomeBackExitModal } from "@/components/HomeBackExitModal";
 import { api, PricingCalculationResult, AirportRuleItem } from "@/services/api";
 import { CITIES, FLEET_CABS } from "@/data/cabsData";
 
@@ -2570,6 +2571,9 @@ const FleetPageContent: React.FC = () => {
           cabName={navigatingReviewVehicle.name}
         />
       )}
+
+      {/* Back-button Quick Contact Modal */}
+      <HomeBackExitModal />
     </main>
   );
 };
