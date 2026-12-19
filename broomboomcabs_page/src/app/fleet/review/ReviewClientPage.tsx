@@ -34,6 +34,7 @@ import {
   Timer,
   Moon,
   Percent,
+  Info,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { MyBookingsDrawer } from "@/components/MyBookingsDrawer";
@@ -774,8 +775,9 @@ export const ReviewClientPage: React.FC = () => {
   // Terms & Conditions / Privacy Policy Agreement
   const [agreedToTerms, setAgreedToTerms] = useState(true);
 
-  // Fare Breakup Accordion
+  // Fare Breakup Accordion & Mobile Fare Info Sheet
   const [showFareBreakup, setShowFareBreakup] = useState(true);
+  const [showMobileFareInfo, setShowMobileFareInfo] = useState(false);
   const [showDiscountPopup, setShowDiscountPopup] = useState<boolean>(() => exactSavings > 0);
   const [animatedSavings, setAnimatedSavings] = useState<number>(0);
 
@@ -813,24 +815,31 @@ export const ReviewClientPage: React.FC = () => {
     (addonNewVehicle ? NEW_VEHICLE_FEE : 0) +
     (addonRefundable ? REFUNDABLE_FEE : 0);
 
-  // Total Fare: Base Fare + Add-ons
+  // Total pre-tax fare: Base Fare + Add-ons
   const finalTotal = baseFare + addonsTotal;
 
   // Base Advance is 20% of Base Fare (or live backend advance)
   const baseAdvance = liveAdvance > 0 ? liveAdvance : Math.round(baseFare * 0.2);
 
-  // If add-on service is added, add to BOTH advance and total fare
+  // Pure advance (as it is, no GST / gateway charges)
   const partPayAmount = baseAdvance + addonsTotal;
 
-  // Hidden GST (5%) & Payment Gateway Charges (2%) added at Cashfree checkout
+  // GST (5%) & Payment Gateway Charges (3% in code) added at Cashfree checkout
   const gstCharge = Math.round(finalTotal * 0.05);
   const gatewayCharge = Math.round(finalTotal * 0.03);
-  const totalExtraCharges = gstCharge + gatewayCharge; // 7% extra (e.g. ₹60 + ₹24 = ₹84)
+  const totalExtraCharges = gstCharge + gatewayCharge;
+
+  // Tax allocation
+  const partPayTaxes = Math.round(totalExtraCharges * (partPayAmount / Math.max(1, finalTotal)));
+  const fullPayTaxes = totalExtraCharges;
+
+  // Exact tax-inclusive amounts
+  const partPayRideAdvance = partPayAmount + partPayTaxes;       // Advance + GST + Gateway (shown on frontend)
+  const fullPayTotalWithTaxes = finalTotal + fullPayTaxes;       // Base Fare + Add-ons + GST + Gateway
 
   // Amount sent to Cashfree gateway with GST & Gateway charges included
-  const cashfreePayableAmount = paymentOption === "part"
-    ? Math.round(partPayAmount + totalExtraCharges * (partPayAmount / Math.max(1, finalTotal)))
-    : finalTotal + totalExtraCharges;
+  const cashfreePayableAmount =
+    paymentOption === "part" ? partPayRideAdvance : fullPayTotalWithTaxes;
 
   const payableNow = paymentOption === "part" ? partPayAmount : finalTotal;
 
@@ -961,11 +970,11 @@ export const ReviewClientPage: React.FC = () => {
         returnTime: isRound ? (dropTime || "") : "",
         vehicleCategory: cabName || cabCategory || "Sedan",
         seater: parseInt(cabSeats, 10) || 4,
-        fare: paymentOption === "full" ? cashfreePayableAmount : finalTotal,
-        advance: paymentOption === "full" ? partPayAmount : cashfreePayableAmount,
+        fare: fullPayTotalWithTaxes,          // Base Fare + Add-ons + GST + Gateway
+        advance: partPayAmount,               // Pure advance (as it is, no GST/gateway)
+        rideAdvance: cashfreePayableAmount,   // Part Pay: partPayAmount + partPayTaxes (same as shown in frontend)
         ...(paymentOption === "full"
           ? {
-              rideAdvance: cashfreePayableAmount,
               isAdvancedPayment: "No",
             }
           : {}),
@@ -1019,9 +1028,9 @@ export const ReviewClientPage: React.FC = () => {
         nightAllowance: `₹${liveNightAllowance} (${liveNightWindow})`,
         hourlyPackage: isRental ? hourlyPackage : undefined,
         status: "PENDING_PAYMENT",
-        totalAmount: paymentOption === "full" ? cashfreePayableAmount : finalTotal,
-        amountPaid: paymentOption === "full" ? cashfreePayableAmount : payableNow,
-        remainingAmount: paymentOption === "full" ? 0 : finalTotal - payableNow,
+        totalAmount: fullPayTotalWithTaxes,
+        amountPaid: cashfreePayableAmount,
+        remainingAmount: paymentOption === "full" ? 0 : Math.max(0, finalTotal - partPayAmount),
         paymentMode: paymentOption === "part" ? "Part Pay via Cashfree" : "Full Pay via Cashfree",
         addons: {
           petAllowance: addonPet,
@@ -1055,6 +1064,8 @@ export const ReviewClientPage: React.FC = () => {
       const cashfreeOrder = await api.createCashfreeOrder({
         bookingId: finalId,
         returnUrl,
+        paymentOption,
+        amount: cashfreePayableAmount,
       });
 
       if (cashfreeOrder?.paymentSessionId) {
@@ -1125,7 +1136,7 @@ export const ReviewClientPage: React.FC = () => {
       </header>
 
       {/* Main Content Layout */}
-      <main className="max-w-[1200px] w-full mx-auto px-3 sm:px-6 py-3 sm:py-6 pb-20 sm:pb-12 flex-1 relative z-10">
+      <main className="max-w-[1200px] w-full mx-auto px-3 sm:px-6 py-3 sm:py-6 pb-40 lg:pb-12 flex-1 relative z-10">
         <form onSubmit={handleBookingSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
           
           {/* ================================================================ */}
@@ -1777,8 +1788,15 @@ export const ReviewClientPage: React.FC = () => {
                       TOTAL FARE
                     </div>
                   </div>
-                  <div className="text-2xl sm:text-[26px] font-black text-slate-950">
-                    {inr(finalTotal)}
+                  <div className="flex flex-col items-end leading-tight">
+                    {exactSavings > 0 && (
+                      <span className="text-sm text-slate-400 line-through decoration-red-500 decoration-2 font-bold">
+                        {inr(finalTotal + exactSavings)}
+                      </span>
+                    )}
+                    <div className="text-2xl sm:text-[26px] font-black text-slate-950">
+                      {inr(finalTotal)}
+                    </div>
                   </div>
                 </div>
 
@@ -1816,8 +1834,8 @@ export const ReviewClientPage: React.FC = () => {
               </div>
             </div>
 
-            {/* 2. Payment Options Card */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
+            {/* 2. Payment Options Card (Desktop only; mobile uses sticky bottom bar below) */}
+            <div className="hidden lg:block bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
               <h3 className="text-sm font-black text-slate-900 uppercase tracking-wide">
                 Payment options
               </h3>
@@ -1856,17 +1874,17 @@ export const ReviewClientPage: React.FC = () => {
                     <div className="text-xs font-black text-slate-900">
                       Pay Advance Token{addonsTotal > 0 ? " + Add-ons" : ""}
                     </div>
-                    <div className="text-[11px] text-slate-500 mt-0.5">Pay balance {inr(finalTotal - partPayAmount)} to driver</div>
+                    <div className="text-[11px] text-slate-500 mt-0.5">Pay balance {inr(Math.max(0, finalTotal - partPayAmount))} to driver</div>
                   </div>
                 </div>
-                <div className="flex items-baseline gap-1.5 shrink-0">
+                <div className="flex flex-col items-end shrink-0 text-right leading-tight">
                   {exactSavings > 0 && (
-                    <span className="text-[11px] text-slate-400 line-through font-semibold">
-                      {inr(partPayAmount + exactSavings)}
+                    <span className="text-[11px] text-slate-400 line-through decoration-red-500 decoration-[1.5px] font-semibold">
+                      {inr(partPayRideAdvance + exactSavings)}
                     </span>
                   )}
                   <span className="text-sm font-black text-slate-950">
-                    {inr(partPayAmount)}
+                    {inr(partPayRideAdvance)}
                   </span>
                 </div>
               </label>
@@ -1899,14 +1917,14 @@ export const ReviewClientPage: React.FC = () => {
                     <div className="text-[11px] text-slate-500 mt-0.5">Complete amount with zero cash hassle</div>
                   </div>
                 </div>
-                <div className="flex items-baseline gap-1.5 shrink-0">
+                <div className="flex flex-col items-end shrink-0 text-right leading-tight">
                   {exactSavings > 0 && (
-                    <span className="text-[11px] text-slate-400 line-through font-semibold">
-                      {inr(finalTotal + exactSavings)}
+                    <span className="text-[11px] text-slate-400 line-through decoration-red-500 decoration-[1.5px] font-semibold">
+                      {inr(fullPayTotalWithTaxes + exactSavings)}
                     </span>
                   )}
                   <span className="text-sm font-black text-slate-950">
-                    {inr(finalTotal)}
+                    {inr(fullPayTotalWithTaxes)}
                   </span>
                 </div>
               </label>
@@ -1924,14 +1942,269 @@ export const ReviewClientPage: React.FC = () => {
                     <span>{paymentStepText}</span>
                   </>
                 ) : (
-                  <span>PAY NOW ({inr(payableNow)})</span>
+                  <span>PAY NOW ({inr(cashfreePayableAmount)})</span>
                 )}
               </button>
             </div>
 
           </div>
+
+          {/* ================================================================ */}
+          {/* MOBILE STICKY BOTTOM PAYMENT BAR                                 */}
+          {/* ================================================================ */}
+          <div className="fixed bottom-0 inset-x-0 z-40 lg:hidden shadow-[0_-6px_24px_rgba(11,31,56,0.28)]">
+            {/* Top Callout Banner */}
+            <div className="bg-amber-50 border-t border-amber-200 px-3.5 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-[13px] font-bold text-[#0b1f38] leading-snug">
+              {paymentOption === "part" ? (
+                <>
+                  Pay <span className="font-black">{inr(partPayRideAdvance)}</span> in advance to reserve and rest{" "}
+                  <span className="font-black">{inr(Math.max(0, finalTotal - partPayAmount))}</span> to driver.
+                </>
+              ) : (
+                <>
+                  Pay full <span className="font-black">{inr(fullPayTotalWithTaxes)}</span> now with zero cash hassle.
+                </>
+              )}
+            </div>
+
+            {/* Dark Navy Bar matching Header */}
+            <div className="bg-[#0b1f38] text-white px-3 sm:px-6 flex items-center justify-between gap-2 min-[420px]:gap-3 sm:gap-5 pb-[env(safe-area-inset-bottom)]">
+              {/* Left: Part Pay & Full Pay Radio Options */}
+              <div className="flex items-stretch flex-1 sm:flex-none min-w-0">
+                {/* Option 1: Part Pay */}
+                <label className="relative flex-1 sm:flex-none flex items-center justify-center sm:justify-start gap-1.5 min-[420px]:gap-2.5 py-3 sm:py-3.5 px-1 sm:pr-6 cursor-pointer select-none min-w-0">
+                  {paymentOption === "part" && (
+                    <span
+                      aria-hidden="true"
+                      className="w-0 h-0 border-l-[8px] border-l-transparent border-r-[8px] border-r-transparent border-t-[8px] border-t-amber-50 absolute top-0 left-1/2 -translate-x-1/2"
+                    />
+                  )}
+                  <input
+                    type="radio"
+                    name="payOptionMobile"
+                    checked={paymentOption === "part"}
+                    onChange={() => setPaymentOption("part")}
+                    className="sr-only"
+                  />
+                  <span
+                    className={`w-5 h-5 min-[420px]:w-[22px] min-[420px]:h-[22px] sm:w-6 sm:h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                      paymentOption === "part"
+                        ? "border-amber-400"
+                        : "border-slate-400"
+                    }`}
+                  >
+                    {paymentOption === "part" && (
+                      <span className="w-2.5 h-2.5 min-[420px]:w-3 min-[420px]:h-3 rounded-full bg-amber-400" />
+                    )}
+                  </span>
+                  <div className="flex flex-col leading-tight gap-0.5 min-w-0">
+                    <span
+                      className={`text-xs min-[420px]:text-[13px] sm:text-sm whitespace-nowrap ${
+                        paymentOption === "part"
+                          ? "text-white font-bold"
+                          : "text-slate-400 font-semibold"
+                      }`}
+                    >
+                      Part Pay
+                    </span>
+                    {exactSavings > 0 && (
+                      <span className="text-[10px] min-[420px]:text-[11px] sm:text-xs text-slate-400 line-through decoration-red-400 decoration-[1.5px] font-semibold tabular-nums whitespace-nowrap">
+                        {inr(partPayRideAdvance + exactSavings)}
+                      </span>
+                    )}
+                    <span
+                      className={`text-sm min-[420px]:text-[15px] sm:text-lg font-black tabular-nums whitespace-nowrap ${
+                        paymentOption === "part" ? "text-white" : "text-slate-200"
+                      }`}
+                    >
+                      {inr(partPayRideAdvance)}
+                    </span>
+                  </div>
+                </label>
+
+                {/* Subtle Divider */}
+                <div className="w-px bg-white/15 my-3.5 shrink-0" aria-hidden="true" />
+
+                {/* Option 2: Full Pay */}
+                <label className="relative flex-1 sm:flex-none flex items-center justify-center sm:justify-start gap-1.5 min-[420px]:gap-2.5 py-3 sm:py-3.5 px-1 sm:pl-6 cursor-pointer select-none min-w-0">
+                  {paymentOption === "full" && (
+                    <span
+                      aria-hidden="true"
+                      className="w-0 h-0 border-l-[8px] border-l-transparent border-r-[8px] border-r-transparent border-t-[8px] border-t-amber-50 absolute top-0 left-1/2 -translate-x-1/2"
+                    />
+                  )}
+                  <input
+                    type="radio"
+                    name="payOptionMobile"
+                    checked={paymentOption === "full"}
+                    onChange={() => setPaymentOption("full")}
+                    className="sr-only"
+                  />
+                  <span
+                    className={`w-5 h-5 min-[420px]:w-[22px] min-[420px]:h-[22px] sm:w-6 sm:h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                      paymentOption === "full"
+                        ? "border-amber-400"
+                        : "border-slate-400"
+                    }`}
+                  >
+                    {paymentOption === "full" && (
+                      <span className="w-2.5 h-2.5 min-[420px]:w-3 min-[420px]:h-3 rounded-full bg-amber-400" />
+                    )}
+                  </span>
+                  <div className="flex flex-col leading-tight gap-0.5 min-w-0">
+                    <span
+                      className={`text-xs min-[420px]:text-[13px] sm:text-sm whitespace-nowrap ${
+                        paymentOption === "full"
+                          ? "text-white font-bold"
+                          : "text-slate-400 font-semibold"
+                      }`}
+                    >
+                      Full Pay
+                    </span>
+                    {exactSavings > 0 && (
+                      <span className="text-[10px] min-[420px]:text-[11px] sm:text-xs text-slate-400 line-through decoration-red-400 decoration-[1.5px] font-semibold tabular-nums whitespace-nowrap">
+                        {inr(fullPayTotalWithTaxes + exactSavings)}
+                      </span>
+                    )}
+                    <span
+                      className={`text-sm min-[420px]:text-[15px] sm:text-lg font-black tabular-nums whitespace-nowrap ${
+                        paymentOption === "full" ? "text-white" : "text-slate-200"
+                      }`}
+                    >
+                      {inr(fullPayTotalWithTaxes)}
+                    </span>
+                  </div>
+                </label>
+              </div>
+
+              {/* Right: Info Button & PAY NOW CTA */}
+              <div className="flex items-center gap-1.5 min-[420px]:gap-2.5 sm:gap-3 py-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShowMobileFareInfo(true)}
+                  aria-label="View fare summary"
+                  className="p-1.5 text-slate-300 hover:text-amber-400 active:scale-95 transition cursor-pointer"
+                >
+                  <Info className="w-[22px] h-[22px] sm:w-6 sm:h-6" />
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting || !agreedToTerms}
+                  title={!agreedToTerms ? "Please accept Terms & Conditions and Privacy Policy" : undefined}
+                  className="min-w-[112px] min-[420px]:min-w-[130px] sm:min-w-[170px] md:min-w-[200px] px-4 min-[420px]:px-5 sm:px-7 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-50 text-slate-950 font-black text-[13px] min-[420px]:text-[15px] sm:text-base uppercase tracking-wider shadow-md shadow-amber-400/25 border border-amber-300 active:scale-95 transition whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <span className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
+                      <span>Wait...</span>
+                    </>
+                  ) : (
+                    <span>PAY NOW</span>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
         </form>
       </main>
+
+      {/* ==================================================================== */}
+      {/* MOBILE FARE INFO BOTTOM SHEET                                        */}
+      {/* ==================================================================== */}
+      {showMobileFareInfo && (
+        <div
+          className="fixed inset-0 z-50 lg:hidden flex items-end bg-slate-950/65 backdrop-blur-xs animate-in fade-in duration-150"
+          onClick={() => setShowMobileFareInfo(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Fare summary"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full bg-white rounded-t-3xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl space-y-3.5 animate-in slide-in-from-bottom duration-200"
+          >
+            <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
+              <h3 className="text-sm font-black uppercase tracking-wide text-slate-900">
+                Fare Summary
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowMobileFareInfo(false)}
+                aria-label="Close fare summary"
+                className="p-1.5 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {exactSavings > 0 && (
+              <div className="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-xs font-bold flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <span>{inr(exactSavings)} instant discount applied</span>
+              </div>
+            )}
+
+            <div className="space-y-2 text-xs">
+              <div className="flex justify-between font-semibold text-slate-700">
+                <span>Base Trip Fare ({includedKms} km)</span>
+                <span className="text-slate-900 font-bold">{inr(baseFare)}</span>
+              </div>
+
+              {addonsTotal > 0 && (
+                <div className="flex justify-between font-semibold text-slate-700">
+                  <span>Selected Add-ons</span>
+                  <span className="text-slate-900 font-bold">+{inr(addonsTotal)}</span>
+                </div>
+              )}
+
+              <div className="pt-2.5 border-t border-slate-200 flex items-center justify-between">
+                <span className="text-xs font-black uppercase tracking-wider text-slate-700">
+                  Total Fare
+                </span>
+                <div className="flex flex-col items-end leading-tight">
+                  {exactSavings > 0 && (
+                    <span className="text-[11px] text-slate-400 line-through decoration-red-500 decoration-[1.5px] font-semibold">
+                      {inr(finalTotal + exactSavings)}
+                    </span>
+                  )}
+                  <span className="text-lg font-black text-slate-950">{inr(finalTotal)}</span>
+                </div>
+              </div>
+
+              <div className="bg-amber-50 border border-amber-200/80 rounded-xl p-3 space-y-1.5">
+                <div className="flex justify-between text-xs font-bold text-[#0b1f38]">
+                  <span>
+                    Pay Now ({paymentOption === "part" ? "Part Pay" : "Full Pay"})
+                  </span>
+                  <span className="font-black">{inr(cashfreePayableAmount)}</span>
+                </div>
+                {paymentOption === "part" && (
+                  <div className="flex justify-between text-[11px] font-semibold text-slate-600">
+                    <span>Balance to Driver</span>
+                    <span className="font-bold text-slate-900">
+                      {inr(Math.max(0, finalTotal - partPayAmount))}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {!agreedToTerms && (
+                <p className="text-[11px] text-amber-700 font-semibold">
+                  Please check the Terms &amp; Conditions box in Fare Breakup before paying.
+                </p>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowMobileFareInfo(false)}
+              className="w-full py-2.5 rounded-xl bg-[#0b1f38] text-white font-bold text-xs uppercase tracking-wider active:scale-95 transition cursor-pointer"
+            >
+              Got it
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* ==================================================================== */}
       {/* BOOKING CONFIRMATION SUCCESS MODAL                                   */}
@@ -1981,12 +2254,12 @@ export const ReviewClientPage: React.FC = () => {
               </div>
               <div className="flex justify-between text-slate-600">
                 <span>Amount Paid:</span>
-                <span className="font-bold text-emerald-600">{inr(payableNow)}</span>
+                <span className="font-bold text-emerald-600">{inr(cashfreePayableAmount)}</span>
               </div>
               {paymentOption === "part" && (
                 <div className="flex justify-between text-slate-600 pt-1 border-t border-slate-200">
                   <span>Balance (Cash/UPI to Driver):</span>
-                  <span className="font-black text-amber-600">{inr(finalTotal - payableNow)}</span>
+                  <span className="font-black text-amber-600">{inr(Math.max(0, finalTotal - partPayAmount))}</span>
                 </div>
               )}
             </div>

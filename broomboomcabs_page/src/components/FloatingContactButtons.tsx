@@ -9,27 +9,19 @@ const WHATSAPP_MESSAGE = "Hi BroomBoom Cabs, I want to book a cab.";
 
 export function FloatingContactButtons() {
   const pathname = usePathname();
-  const isFleetPage = pathname?.startsWith("/fleet");
+  const isReviewPage = pathname?.startsWith("/fleet/review");
 
   const whatsappHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
     WHATSAPP_MESSAGE
   )}`;
 
-  const containerClasses = isFleetPage
-    ? "fixed z-40 right-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:right-6 sm:bottom-6 flex flex-row sm:flex-col items-center sm:items-end gap-2 sm:gap-3 print:hidden"
-    : "fixed z-40 right-3.5 bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] sm:right-6 sm:bottom-6 flex flex-col items-end gap-2.5 sm:gap-3 print:hidden";
+  const containerClasses = isReviewPage
+    ? "fixed z-40 right-3 bottom-[calc(6.5rem+env(safe-area-inset-bottom,0px))] sm:right-6 lg:bottom-6 flex flex-row sm:flex-col items-center sm:items-end gap-2 sm:gap-3 print:hidden"
+    : "fixed z-40 right-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:right-6 sm:bottom-6 flex flex-row sm:flex-col items-center sm:items-end gap-2 sm:gap-3 print:hidden";
 
-  const buttonSizeClasses = isFleetPage
-    ? "h-10 w-10 sm:h-14 sm:w-14"
-    : "h-12 w-12 sm:h-14 sm:w-14";
-
-  const callIconClasses = isFleetPage
-    ? "relative h-5 w-5 sm:h-7 sm:w-7 -scale-x-100"
-    : "relative h-6 w-6 sm:h-7 sm:w-7 -scale-x-100";
-
-  const waIconClasses = isFleetPage
-    ? "relative h-5 w-5 sm:h-8 sm:w-8"
-    : "relative h-7 w-7 sm:h-8 sm:w-8";
+  const buttonSizeClasses = "h-10 w-10 sm:h-14 sm:w-14";
+  const callIconClasses = "relative h-5 w-5 sm:h-7 sm:w-7 -scale-x-100";
+  const waIconClasses = "relative h-5 w-5 sm:h-8 sm:w-8";
 
   return (
     <div

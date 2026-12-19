@@ -9,7 +9,6 @@ import {
   Check,
   Shield,
   Clock,
-  Sparkles,
   Plus,
   X,
   Edit2,
@@ -24,6 +23,8 @@ import {
   MapPin,
   Loader2,
   Search,
+  Luggage,
+  Star,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { BookingModal } from "@/components/BookingModal";
@@ -743,6 +744,7 @@ const FleetPageContent: React.FC = () => {
   const [stateRules, setStateRules] = useState<any[]>([]);
   const [rentalRulesMap, setRentalRulesMap] = useState<Record<string, number>>({});
   const [rentalFareMap, setRentalFareMap] = useState<Record<string, number>>({});
+  const [luggageCarrierFee, setLuggageCarrierFee] = useState<number | null>(null);
   const [hourlyPackagesList, setHourlyPackagesList] = useState<string[]>(HOURLY_PACKAGES);
 
   // Load live admin airport, outstation state rules, and city-specific rental advance amounts & packages
@@ -751,12 +753,16 @@ const FleetPageContent: React.FC = () => {
     let mounted = true;
     const loadRules = async () => {
       try {
-        const [aRules, sRules, rentalPkgs, dynamicPkgs] = await Promise.all([
+        const [aRules, sRules, rentalPkgs, dynamicPkgs, addonsRes] = await Promise.all([
           api.getAirportRules(),
           api.getStateRules(),
           api.getRentalPackages(),
           api.getDynamicRentalPackages(fromCity, sourceState),
+          api.getAddons().catch(() => null),
         ]);
+        if (mounted && addonsRes?.roofCarrier && Number(addonsRes.roofCarrier) > 0) {
+          setLuggageCarrierFee(Number(addonsRes.roofCarrier));
+        }
         if (mounted && Array.isArray(aRules) && aRules.length > 0) {
           setAirportRules(aRules);
         }
@@ -1708,7 +1714,7 @@ const FleetPageContent: React.FC = () => {
       <img
         src={img.src}
         alt={img.alt}
-        className="w-20 h-11 sm:w-28 sm:h-16 object-cover rounded-lg drop-shadow-md"
+        className="w-full h-14 sm:h-20 object-contain mix-blend-multiply group-hover:scale-[1.03] transition-transform duration-200"
         loading="lazy"
       />
     );
@@ -2348,7 +2354,25 @@ const FleetPageContent: React.FC = () => {
             ) : (
               filteredVehicles.map((cab) => {
                 const savings = Math.max(0, cab.originalPrice - cab.discountedPrice);
+                const discountPct =
+                  cab.originalPrice > cab.discountedPrice
+                    ? Math.round(((cab.originalPrice - cab.discountedPrice) / cab.originalPrice) * 100)
+                    : 0;
+                const taxesAndCharges =
+                  Math.round(cab.discountedPrice * 0.05) + Math.round(cab.discountedPrice * 0.03);
+                const isRecommended = cab.category === "Sedan";
                 const canSelectCard = hasPickupAndDrop && !isCalculatingPrices;
+                const hasTopBadge =
+                  isRecommended || (hasPickupAndDrop && !isCalculatingPrices && savings > 0);
+                const luggageCount =
+                  cab.category === "Tempo"
+                    ? Math.max(8, Math.round(cab.seats * 0.6))
+                    : cab.seats >= 7
+                    ? 4
+                    : cab.seats >= 6
+                    ? 3
+                    : 2;
+
                 return (
                   <article
                     key={cab.id}
@@ -2369,150 +2393,171 @@ const FleetPageContent: React.FC = () => {
                       canSelectCard ? "cursor-pointer active:scale-[0.995]" : ""
                     }`}
                   >
-                    {/* Top-right savings corner badge (Mobile view) */}
-                    {hasPickupAndDrop && !isCalculatingPrices && savings > 0 && (
-                      <span className="sm:hidden absolute top-0 right-0 z-10 px-2.5 py-1 rounded-bl-xl bg-emerald-700 text-white text-[10px] font-extrabold tracking-wide leading-none shadow-xs">
-                        Save {inr(savings)}
+                    {/* Top-left RECOMMENDED ribbon (always shown on Sedan) */}
+                    {isRecommended && (
+                      <span className="absolute top-0 left-0 z-10 px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-br-xl bg-amber-400 text-slate-950 text-[9px] sm:text-[10px] font-black uppercase tracking-wider leading-none shadow-xs">
+                        RECOMMENDED
                       </span>
                     )}
 
-                    {/* 3-Column layout on mobile matching screenshot; horizontal desktop layout */}
-                    <div className="px-2.5 py-3 sm:p-4 flex flex-row items-center justify-between gap-2.5 sm:gap-4">
-                      {/* 1. LEFT COLUMN: Car Image + Fuel Pill */}
-                      <div className="w-[74px] sm:w-28 shrink-0 flex flex-col items-center justify-center">
-                        <div className="w-full h-12 sm:h-16 rounded-lg bg-gradient-to-br from-amber-50 via-amber-100/60 to-yellow-100/80 ring-1 ring-amber-200/80 flex items-center justify-center p-1 group-hover:scale-[1.02] transition-transform duration-200">
-                          {renderVehicleIllustration(cab.imageType)}
-                        </div>
-                        <span
-                          className={`mt-1.5 px-2 py-0.5 rounded-full text-[9px] font-extrabold tracking-tight border whitespace-nowrap max-w-full truncate ${
-                            cab.fuelType === "Diesel"
-                              ? "bg-amber-50 text-amber-800 border-amber-200"
-                              : "bg-sky-50 text-sky-700 border-sky-200"
-                          }`}
-                        >
-                          {cab.fuelLabel}
+                    {/* Top-right Save + % OFF combined badge */}
+                    {hasPickupAndDrop && !isCalculatingPrices && savings > 0 && (
+                      <div className="absolute top-0 right-0 z-10 flex items-center rounded-bl-xl overflow-hidden shadow-xs leading-none">
+                        <span className="px-2 sm:px-3 py-1 bg-emerald-700 text-white text-[9px] sm:text-[11px] font-extrabold tracking-wide whitespace-nowrap">
+                          Save {inr(savings)}
                         </span>
-                      </div>
-
-                      {/* 2. MIDDLE COLUMN: Title, Rating/Badge, Included KMs, Specs */}
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-[15px] sm:text-base font-bold text-slate-900 leading-tight truncate">
-                          {cab.name}
-                        </h3>
-
-                        <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                          <span className="text-xs text-slate-500 font-medium">
-                            {cab.modelType}
+                        {discountPct > 0 && (
+                          <span className="px-1.5 sm:px-2.5 py-1 bg-amber-300 text-slate-950 text-[9px] sm:text-[11px] font-black tracking-wide whitespace-nowrap">
+                            {discountPct}% OFF
                           </span>
-                          {cab.modelBadgeText && (
-                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-100/90 text-amber-800 text-[10px] font-bold leading-none border border-amber-200/80">
-                              <span className="text-amber-500">★</span>
-                              {cab.modelBadgeText}
-                            </span>
-                          )}
-                        </div>
-
-                        {hasPickupAndDrop ? (
-                          <>
-                            <div className="flex items-center gap-1 text-[11px] sm:text-xs text-slate-700 font-semibold mt-1.5">
-                              <Route className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                              <span className="truncate">
-                                {cab.includedKms.toLocaleString("en-IN", { maximumFractionDigits: 1 })} kms included
-                              </span>
-                            </div>
-
-                            <div className="flex items-center gap-2.5 text-[11px] text-slate-600 font-medium mt-1">
-                              <span className="inline-flex items-center gap-1">
-                                <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                {cab.seats}
-                              </span>
-                              <span className="inline-flex items-center gap-1">
-                                <Snowflake className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                {cab.ac ? "AC" : "Non-AC"}
-                              </span>
-                            </div>
-
-                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-slate-500 font-semibold mt-1">
-                              {cab.extraKmRate ? (
-                                <span>Extra: ₹{cab.extraKmRate}/km</span>
-                              ) : null}
-                              {(isRoundTrip || isHourly) && cab.extraHourRate ? (
-                                <span>• ₹{cab.extraHourRate}/hr</span>
-                              ) : null}
-                              {cab.nightAllowance && cab.nightAllowance > 0 ? (
-                                <span>• Night: ₹{cab.nightAllowance}</span>
-                              ) : null}
-                              {cab.driverBata && cab.driverBata > 0 ? (
-                                <span>• Bata: ₹{cab.driverBata}</span>
-                              ) : null}
-                            </div>
-                          </>
-                        ) : (
-                          <>
-                            <div className="flex items-center gap-2.5 text-[11px] text-slate-600 font-medium mt-1.5">
-                              <span className="inline-flex items-center gap-1">
-                                <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                {cab.seats}
-                              </span>
-                              <span className="inline-flex items-center gap-1">
-                                <Snowflake className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                {cab.ac ? "AC" : "Non-AC"}
-                              </span>
-                            </div>
-                            <div className="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-1 leading-snug">
-                              Select route to view kms &amp; fare
-                            </div>
-                          </>
                         )}
                       </div>
+                    )}
 
-                      {/* 3. RIGHT COLUMN: Price & Action */}
-                      <div className="flex flex-col items-end justify-center shrink-0 text-right pt-3.5 sm:pt-0 sm:w-auto lg:pl-4">
-                        {hasPickupAndDrop ? (
-                          isCalculatingPrices ? (
-                            <div className="flex flex-col items-end gap-1.5 w-24 sm:w-44">
-                              <div className="h-3 w-12 sm:w-16 rounded bg-slate-200 animate-pulse" />
-                              <div className="h-6 sm:h-8 w-20 sm:w-28 rounded-lg bg-slate-200 animate-pulse" />
-                              <div className="w-full mt-1 py-1.5 sm:py-2.5 px-2 sm:px-4 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 font-bold text-[10px] sm:text-xs flex items-center justify-center gap-1">
+                    {/* Card body: 2-row flex ensures Fuel pill, AC specs, and SELECT CAB always share one horizontal line */}
+                    <div
+                      className={`px-2.5 sm:px-4 flex flex-col gap-1.5 sm:gap-2 ${
+                        hasTopBadge ? "pt-6 pb-2.5 sm:pt-7 sm:pb-3.5" : "py-2.5 sm:py-3.5"
+                      }`}
+                    >
+                      {/* TOP ROW: Clean Car Image + Title/Rating/KMs + Pricing */}
+                      <div className="flex flex-row items-start gap-2 sm:gap-5">
+                        {/* Left Car Image */}
+                        <div className="w-[84px] sm:w-[138px] shrink-0 self-end flex items-center justify-center">
+                          {renderVehicleIllustration(cab.imageType)}
+                        </div>
+
+                        {/* Middle Info + Right Price */}
+                        <div className="flex-1 min-w-0 flex items-start justify-between gap-1.5 sm:gap-4">
+                          <div className="flex-1 min-w-0">
+                            <h3 className="text-[15px] sm:text-lg font-extrabold text-slate-950 leading-tight tracking-tight truncate">
+                              {cab.name}
+                            </h3>
+
+                            <div className="flex items-center gap-1.5 sm:gap-2 mt-1 flex-wrap">
+                              <span className="text-xs sm:text-sm text-slate-500 font-medium leading-none">
+                                {cab.modelType}
+                              </span>
+                              {cab.modelBadgeText && (
+                                <span className="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-md bg-sky-50 text-slate-900 text-[10px] sm:text-xs font-bold leading-none">
+                                  <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-amber-400 text-amber-400 shrink-0" />
+                                  {cab.modelBadgeText}
+                                </span>
+                              )}
+                            </div>
+
+                            {hasPickupAndDrop ? (
+                              <>
+                                <div className="flex items-center gap-1.5 text-[11px] sm:text-sm text-slate-900 font-medium mt-2">
+                                  <Route className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-800 shrink-0" />
+                                  <span className="truncate">
+                                    {cab.includedKms.toLocaleString("en-IN", { maximumFractionDigits: 1 })} kms Included
+                                  </span>
+                                </div>
+
+                                {((isRoundTrip || isHourly) && cab.extraHourRate) ||
+                                (cab.nightAllowance && cab.nightAllowance > 0) ||
+                                (cab.driverBata && cab.driverBata > 0) ? (
+                                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-slate-500 font-semibold mt-1">
+                                    {(isRoundTrip || isHourly) && cab.extraHourRate ? (
+                                      <span>₹{cab.extraHourRate}/hr</span>
+                                    ) : null}
+                                    {cab.nightAllowance && cab.nightAllowance > 0 ? (
+                                      <span>Night: ₹{cab.nightAllowance}</span>
+                                    ) : null}
+                                    {cab.driverBata && cab.driverBata > 0 ? (
+                                      <span>Bata: ₹{cab.driverBata}</span>
+                                    ) : null}
+                                  </div>
+                                ) : null}
+                              </>
+                            ) : (
+                              <div className="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-2 leading-snug">
+                                Select route to view kms &amp; fare
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Top-Right Price Stack */}
+                          <div className="flex flex-col items-end shrink-0 text-right pt-0.5 sm:pt-0 lg:pl-4">
+                            {hasPickupAndDrop ? (
+                              isCalculatingPrices ? (
+                                <div className="flex flex-col items-end gap-1.5">
+                                  <div className="h-3 w-12 sm:w-16 rounded bg-slate-200 animate-pulse" />
+                                  <div className="h-6 sm:h-8 w-20 sm:w-28 rounded-lg bg-slate-200 animate-pulse" />
+                                </div>
+                              ) : (
+                                <>
+                                  <div className="flex items-center justify-end mb-0.5">
+                                    <span className="text-xs sm:text-sm font-semibold text-slate-400 line-through decoration-red-500 decoration-[1.5px]">
+                                      {inr(cab.originalPrice)}
+                                    </span>
+                                  </div>
+
+                                  <div className="text-lg sm:text-[32px] font-black text-slate-950 leading-none tracking-tight">
+                                    {inr(cab.discountedPrice)}
+                                  </div>
+
+                                  <div className="text-[8.5px] sm:text-[11px] font-medium text-slate-500 mt-1 leading-tight sm:whitespace-nowrap">
+                                    + {inr(taxesAndCharges)} (Taxes &amp; Charges)
+                                  </div>
+                                </>
+                              )
+                            ) : (
+                              <span className="hidden sm:inline-block text-[11px] font-bold text-amber-800 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200 text-right">
+                                Add pickup &amp; drop to view price
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* BOTTOM ROW: Fuel Pill + Seats/Luggage/AC + SELECT CAB on exact same line */}
+                      <div className="flex flex-row items-center gap-2 sm:gap-5 flex-nowrap">
+                        {/* Fuel Pill aligned directly under car image */}
+                        <div className="w-[84px] sm:w-[138px] shrink-0 flex items-center justify-center">
+                          <span className="inline-flex items-center justify-center px-2.5 sm:px-3.5 py-1 rounded-full bg-amber-100 text-slate-950 text-[9.5px] sm:text-[11px] font-bold tracking-tight whitespace-nowrap max-w-full truncate leading-none">
+                            {cab.fuelLabel.replace("/", " / ")}
+                          </span>
+                        </div>
+
+                        {/* Specs (including AC) & SELECT CAB locked on the same horizontal line */}
+                        <div className="flex-1 min-w-0 flex items-center justify-between gap-1.5 sm:gap-4 flex-nowrap">
+                          <div className="flex items-center gap-1.5 sm:gap-2.5 text-[10.5px] sm:text-[11px] text-slate-600 font-medium whitespace-nowrap shrink-0">
+                            <span className="inline-flex items-center gap-1">
+                              <Users className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-400 shrink-0" />
+                              {cab.seats}
+                            </span>
+                            <span className="inline-flex items-center gap-1">
+                              <Luggage className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-400 shrink-0" />
+                              {luggageCount}
+                            </span>
+                            <span className="inline-flex items-center gap-1">
+                              <Snowflake className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-400 shrink-0" />
+                              {cab.ac ? "AC" : "Non-AC"}
+                            </span>
+                          </div>
+
+                          {hasPickupAndDrop ? (
+                            isCalculatingPrices ? (
+                              <div className="w-24 sm:w-44 py-1.5 sm:py-2.5 px-2 sm:px-4 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 font-bold text-[10px] sm:text-xs flex items-center justify-center gap-1 whitespace-nowrap shrink-0">
                                 <Loader2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 animate-spin text-amber-500" />
                                 <span className="hidden sm:inline">Calculating fare...</span>
                                 <span className="sm:hidden">Wait...</span>
                               </div>
-                            </div>
-                          ) : (
-                            <>
-                              <div className="flex items-center justify-end gap-2 sm:gap-2.5 mb-0.5 sm:mb-1.5">
-                                <span className="text-xs sm:text-base font-semibold sm:font-bold text-slate-400 sm:text-slate-500 line-through decoration-slate-400 sm:decoration-red-500 sm:decoration-2">
-                                  {inr(cab.originalPrice)}
-                                </span>
-                                {savings > 0 && (
-                                  <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-700 text-[13px] font-extrabold tracking-tight whitespace-nowrap">
-                                    Save {inr(savings)}
-                                  </span>
-                                )}
-                              </div>
-
-                              <div className="text-xl sm:text-[34px] font-black text-slate-950 leading-none tracking-tight">
-                                {inr(cab.discountedPrice)}
-                              </div>
-
+                            ) : (
                               <button
                                 type="button"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   handleSelectCabClick(cab);
                                 }}
-                                className="mt-2 sm:mt-2.5 px-3 py-1.5 sm:w-44 sm:py-2.5 sm:px-6 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[10px] sm:text-xs uppercase tracking-wider transition active:scale-95 shadow-sm sm:shadow-md shadow-amber-400/20 border border-amber-300 text-center cursor-pointer whitespace-nowrap"
+                                className="px-2.5 py-1.5 sm:w-44 sm:py-2.5 sm:px-6 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[10px] sm:text-xs uppercase tracking-wider transition active:scale-95 shadow-sm sm:shadow-md shadow-amber-400/20 border border-amber-300 text-center cursor-pointer whitespace-nowrap shrink-0"
                               >
                                 SELECT CAB
                               </button>
-                            </>
-                          )
-                        ) : (
-                          <div className="flex flex-col items-end gap-1.5 sm:w-48">
-                            <span className="hidden sm:inline-block text-[11px] font-bold text-amber-800 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200 text-right">
-                              Add pickup &amp; drop to view price
-                            </span>
+                            )
+                          ) : (
                             <button
                               type="button"
                               onClick={(e) => {
@@ -2521,21 +2566,19 @@ const FleetPageContent: React.FC = () => {
                                 window.scrollTo({ top: 0, behavior: "smooth" });
                                 setOpenDropdown(fromCity ? "to" : "from");
                               }}
-                              className="px-2.5 py-1.5 sm:w-44 sm:py-2.5 sm:px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-400 font-black text-[10px] sm:text-xs uppercase tracking-wider transition shadow-sm text-center cursor-pointer whitespace-nowrap"
+                              className="px-2.5 py-1.5 sm:w-44 sm:py-2.5 sm:px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-400 font-black text-[10px] sm:text-xs uppercase tracking-wider transition shadow-sm text-center cursor-pointer whitespace-nowrap shrink-0"
                             >
                               SELECT ROUTE
                             </button>
-                          </div>
-                        )}
+                          )}
+                        </div>
                       </div>
                     </div>
 
-                    {hasPickupAndDrop && (
-                      <div className="bg-[#fffdf5] border-t border-amber-100/80 px-3 sm:px-4 py-1.5 text-[10px] sm:text-[11px] text-slate-700 flex items-center gap-1.5 font-medium">
-                        <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                        <span>
-                          Upgrade to Refundable booking available at checkout
-                        </span>
+                    {hasPickupAndDrop && luggageCarrierFee !== null && luggageCarrierFee > 0 && (
+                      <div className="bg-[#fff6d6] border-t border-amber-100/90 px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs text-slate-900 flex items-center gap-2 font-medium">
+                        <Luggage className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 shrink-0" />
+                        <span>Cab with Luggage Carrier @ {inr(luggageCarrierFee)}</span>
                       </div>
                     )}
                   </article>

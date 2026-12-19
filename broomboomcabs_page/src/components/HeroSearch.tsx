@@ -194,8 +194,8 @@ const calculateDropTime = (pickupTime: string) => {
   if (meridiem === "PM" && hours !== 12) hours += 12;
   if (meridiem === "AM" && hours === 12) hours = 0;
 
-  // Add 3 hours
-  hours = (hours + 3) % 24;
+  // Add 8 hours
+  hours = (hours + 8) % 24;
 
   const nextHour = hours % 12 || 12;
   const nextMeridiem = hours >= 12 ? "PM" : "AM";

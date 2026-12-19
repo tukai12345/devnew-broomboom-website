@@ -1358,6 +1358,8 @@ export const api = {
   async createCashfreeOrder(params: {
     bookingId: string;
     returnUrl?: string;
+    paymentOption?: "part" | "full";
+    amount?: number;
   }): Promise<CashfreeOrderResponse> {
     const baseUrl = getApiBaseUrl();
     const res = await fetchWithTimeout(
@@ -1465,16 +1467,19 @@ export const api = {
   /**
    * Submit career application lead to database
    */
-  async submitCareerApplication(data: CareerApplicationPayload): Promise<any> {
+async submitCareerApplication(data: CareerApplicationPayload | FormData): Promise<any> {
     const baseUrl = getApiBaseUrl();
+    const isFormData = typeof FormData !== "undefined" && data instanceof FormData;
+
     const res = await fetchWithTimeout(
       `${baseUrl}/careers`,
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        // Leave Content-Type unset for FormData so the browser attaches the multipart boundary
+        ...(isFormData ? {} : { headers: { "Content-Type": "application/json" } }),
+        body: isFormData ? data : JSON.stringify(data),
       },
-      8000
+      isFormData ? 30000 : 8000
     );
 
     const json = await res.json().catch(() => ({}));
@@ -1483,7 +1488,6 @@ export const api = {
     }
     return json;
   },
-
   /**
    * Submit Hero Search booking lead to database
    */

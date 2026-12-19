@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useId } from "react";
+import React, { useState, useId, useRef } from "react";
 import Link from "next/link";
 import {
   Briefcase,
@@ -216,6 +216,9 @@ const JOB_OPENINGS: JobOpening[] = [
   },
 ];
 
+const MAX_RESUME_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
+const ALLOWED_EXTENSIONS = [".pdf", ".doc", ".docx"];
+
 export function CareersClientPage() {
   const [activeFilter, setActiveFilter] = useState<"All" | "Tech" | "Product/Business" | "Operations">("All");
   const [selectedJob, setSelectedJob] = useState<JobOpening | null>(null);
@@ -231,16 +234,42 @@ export function CareersClientPage() {
   const [applicantPortfolio, setApplicantPortfolio] = useState("");
   const [applicantNoticePeriod, setApplicantNoticePeriod] = useState("Immediate");
   const [applicantCover, setApplicantCover] = useState("");
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [resumeFileName, setResumeFileName] = useState("");
+  const [resumeError, setResumeError] = useState("");
+  const [submitError, setSubmitError] = useState("");
+  const [isDragging, setIsDragging] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmittedSuccess, setIsSubmittedSuccess] = useState(false);
 
   const fileInputId = useId();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const filteredJobs = JOB_OPENINGS.filter((job) => {
     if (activeFilter === "All") return true;
     return job.department === activeFilter;
   });
+
+  const resetResumeInput = () => {
+    setResumeFile(null);
+    setResumeFileName("");
+    setResumeError("");
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const resetFormFields = () => {
+    setApplicantName("");
+    setApplicantEmail("");
+    setApplicantPhone("");
+    setApplicantLocation("");
+    setApplicantExperience("");
+    setApplicantLinkedIn("");
+    setApplicantPortfolio("");
+    setApplicantNoticePeriod("Immediate");
+    setApplicantCover("");
+    setSubmitError("");
+    resetResumeInput();
+  };
 
   const handleOpenApply = (job?: JobOpening) => {
     if (job) {
@@ -259,69 +288,141 @@ export function CareersClientPage() {
         perks: [],
       });
     }
+    setSubmitError("");
+    setResumeError("");
     setIsSubmittedSuccess(false);
     setIsApplyModalOpen(true);
   };
 
   const handleCloseModal = () => {
+    if (isSubmittedSuccess) {
+      resetFormFields();
+    } else {
+      setSubmitError("");
+      setResumeError("");
+    }
+    setIsDragging(false);
     setIsApplyModalOpen(false);
     setSelectedJob(null);
     setIsSubmittedSuccess(false);
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setResumeFileName(e.target.files[0].name);
+  const validateAndSetFile = (file?: File) => {
+    setResumeError("");
+    if (!file) return;
+
+    const lowerName = file.name.toLowerCase();
+    const isAllowed = ALLOWED_EXTENSIONS.some((ext) => lowerName.endsWith(ext));
+
+    if (!isAllowed) {
+      resetResumeInput();
+      setResumeError("Only PDF, DOC, and DOCX files are allowed.");
+      return;
     }
+
+    if (file.size > MAX_RESUME_SIZE_BYTES) {
+      resetResumeInput();
+      setResumeError("File size must be 10MB or smaller.");
+      return;
+    }
+
+    setResumeFile(file);
+    setResumeFileName(file.name);
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    validateAndSetFile(e.target.files?.[0]);
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLLabelElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent<HTMLLabelElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLLabelElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    const droppedFile = e.dataTransfer.files?.[0];
+    validateAndSetFile(droppedFile);
+  };
+
+  const handleRemoveFile = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    resetResumeInput();
   };
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!applicantName || !applicantEmail || !applicantPhone) {
-      alert("Please fill in required contact fields (Name, Email, Phone).");
+    setSubmitError("");
+
+    if (!applicantName.trim() || !applicantEmail.trim() || !applicantPhone.trim()) {
+      setSubmitError("Please fill in required contact fields (Name, Email, Phone).");
       return;
     }
 
     setIsSubmitting(true);
 
     const payload = {
-      jobId: selectedJob?.id || "general",
-      jobTitle: selectedJob?.title || "General Application",
+      jobId: selectedJob?.id || "general-application",
+      jobTitle: selectedJob?.title || "General / Open Application",
       department: selectedJob?.department || "General",
       name: applicantName.trim(),
       email: applicantEmail.trim(),
       phone: applicantPhone.trim(),
-      location: applicantLocation.trim() || undefined,
-      experience: applicantExperience.trim() || undefined,
-      linkedIn: applicantLinkedIn.trim() || undefined,
-      portfolio: applicantPortfolio.trim() || undefined,
-      noticePeriod: applicantNoticePeriod.trim() || undefined,
-      cover: applicantCover.trim() || undefined,
-      resumeFileName: resumeFileName || "Uploaded via Careers Portal",
+      location: applicantLocation.trim(),
+      experience: applicantExperience.trim(),
+      linkedIn: applicantLinkedIn.trim(),
+      portfolio: applicantPortfolio.trim(),
+      noticePeriod: applicantNoticePeriod.trim() || "Immediate",
+      cover: applicantCover.trim(),
+      resumeFileName: resumeFile?.name || "",
       source: "BroomBoom Careers Page",
     };
 
-    try {
-      // 1. Submit lead to database via backend API
-      await api.submitCareerApplication(payload);
-    } catch (apiErr) {
-      console.warn("Backend API submit failed, falling back to local storage:", apiErr);
+    const formData = new FormData();
+    Object.entries(payload).forEach(([key, value]) => {
+      if (value) formData.append(key, value);
+    });
+
+    if (resumeFile) {
+      // Field name must match backend middleware (e.g. upload.single('resume'))
+      formData.append("resume", resumeFile);
     }
 
-    // 2. Also keep in localStorage as offline backup & cross-tab sync
     try {
-      const key = "broomboom_job_applications";
-      const existing = JSON.parse(localStorage.getItem(key) || "[]");
-      existing.unshift({
-        id: `job-app-${Date.now()}`,
-        ...payload,
-        submittedAt: new Date().toISOString(),
-      });
-      localStorage.setItem(key, JSON.stringify(existing.slice(0, 100)));
-    } catch {}
+      // 1. Submit multipart form data (fields + actual resume file) to database via backend API
+      await api.submitCareerApplication(formData);
 
-    setIsSubmitting(false);
-    setIsSubmittedSuccess(true);
+      // 2. Keep metadata in localStorage as offline backup & cross-tab sync
+      try {
+        const key = "broomboom_job_applications";
+        const existing = JSON.parse(localStorage.getItem(key) || "[]");
+        existing.unshift({
+          id: `job-app-${Date.now()}`,
+          ...payload,
+          submittedAt: new Date().toISOString(),
+        });
+        localStorage.setItem(key, JSON.stringify(existing.slice(0, 100)));
+      } catch {}
+
+      setIsSubmittedSuccess(true);
+    } catch (apiErr: any) {
+      console.error("Backend API submit failed:", apiErr);
+      setSubmitError(
+        apiErr?.message || "Could not submit your application. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -427,10 +528,11 @@ export function CareersClientPage() {
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
               If you love solving interesting problems and want to be a part of a success story, send us your resumes to{" "}
               <a
-                href="mailto:jobs@broomboomcabs.com"
+                href="mailto:hr@broomboomcabs.com"
                 className="font-bold text-[#0070f3] hover:underline"
               >
-                hr@broomboomcabs.com              </a>{" "}
+                hr@broomboomcabs.com
+              </a>{" "}
               and tell us why you are unique and how you can contribute. Alternatively, post your resume for an open
               position below:
             </p>
@@ -477,7 +579,7 @@ export function CareersClientPage() {
                     No open positions under this category right now.
                   </p>
                   <p className="text-xs text-slate-400 mt-1">
-                    Send an open application to jobs@broomboomcabs.com and we will keep your profile on file.
+                    Send an open application to hr@broomboomcabs.com and we will keep your profile on file.
                   </p>
                 </div>
               ) : (
@@ -779,16 +881,42 @@ export function CareersClientPage() {
                       </label>
                       <label
                         htmlFor={fileInputId}
-                        className="border-2 border-dashed border-slate-200 hover:border-amber-400 rounded-2xl p-4 text-center cursor-pointer transition flex flex-col items-center justify-center bg-slate-50 hover:bg-amber-50/30 group"
+                        onDragOver={handleDragOver}
+                        onDragLeave={handleDragLeave}
+                        onDrop={handleDrop}
+                        className={`border-2 border-dashed rounded-2xl p-4 text-center cursor-pointer transition flex flex-col items-center justify-center group ${
+                          isDragging
+                            ? "border-amber-500 bg-amber-50/60"
+                            : "border-slate-200 hover:border-amber-400 bg-slate-50 hover:bg-amber-50/30"
+                        }`}
                       >
                         <Upload className="w-5 h-5 text-slate-400 group-hover:text-amber-500 mb-1 transition-colors" />
-                        <span className="text-xs font-bold text-slate-700">
-                          {resumeFileName || "Click to browse or drop resume file here"}
-                        </span>
+                        {resumeFile ? (
+                          <div className="flex items-center gap-2 text-xs font-bold text-slate-800 max-w-full">
+                            <FileText className="w-4 h-4 text-amber-500 shrink-0" />
+                            <span className="truncate max-w-[260px]">{resumeFileName}</span>
+                            <span className="text-[10px] font-medium text-slate-400 shrink-0">
+                              ({(resumeFile.size / (1024 * 1024)).toFixed(2)} MB)
+                            </span>
+                            <button
+                              type="button"
+                              onClick={handleRemoveFile}
+                              className="p-0.5 rounded-full hover:bg-slate-200 text-slate-500 hover:text-rose-600 transition cursor-pointer"
+                              aria-label="Remove resume"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-xs font-bold text-slate-700">
+                            Click to browse or drop resume file here
+                          </span>
+                        )}
                         <span className="text-[10px] text-slate-400 mt-0.5">
                           PDF, DOC, DOCX up to 10MB
                         </span>
                         <input
+                          ref={fileInputRef}
                           id={fileInputId}
                           type="file"
                           accept=".pdf,.doc,.docx"
@@ -796,6 +924,11 @@ export function CareersClientPage() {
                           className="hidden"
                         />
                       </label>
+                      {resumeError && (
+                        <p className="text-[11px] font-semibold text-rose-600 mt-1">
+                          {resumeError}
+                        </p>
+                      )}
                     </div>
 
                     {/* Cover Note */}
@@ -811,6 +944,12 @@ export function CareersClientPage() {
                         className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400 text-slate-900 text-xs sm:text-sm font-medium resize-none"
                       />
                     </div>
+
+                    {submitError && (
+                      <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+                        {submitError}
+                      </div>
+                    )}
 
                     {/* Submit Button */}
                     <div className="pt-2">
